@@ -1,4 +1,4 @@
-"""Exercise the two native media protocols through the installed command group."""
+"""Exercise native media protocols through the public command group."""
 
 import json
 from unittest.mock import patch
@@ -118,11 +118,83 @@ def test_kling_submits_native_actions_and_exact_model(extra, action):
 
 
 @pytest.mark.parametrize(
+    "service,first_frame,action,default_model,override",
+    [
+        ("happyhorse", False, "generate", "happyhorse-1.1-t2v", None),
+        ("happyhorse", True, "image_to_video", "happyhorse-1.1-i2v", "happyhorse-1.0-i2v"),
+        ("wan", False, "text2video", "wan2.6-t2v", "wan3.0-video"),
+        ("wan", True, "image2video", "wan2.6-i2v", None),
+    ],
+)
+@respx.mock
+def test_happyhorse_and_wan_submit_native_video(
+    service, first_frame, action, default_model, override
+):
+    answer = {"task_id": "video42"}
+    route = respx.post(f"{BASE}/{service}/videos").mock(
+        return_value=httpx.Response(200, json=answer)
+    )
+    image = "https://example.com/frame.png"
+    args = ["--image-url", image] if first_frame else []
+    if override:
+        args += ["--model", override]
+    result = run(
+        "video",
+        "pan left",
+        "--service",
+        service,
+        "--duration",
+        "5",
+        "--aspect-ratio",
+        "16:9",
+        "--resolution",
+        "720p",
+        *args,
+    )
+    assert result.exit_code == 0 and result.output.strip() == "Task ID: video42"
+    assert route.call_count == 1
+    request = route.calls.last.request
+    assert request.headers["authorization"] == "Bearer fixture-token"
+    body = {
+        "action": action,
+        "prompt": "pan left",
+        "model": override or default_model,
+        "ratio": "16:9",
+        "duration": 5,
+        "resolution": "720P",
+        "async": True,
+    }
+    if first_frame:
+        body["image_url"] = image
+    assert json.loads(request.content) == body
+    assert isinstance(json.loads(request.content)["duration"], int)
+
+
+@pytest.mark.parametrize(
     "service,path,output",
     [
         ("gpt-image", "openai", {"created": 42, "data": [{"b64_json": "YWJjZA=="}]}),
         ("openai", "openai", {"created": 42, "data": [{"url": "https://example.com/result.png"}]}),
         ("kling", "kling", {"success": True, "video_url": "https://example.com/output.mp4"}),
+        (
+            "happyhorse",
+            "happyhorse",
+            {
+                "success": True,
+                "task_id": "42",
+                "data": [{"video_url": "https://example.com/horse.mp4", "state": "succeeded"}],
+            },
+        ),
+        (
+            "wan",
+            "wan",
+            {
+                "success": True,
+                "task_id": "42",
+                "state": "completed",
+                "video_url": "https://example.com/wan.mp4",
+            },
+        ),
     ],
 )
 @respx.mock
@@ -141,16 +213,22 @@ def test_task_and_wait_preserve_nested_delivery(service, path, output):
         json.loads(call.request.content) == {"action": "retrieve", "id": "42"}
         for call in route.calls
     )
+    assert all(
+        call.request.headers["authorization"] == "Bearer fixture-token" for call in route.calls
+    )
 
 
 @pytest.mark.parametrize(
     "output", [{"success": False, "error": {"message": "upstream failure"}}, {"data": []}]
 )
+@pytest.mark.parametrize(
+    "service,path", [("gpt-image", "openai"), ("happyhorse", "happyhorse"), ("wan", "wan")]
+)
 @respx.mock
-def test_finished_tasks_without_delivery_exit_nonzero(output):
+def test_finished_tasks_without_delivery_exit_nonzero(output, service, path):
     record = {"id": "42", "finished_at": "2026-11-27T18:00:00Z", "response": output}
-    respx.post(BASE + "/openai/tasks").mock(return_value=httpx.Response(200, json=record))
-    result = run("wait", "42", "-s", "gpt-image", "--json")
+    respx.post(f"{BASE}/{path}/tasks").mock(return_value=httpx.Response(200, json=record))
+    result = run("wait", "42", "-s", service, "--json")
     assert result.exit_code == 1 and json.loads(result.stdout) == record
 
 
@@ -187,13 +265,37 @@ def test_service_only_options_fail_before_transport():
     assert run("image", "fox", "--service", "gpt-image").exit_code == 2
     assert run("video", "pan", "--service", "kling", "--loop").exit_code == 2
     assert run("video", "pan", "--service", "seedance", "--mode", "pro").exit_code == 2
+    assert run("video", "pan", "--service", "happyhorse", "--resolution", "480P").exit_code == 2
+    assert run("video", "pan", "--service", "wan", "--duration", "5.5").exit_code == 2
 
 
 @pytest.mark.parametrize(
     "reply", [{}, {"id": "different-job", "finished_at": "2026-11-27T18:00:00Z"}]
 )
+@pytest.mark.parametrize("service", ["kling", "happyhorse", "wan"])
 @respx.mock
-def test_lookup_does_not_report_a_missing_or_different_task_as_success(reply):
-    respx.post(BASE + "/kling/tasks").mock(return_value=httpx.Response(200, json=reply))
-    result = run("task", "42", "--service", "kling")
+def test_lookup_does_not_report_a_missing_or_different_task_as_success(reply, service):
+    respx.post(f"{BASE}/{service}/tasks").mock(return_value=httpx.Response(200, json=reply))
+    result = run("task", "42", "--service", service)
     assert result.exit_code == 1 and "No matching task" in result.output
+
+
+@pytest.mark.parametrize("service", ["happyhorse", "wan"])
+@pytest.mark.parametrize("code,message", [(401, "Invalid API token"), (403, "Access denied")])
+@respx.mock
+def test_native_video_auth_errors_exit_nonzero(service, code, message):
+    route = respx.post(f"{BASE}/{service}/videos").mock(return_value=httpx.Response(code))
+    response = run("video", "pan left", "--service", service, "--json")
+    assert response.exit_code == 1 and message in response.output
+    assert route.call_count == 1
+
+
+@pytest.mark.parametrize("service", ["happyhorse", "wan"])
+@respx.mock
+def test_native_video_without_a_token_stops_before_transport(monkeypatch, service):
+    monkeypatch.delenv("ACEDATACLOUD_API_TOKEN", raising=False)
+    monkeypatch.setattr("adc_cli.core.client.settings.api_token", "")
+    route = respx.post(f"{BASE}/{service}/videos").mock(return_value=httpx.Response(200))
+    response = CliRunner().invoke(cli, ["video", "pan left", "--service", service])
+    assert response.exit_code == 1 and "API token not configured" in response.output
+    assert route.call_count == 0

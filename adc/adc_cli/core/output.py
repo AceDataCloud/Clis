@@ -17,6 +17,8 @@ SERVICES = {
         "description": "GPT Image generation and reference-image editing",
     },
     "kling": {"type": "Video", "description": "Kling text-to-video and image-to-video"},
+    "happyhorse": {"type": "Video", "description": "HappyHorse text-to-video and image-to-video"},
+    "wan": {"type": "Video", "description": "Wan text-to-video and image-to-video"},
     "flux": {"type": "Image", "description": "Flux AI image generation & editing"},
     "seedream": {"type": "Image", "description": "Seedream image generation"},
     "nanobanana": {"type": "Image", "description": "NanoBanana image generation & editing"},

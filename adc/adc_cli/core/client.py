@@ -10,6 +10,7 @@ from adc_cli.core.exceptions import (
     AdcAuthError,
     AdcTimeoutError,
 )
+from adc_cli.core.task_state import MEDIA_TASK_SERVICES
 
 
 class AdcClient:
@@ -116,7 +117,7 @@ class AdcClient:
         service_path = {"nanobanana": "nano-banana", "gpt-image": "openai"}.get(service, service)
         result = self.request(f"/{service_path}/tasks", kwargs)
         if (
-            service_path in {"openai", "kling"}
+            service in MEDIA_TASK_SERVICES
             and kwargs.get("action") == "retrieve"
             and result.get("id") != kwargs.get("id")
         ):

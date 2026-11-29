@@ -2,6 +2,8 @@
 
 from typing import Any
 
+MEDIA_TASK_SERVICES = ("gpt-image", "openai", "kling", "happyhorse", "wan")
+
 
 def acemusic_task_state(result: dict[str, Any]) -> str:
     state = str(result.get("state") or result.get("status") or "").lower()
@@ -30,7 +32,7 @@ def acemusic_task_state(result: dict[str, Any]) -> str:
 
 
 def media_task_state(record: dict[str, Any]) -> str:
-    """Inspect an OpenAI image or Kling task record's nested API response."""
+    """Inspect a media task record's nested API response."""
     body = record.get("response") or {}
     if not isinstance(body, dict):
         return "finished_without_media" if record.get("finished_at") else "pending"
@@ -41,11 +43,13 @@ def media_task_state(record: dict[str, Any]) -> str:
         or state in {"failed", "error", "cancelled", "canceled"}
     ):
         return "failed"
-    images = body.get("data")
+    items = body.get("data")
     if body.get("video_url") or (
-        isinstance(images, list)
+        isinstance(items, list)
         and any(
-            isinstance(item, dict) and (item.get("url") or item.get("b64_json")) for item in images
+            isinstance(item, dict)
+            and (item.get("url") or item.get("b64_json") or item.get("video_url"))
+            for item in items
         )
     ):
         return "completed"

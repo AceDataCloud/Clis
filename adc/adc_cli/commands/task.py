@@ -7,6 +7,21 @@ import click
 from adc_cli.core.client import get_client
 from adc_cli.core.exceptions import AdcError
 from adc_cli.core.output import print_error, print_json, print_success, print_task_result
+from adc_cli.core.task_state import MEDIA_TASK_SERVICES, media_task_state
+
+TASK_SERVICES = (
+    *MEDIA_TASK_SERVICES,
+    "acemusic",
+    "flux",
+    "suno",
+    "luma",
+    "sora",
+    "veo",
+    "seedance",
+    "seedream",
+    "nano-banana",
+    "nanobanana",
+)
 
 
 @click.command()
@@ -14,23 +29,7 @@ from adc_cli.core.output import print_error, print_json, print_success, print_ta
 @click.option(
     "-s",
     "--service",
-    type=click.Choice(
-        [
-            "gpt-image",
-            "openai",
-            "kling",
-            "acemusic",
-            "flux",
-            "suno",
-            "luma",
-            "sora",
-            "veo",
-            "seedance",
-            "seedream",
-            "nano-banana",
-            "nanobanana",
-        ]
-    ),
+    type=click.Choice(TASK_SERVICES),
     default="flux",
     help="Service the task belongs to.",
 )
@@ -51,11 +50,12 @@ def task(
       adc task abc123 -s flux
       adc task def456 -s luma
       adc task ghi789 -s suno --json
+      adc task TASK_ID -s happyhorse --json
     """
     client = get_client(ctx.obj.get("token"))
     try:
         result = client.query_task(service, id=task_id, action="retrieve")
-        if output_json or service in {"gpt-image", "openai", "kling"}:
+        if output_json or service in MEDIA_TASK_SERVICES:
             print_json(result)
         else:
             print_task_result(result)
@@ -69,23 +69,7 @@ def task(
 @click.option(
     "-s",
     "--service",
-    type=click.Choice(
-        [
-            "gpt-image",
-            "openai",
-            "kling",
-            "acemusic",
-            "flux",
-            "suno",
-            "luma",
-            "sora",
-            "veo",
-            "seedance",
-            "seedream",
-            "nano-banana",
-            "nanobanana",
-        ]
-    ),
+    type=click.Choice(TASK_SERVICES),
     default="flux",
     help="Service the task belongs to.",
 )
@@ -109,6 +93,7 @@ def wait_task(
     Examples:
       adc wait abc123 -s flux
       adc wait def456 -s luma --interval 10
+      adc wait TASK_ID -s wan --json
     """
     client = get_client(ctx.obj.get("token"))
     elapsed = 0
@@ -116,9 +101,7 @@ def wait_task(
     try:
         while elapsed < max_timeout:
             result = client.query_task(service, id=task_id, action="retrieve")
-            if service in {"gpt-image", "openai", "kling"}:
-                from adc_cli.core.task_state import media_task_state
-
+            if service in MEDIA_TASK_SERVICES:
                 state = media_task_state(result)
                 if state != "pending":
                     print_json(result)
