@@ -66,7 +66,7 @@ class TestChatCommand:
         assert result.exit_code == 0
         assert "Paris" in result.output
 
-    @pytest.mark.parametrize("model", ["kimi-k3.1-pro", "kimi-k3", "kimi-k2.6"])
+    @pytest.mark.parametrize("model", ["kimi-k3.1-pro", "kimi-k3", "kimi-k2.6", "kimi-k2.7-code"])
     @respx.mock
     def test_chat_with_model(self, runner, mock_chat_response, model):
         route = respx.post("https://api.acedata.cloud/kimi/chat/completions").mock(
@@ -79,10 +79,15 @@ class TestChatCommand:
         sent = json.loads(route.calls[0].request.content)
         assert sent["model"] == model
 
-    def test_chat_rejects_removed_model(self, runner):
+    @pytest.mark.parametrize(
+        "model",
+        ["kimi-k2-turbo-preview", "kimi-k2.5", "kimi-k2-thinking", "kimi-k2-thinking-turbo"],
+    )
+    @respx.mock
+    def test_chat_rejects_removed_model(self, runner, model):
         result = runner.invoke(
             cli,
-            ["chat", "Hello", "-m", "kimi-k2-turbo-preview"],
+            ["chat", "Hello", "-m", model],
         )
         assert result.exit_code != 0
 
@@ -353,9 +358,7 @@ class TestInfoCommands:
             "kimi-k3.1-pro",
             "kimi-k3",
             "kimi-k2.6",
-            "kimi-k2-thinking-turbo",
-            "kimi-k2.5",
-            "kimi-k2-thinking",
+            "kimi-k2.7-code",
         ]
 
     def test_config(self, runner):

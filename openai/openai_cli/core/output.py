@@ -38,6 +38,7 @@ CHAT_MODELS = [
     "gpt-5.2",
     "gpt-5.1",
     "gpt-5.1-all",
+    "gpt-5-all",
     "gpt-5",
     "gpt-5-pro",
     "gpt-5-mini",
@@ -119,6 +120,7 @@ RESPONSE_MODELS = [
     "gpt-5.1",
     "gpt-5.2",
     "gpt-5.1-all",
+    "gpt-5-all",
     "gpt-5",
     "gpt-5-pro",
     "gpt-5-mini",
@@ -180,6 +182,11 @@ RESPONSE_MODELS = [
     "o4-mini-2025-04-16",
     "o4-mini-all",
     "o4-mini-high-all",
+    "gemini-3.8-flash",
+    "gemini-4-argon",
+    "gemini-4-carbon",
+    "gemini-4-hydrogen",
+    "gemini-4-neon",
 ]
 
 DEFAULT_CHAT_MODEL = "gpt-4o-mini"

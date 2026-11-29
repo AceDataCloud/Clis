@@ -35,7 +35,8 @@ class TestConstants:
         assert "nano-banana-pro:official" in NANOBANANA_MODELS
 
     def test_aspect_ratios(self):
-        assert len(ASPECT_RATIOS) == 7
+        assert len(ASPECT_RATIOS) == 8
+        assert "auto" in ASPECT_RATIOS
         assert "1:1" in ASPECT_RATIOS
         assert "16:9" in ASPECT_RATIOS
         assert "9:16" in ASPECT_RATIOS

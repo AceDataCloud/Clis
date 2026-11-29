@@ -10,14 +10,9 @@ nano-banana-pro --help
 nano-banana-pro models
 ```
 
-The commands above show local help/reference information and do not submit a generation. Then follow **Get API Token** below: register/sign in, initialize General application if needed, create/copy an application key, and store it in the terminal's `ACEDATACLOUD_API_TOKEN` environment variable. Do not use a platform management token.
+The commands above show local help/reference information and do not submit a generation. Then follow **Get API Token** below: register/sign in, initialize General application if needed, copy the General application API key, and store it in the terminal's `ACEDATACLOUD_API_TOKEN` environment variable. Do not use a platform management token.
 
 Generation follows your account's current service access, balance and pricing. Save the returned task ID and query that **same ID**; do not repeat generation while a task is pending.
-
-```text
-nano-banana-pro task <task-id>
-nano-banana-pro wait <task-id> --interval 5
-```
 
 A successful command or running preview does not prove a completed media result. Check the task's terminal outcome and returned media link. [中文首次使用指南](https://github.com/AceDataCloud/Clis/blob/main/docs/SERVICE_PACKAGES_zh-CN.md) · [Service-name package directory](https://github.com/AceDataCloud/Clis/blob/main/docs/SERVICE_PACKAGES.md)
 
@@ -48,13 +43,11 @@ Generate and edit AI images directly from your terminal — no MCP client requir
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+3. In **General application → API KEY**, click the copy button marked **1** below. Use the raw token value without quotes, spaces or `Bearer `. A `platform-...` account-management token cannot replace it.
+
+Check the key's service access and balance before submitting; task lookup permission alone does not permit generation. See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
-
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
 
 Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
 
@@ -84,7 +77,26 @@ cp .env.example .env
 # Edit .env with your token
 ```
 
-### 4. Use
+### 4. Generate an image
+
+```bash
+nano-banana-pro generate "A photorealistic close-up portrait of an elderly Japanese ceramicist with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully inspecting a freshly glazed tea bowl. The setting is his rustic, sun-drenched workshop. The scene is illuminated by soft, golden hour light streaming through a window, highlighting the fine texture of the clay. Captured with an 85mm portrait lens, resulting in a soft, blurred background (bokeh). The overall mood is serene and masterful. Vertical portrait orientation." --model nano-banana-pro --json
+```
+
+Documented successful response, showing delivery fields with the repeated prompt omitted (your IDs and image will differ):
+
+```json
+{
+  "success": true,
+  "task_id": "70e6931b-6e34-43db-9e36-8765e2809d04",
+  "trace_id": "60df8d38-f265-4986-aec7-75c9220bced2",
+  "data": [{"image_url": "https://cdn.acedata.cloud/assets/examples/nanobanana/1d0160b4-93f9-4229-8926-ea9ef0bed336-34b3dc2195e8.png"}]
+}
+```
+
+Open or download `data[0].image_url`. This command waits for the image by default; it does not merely submit an asynchronous task. The [image guide (English)](https://platform.acedata.cloud/documents/nano-banana-images?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) contains the full request/response pair.
+
+## More examples
 
 ```bash
 # Generate an image from a prompt
@@ -186,10 +198,19 @@ Specify `-m nano-banana-2.1` explicitly; the default remains `nano-banana`. Both
 
 | Ratio | Orientation |
 |-------|-------------|
-| `1:1` | Square (default) |
+| `auto` | Infer the nearest supported preset from the prompt |
+| `1:1` | Square (CLI default) |
 | `3:2` / `2:3` | Classic photo |
 | `16:9` / `9:16` | Widescreen / Portrait |
 | `4:3` / `3:4` | Standard |
+
+`--aspect-ratio auto` works with both `generate` and `edit`. The API chooses
+the nearest supported preset from the prompt's ratio, orientation or layout.
+When no size can be inferred, generation uses its default frame and editing
+uses the nearest supported ratio to the first reference image. An explicit
+ratio takes precedence; the CLI's existing default remains `1:1`.
+`--resolution` still controls 1K/2K/4K independently.
+See the [image API guide (English)](https://platform.acedata.cloud/documents/nano-banana-images?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ## Configuration
 

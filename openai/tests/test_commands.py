@@ -5,7 +5,7 @@ import json
 import pytest
 import respx
 from click.testing import CliRunner
-from httpx import Response
+from httpx import ConnectError, ReadTimeout, Response
 
 from openai_cli.main import cli, get_version
 
@@ -354,7 +354,7 @@ class TestChatCommands:
         body = json.loads(route.calls.last.request.content)
         assert body["model"] == "gpt-5.4-pro"
 
-    @pytest.mark.parametrize("model", ["gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-sol"])
+    @pytest.mark.parametrize("model", ["gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-5-all"])
     @respx.mock
     def test_chat_gpt6_model(self, runner, mock_chat_response, model):
         route = respx.post("https://api.acedata.cloud/openai/chat/completions").mock(
@@ -937,7 +937,7 @@ class TestResponseCommands:
         body = json.loads(route.calls.last.request.content)
         assert body["model"] == "gpt-5.4-nano"
 
-    @pytest.mark.parametrize("model", ["gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-sol"])
+    @pytest.mark.parametrize("model", ["gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-5-all"])
     @respx.mock
     def test_response_gpt6_model(self, runner, mock_response_api_response, model):
         route = respx.post("https://api.acedata.cloud/openai/responses").mock(
@@ -1008,9 +1008,11 @@ class TestResponseCommands:
         assert result.exit_code != 0
 
     @respx.mock
-    def test_response_with_tools_and_stream(self, runner, mock_response_api_response):
+    @pytest.mark.parametrize("model", ["gpt-5.5", "gemini-4-neon"])
+    def test_response_with_tools_and_stream(self, runner, model):
+        events = 'event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"Hello"}\n\ndata: [DONE]\n\n'
         route = respx.post("https://api.acedata.cloud/openai/responses").mock(
-            return_value=Response(200, json=mock_response_api_response)
+            return_value=Response(200, text=events, headers={"content-type": "text/event-stream"})
         )
         result = runner.invoke(
             cli,
@@ -1019,6 +1021,8 @@ class TestResponseCommands:
                 "test-token",
                 "response",
                 "Hello",
+                "--model",
+                model,
                 "--tools",
                 '[{"type":"web_search_preview"}]',
                 "--stream",
@@ -1029,6 +1033,71 @@ class TestResponseCommands:
         body = json.loads(route.calls.last.request.content)
         assert body["tools"] == [{"type": "web_search_preview"}]
         assert body["stream"] is True
+        assert route.calls.last.request.headers["accept"] == "text/event-stream"
+        assert result.output == events
+
+    @pytest.mark.parametrize(
+        "model",
+        [
+            "gemini-3.8-flash",
+            "gemini-4-argon",
+            "gemini-4-carbon",
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+        ],
+    )
+    @respx.mock
+    def test_response_gemini_model(self, runner, mock_response_api_response, model):
+        route = respx.post("https://api.acedata.cloud/openai/responses").mock(
+            return_value=Response(200, json=mock_response_api_response)
+        )
+        result = runner.invoke(
+            cli, ["--token", "test-token", "response", "Hello", "-m", model, "--no-store", "--json"]
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content) == {
+            "model": model,
+            "input": [{"role": "user", "content": "Hello"}],
+            "store": False,
+        }
+
+    @pytest.mark.parametrize(
+        ("status", "message"),
+        [
+            (302, "Request failed"),
+            (400, "Request failed"),
+            (401, "Invalid API token"),
+            (403, "Access denied"),
+            (429, "Request failed"),
+            (500, "Request failed"),
+        ],
+    )
+    @respx.mock
+    def test_response_stream_error(self, runner, status, message):
+        route = respx.post("https://api.acedata.cloud/openai/responses").mock(
+            return_value=Response(status, json={"error": {"message": "Request failed"}})
+        )
+        result = runner.invoke(
+            cli, ["--token", "test-token", "response", "Hello", "-m", "gemini-4-neon", "--stream"]
+        )
+        assert result.exit_code == 1
+        assert route.call_count == 1
+        assert message in result.output
+
+    @pytest.mark.parametrize(
+        ("error", "message"),
+        [
+            (ReadTimeout("Read timed out"), "timed out"),
+            (ConnectError("Connection failed"), "Connection failed"),
+        ],
+    )
+    @respx.mock
+    def test_response_stream_transport_error(self, runner, error, message):
+        route = respx.post("https://api.acedata.cloud/openai/responses").mock(side_effect=error)
+        result = runner.invoke(cli, ["--token", "test-token", "response", "Hello", "--stream"])
+        assert result.exit_code == 1
+        assert route.call_count == 1
+        assert message in result.output
 
     @respx.mock
     def test_response_with_extended_openapi_options(self, runner, mock_response_api_response):

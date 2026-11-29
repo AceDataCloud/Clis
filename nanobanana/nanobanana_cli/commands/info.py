@@ -27,6 +27,9 @@ def aspect_ratios() -> None:
     table.add_column("Orientation")
 
     for ratio in ASPECT_RATIOS:
+        if ratio == "auto":
+            table.add_row(ratio, "Infer from prompt; otherwise use default or reference image")
+            continue
         w, h = ratio.split(":")
         if int(w) > int(h):
             orientation = "Landscape"

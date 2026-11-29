@@ -10,28 +10,13 @@ openai-cli --help
 openai-cli image --help
 ```
 
-The commands above show local help/reference information and do not submit a generation. Then follow **Get API Token** below: register/sign in, initialize General application if needed, create/copy an application key, and store it in the terminal's `ACEDATACLOUD_API_TOKEN` environment variable. Do not use a platform management token.
+The commands above show local help/reference information and do not submit a generation. Then follow **Get API Token** below: register/sign in, initialize General application if needed, copy the General application API key, and store it in the terminal's `ACEDATACLOUD_API_TOKEN` environment variable. Do not use a platform management token.
 
 Generation follows your account's current service access, balance and pricing. Save the returned task ID and query that **same ID**; do not repeat generation while a task is pending.
 
 OpenAI image generation/editing catalog entries and their companion guides are hidden in mainland China (`cn`). This is regional catalog visibility, not global retirement of the image APIs. Local CLI help/model references do not establish regional availability; check your account's current catalog and permissions before submitting an image request.
 
-```text
-openai-cli tasks retrieve --id <task-id>
-```
-
 A successful command or running preview does not prove a completed media result. Check the task's terminal outcome and returned media link. [中文首次使用指南](https://github.com/AceDataCloud/Clis/blob/main/docs/SERVICE_PACKAGES_zh-CN.md) · [Service-name package directory](https://github.com/AceDataCloud/Clis/blob/main/docs/SERVICE_PACKAGES.md)
-
-
-## GPT Image-only MCP service entry
-
-The [GPT Image service guide](https://github.com/AceDataCloud/OpenAIMCP/blob/main/GPT_IMAGE.md) and official Registry entry `io.github.AceDataCloud/mcp-gpt-image` use the existing `mcp-openai-pro` package with `--profile gpt-image`. Install version `2026.10.18.2` or newer and preserve those arguments to expose five image/task tools. This is a dedicated service profile, not a new PyPI package and not the generic hosted OpenAI MCP URL.
-
-```bash
-uvx --from 'mcp-openai-pro>=2026.10.18.2' mcp-openai-pro --profile gpt-image
-```
-
-Configure the raw application key in this server's environment. The free `gpt_image_list_models` is local reference information; generation still requires an explicit model, current permissions/balance/price and same-task retrieval.
 
 
 A command-line tool for OpenAI-compatible APIs via [AceDataCloud](https://platform.acedata.cloud?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
@@ -48,13 +33,11 @@ pip install openai-pro-cli
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+3. In **General application → API KEY**, click the copy button marked **1** below. Use the raw token value without quotes, spaces or `Bearer `. A `platform-...` account-management token cannot replace it.
+
+Check the key's service access and balance before submitting; task lookup permission alone does not permit generation. See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 
 ![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
-
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
 
 Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
 
@@ -71,7 +54,26 @@ cp .env.example .env
 # Edit .env and set ACEDATACLOUD_API_TOKEN
 ```
 
-### 3. Use
+### 3. Send a request
+
+```bash
+openai-cli response "Hello" --model gpt-5.5 --json
+```
+
+Documented successful response, showing the delivery fields (IDs and generated text vary):
+
+```json
+{
+  "id": "resp_68a98322e3c88191a027de2711a02a490554cad0b36c0400",
+  "status": "completed",
+  "model": "gpt-5.5",
+  "output": [{"type": "message", "role": "assistant", "status": "completed", "content": [{"type": "output_text", "annotations": [], "text": "Hello! How can I assist you today?"}]}]
+}
+```
+
+Read `output[].content[]` entries of type `output_text`. This is a synchronous request; no task lookup is needed. The [Responses guide (English)](https://platform.acedata.cloud/documents/openai-responses?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) contains the full documented response and usage fields.
+
+## More examples
 
 ```bash
 # Chat with a model
@@ -111,6 +113,37 @@ openai-cli models
 # Show configuration
 openai-cli config
 ```
+
+## GPT Image-only MCP service entry
+
+The [GPT Image service guide](https://github.com/AceDataCloud/OpenAIMCP/blob/main/GPT_IMAGE.md) and official Registry entry `io.github.AceDataCloud/mcp-gpt-image` use the existing `mcp-openai-pro` package with `--profile gpt-image`. Install version `2026.10.18.2` or newer and preserve those arguments to expose five image/task tools. This is a dedicated service profile, not a new PyPI package and not the generic hosted OpenAI MCP URL.
+
+```bash
+uvx --from 'mcp-openai-pro>=2026.10.18.2' mcp-openai-pro --profile gpt-image
+```
+
+Configure the raw application key in this server's environment. The free `gpt_image_list_models` is local reference information; generation still requires an explicit model, current permissions/balance/price and same-task retrieval.
+
+## Gemini Responses and public aliases
+
+`response` accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`,
+`gemini-4-hydrogen` and `gemini-4-neon`. Use `--no-store`, or omit storage;
+do not request stored continuation for these models. The CLI sends a single
+text input; multi-turn history, image inputs and function-tool continuations
+require a client that can supply complete Responses input/output items.
+Function execution remains the caller's responsibility.
+
+```bash
+openai-cli response "Only reply OK" --model gemini-4-neon --no-store --json
+```
+
+`response --stream` prints raw SSE lines, including `response.output_text.delta`
+and terminal/usage events, even with `--json`; it does not assemble one JSON
+object. Check the terminal event rather than treating a disconnected stream as
+success. See the [Responses guide (English)](https://platform.acedata.cloud/documents/openai-responses?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+
+Both `chat` and `response` also preserve the public `gpt-5-all` alias unchanged.
+Model defaults and the existing `mcp-openai-pro` package name are unchanged.
 
 ## Recent chat model options
 

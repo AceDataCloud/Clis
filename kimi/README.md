@@ -8,7 +8,32 @@ A command-line tool for Kimi chat completions through the AceDataCloud platform.
 pip install kimi-cli
 ```
 
+## Get your API key
+
+Open [Applications](https://platform.acedata.cloud/console/applications), sign in and initialize **General application** if needed. Copy **API KEY** using button **1** below; use the raw value, not a `platform-...` management token. Check service access, balance and [current pricing](https://platform.acedata.cloud/models). See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+
+![Copy the General application API KEY](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
 ## Quick Start
+
+```bash
+export ACEDATACLOUD_API_TOKEN=YOUR_API_TOKEN
+kimi chat "Hello" --model kimi-k3 --reasoning-effort max --json
+```
+
+Documented K3 response excerpt (generated text and usage vary):
+
+```json
+{
+  "model": "kimi-k3",
+  "choices": [{"index": 0, "message": {"role": "assistant", "content": "Hello! How can I help you today?"}, "finish_reason": "stop"}],
+  "usage": {"prompt_tokens": 86, "completion_tokens": 206, "total_tokens": 292}
+}
+```
+
+Read `choices[0].message.content`. This recorded response is from the [Kimi guide (English)](https://platform.acedata.cloud/documents/kimi-chat-completions?lang=en), not a K2.7 Code result.
+
+## More examples
 
 ```bash
 # Set your API token
@@ -91,9 +116,9 @@ kimi config
 | `kimi-k3.1-pro` | Kimi K3.1 Pro (default) |
 | `kimi-k3` | Kimi K3 |
 | `kimi-k2.6` | Kimi K2.6 |
-| `kimi-k2-thinking-turbo` | Kimi K2 Thinking Turbo |
-| `kimi-k2.5` | Kimi K2.5 |
-| `kimi-k2-thinking` | Kimi K2 Thinking |
+| `kimi-k2.7-code` | Kimi K2.7 Code for coding and tool calls |
+
+For K2.7 Code, omit both `--thinking` and `--reasoning-effort`; it uses K2.6-tier pricing. The older K2.5 and K2 Thinking variants are retired on this endpoint. See the [Kimi API guide (English)](https://platform.acedata.cloud/documents/kimi-chat-completions?lang=en).
 
 ## Authentication
 
@@ -109,4 +134,4 @@ Or pass it directly:
 kimi --token your_token chat "Hello"
 ```
 
-Get your API token at https://platform.acedata.cloud
+See [Get your API key](#get-your-api-key) above.

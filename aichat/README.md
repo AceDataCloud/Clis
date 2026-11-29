@@ -2,37 +2,15 @@
 
 A command-line tool for AI Dialogue via the [AceDataCloud](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen) platform.
 
-## Unified Chat Completions
-
-```bash
-aichat completions "Hello" --model kimi-k2.7-code
-aichat completions "Explain this" --model gemini-4-argon --json
-```
-
-`completions` calls `/v1/chat/completions` with an explicit model ID and Bearer authentication. It does not restrict you to the legacy `chat` or `chat2` command's per-API model suggestions. No model or token limit is silently selected: `--max-completion-tokens` is optional and only sent when provided. Use `messages` below for a model that only publishes a Messages endpoint. The commands do not fall back to another protocol.
-
-## Native Messages models
-
-Install the existing published package with `pip install -U aichat-pro-cli`. Models such as `claude-sonnet-5-5` require the native Messages protocol:
-
-```bash
-aichat messages "Hello" --model claude-sonnet-5-5 --max-tokens 128
-aichat messages "Summarize this" --model claude-opus-5-5 --max-tokens 128 --json
-```
-
-The command makes one non-streaming request to `/v1/messages` with your configured Bearer token. A model ID is required and passed through unchanged; no old client-side allowlist prevents newly published Messages models, and no alternate model or protocol is tried. Check the model's published protocol and current pricing before use. `--system` sets a system prompt and `--json` preserves the full native response, including tool or usage fields. The existing `chat`, `chat2`, `models`, and `models2` commands retain their behavior; their per-API model lists are not the complete cross-protocol catalog.
-
 ## Get your Ace Data Cloud API key
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+3. In **General application → API KEY**, click the copy button marked **1** below. Use the raw token value without quotes, spaces or `Bearer `. A `platform-...` account-management token cannot replace it.
+
+Check the key's service access and balance before submitting; task lookup permission alone does not permit generation. See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
-
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
 
 Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
 
@@ -52,6 +30,23 @@ pip install aichat-pro-cli
 ```
 
 ## Quick Start
+
+```bash
+export ACEDATACLOUD_API_TOKEN=YOUR_API_TOKEN
+aichat chat2 "用一句话介绍下 AceDataCloud。" --model gpt-5.4 --max-turns 1 --json
+```
+
+Documented successful response excerpt from the [conversation v2 guide (English)](https://platform.acedata.cloud/documents/aichat2-conversations-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen); the Chinese prompt asks for a one-sentence platform introduction, and generated text varies:
+
+```json
+{
+  "answer": "AceDataCloud 是一个聚合主流 AI 模型与多模态服务的统一 API 平台，开发者通过一个密钥即可调用 GPT、Claude、Gemini、Midjourney、Suno、Veo 等多家服务。"
+}
+```
+
+Read `answer`. The legacy `chat` protocol and the newer `chat2` model catalog are separate.
+
+## More examples
 
 ```bash
 # Set your API token
@@ -77,6 +72,26 @@ aichat chat "Summarize this" --ref "https://example.com/doc.txt"
 aichat chat "Hello" --json | jq '.answer'
 ```
 
+## Unified Chat Completions
+
+```bash
+aichat completions "Hello" --model kimi-k2.7-code
+aichat completions "Explain this" --model gemini-4-argon --json
+```
+
+`completions` calls `/v1/chat/completions` with an explicit model ID and Bearer authentication. It does not restrict you to the legacy `chat` or `chat2` command's per-API model suggestions. No model or token limit is silently selected: `--max-completion-tokens` is optional and only sent when provided. Use `messages` below for a model that only publishes a Messages endpoint. The commands do not fall back to another protocol.
+
+## Native Messages models
+
+Install the existing published package with `pip install -U aichat-pro-cli`. Models such as `claude-sonnet-5-5` require the native Messages protocol:
+
+```bash
+aichat messages "Hello" --model claude-sonnet-5-5 --max-tokens 128
+aichat messages "Summarize this" --model claude-opus-5-5 --max-tokens 128 --json
+```
+
+The command makes one non-streaming request to `/v1/messages` with your configured Bearer token. A model ID is required and passed through unchanged; no old client-side allowlist prevents newly published Messages models, and no alternate model or protocol is tried. Check the model's published protocol and current pricing before use. `--system` sets a system prompt and `--json` preserves the full native response, including tool or usage fields. The existing `chat`, `chat2`, `models`, and `models2` commands retain their behavior; their per-API model lists are not the complete cross-protocol catalog.
+
 ## Commands
 
 | Command | Description |
@@ -100,8 +115,11 @@ aichat chat "Hello" --json | jq '.answer'
 
 ## Kimi in Chat2
 
-Use `kimi-k3.1-pro` through `chat2`; `kimi-k3` and `kimi-k2.6` remain available.
-Run `aichat models2` for the `chat2` model list, which is separate from `chat`.
+Use `kimi-k3.1-pro` through `chat2`; `kimi-k3`, `kimi-k2.6` and
+`kimi-k2.7-code` are also available. K2.7 Code targets coding and tool calls
+at K2.6-tier pricing. K2.5 and the K2 Thinking variants are retired on `chat2`.
+Run `aichat models2` for this endpoint's list; the legacy `chat` catalog is separate.
+See the [AiChat v2 guide (English)](https://platform.acedata.cloud/documents/aichat2-conversations-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ```bash
 aichat chat2 "Review this code and suggest a fix" -m kimi-k3.1-pro --max-turns 1

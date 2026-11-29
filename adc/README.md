@@ -6,13 +6,11 @@ Unified command-line interface for all AceDataCloud AI services — images, vide
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+3. In **General application → API KEY**, click the copy button marked **1** below. Use the raw token value without quotes, spaces or `Bearer `. A `platform-...` account-management token cannot replace it.
+
+Check the key's service access and balance before submitting; task lookup permission alone does not permit generation. See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
-
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
 
 Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
 
@@ -23,6 +21,46 @@ pip install acedatacloud-cli
 ```
 
 Use `adc services` to list the built-in routes. For Nano Banana, both `--service nano-banana` and `--service nanobanana` work for images and task lookups. Sora generation is retired. For new videos, select Seedance, Veo, Luma, or Kling.
+
+## Quick Start
+
+```bash
+export ACEDATACLOUD_API_TOKEN=YOUR_API_TOKEN
+adc image "Minimal editorial product illustration: one plain white ceramic coffee mug centered on a solid cobalt blue tabletop, pale cream background, soft shadow, clean geometric shapes, no text, no logo, portrait composition" --service gpt-image --model gpt-image-2 --size 1024x1536 --json
+```
+
+Documented result, showing only the image-delivery field (your image will differ):
+
+```json
+{"data": [{"url": "https://cdn.acedata.cloud/18240dc44b9c.png"}]}
+```
+
+This synchronous command waits for the image. Open or download `data[0].url`. The [image generation guide (English)](https://platform.acedata.cloud/documents/openai-images-generations?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) records this prompt, model, size and result. Account and regional availability still apply.
+
+## More examples
+
+```bash
+# Save your API token
+adc auth login
+
+# Generate an image
+adc image "A sunset over mountains, photorealistic"
+
+# Generate a video
+adc video "A cinematic ocean scene"
+
+# Generate music
+adc music "Upbeat electronic dance track"
+
+# Search the web
+adc search "artificial intelligence"
+
+# Check task status
+adc task abc123 -s flux
+
+# Wait for completion
+adc wait abc123 -s flux
+```
 
 ## Find a service by name
 
@@ -50,31 +88,6 @@ Kling returns a task ID for video generation. Use `--image-url` for an opening r
 adc video "A heron lands by the lake" --service kling --model kling-v3 --mode pro --duration 5 --aspect-ratio 16:9
 adc video "Slow pan toward the horizon" --service kling --image-url https://example.com/landscape.jpg
 adc wait TASK_ID --service kling --json
-```
-
-## Quick Start
-
-```bash
-# Save your API token
-adc auth login
-
-# Generate an image
-adc image "A sunset over mountains, photorealistic"
-
-# Generate a video
-adc video "A cinematic ocean scene"
-
-# Generate music
-adc music "Upbeat electronic dance track"
-
-# Search the web
-adc search "artificial intelligence"
-
-# Check task status
-adc task abc123 -s flux
-
-# Wait for completion
-adc wait abc123 -s flux
 ```
 
 ## Trial accounts and overlapping requests
@@ -120,6 +133,16 @@ adc image "Logo design" --service seedream                  # Seedream
 adc image "Add sunglasses" --image-url https://...         # Edit with Flux
 adc image "A landscape" -m flux-pro-1.1-ultra -s 16:9     # Custom model & size
 ```
+
+For Nano Banana, `--size auto` selects prompt-inferred aspect ratio (not
+resolution); explicit ratios such as `16:9` and resolutions such as `2K`
+retain their meanings. Both service aliases work for generation and editing:
+
+```bash
+adc image "A wide landscape" --service nano-banana --model nano-banana-2.1 --size auto --json
+```
+
+See the [Nano Banana guide (English)](https://platform.acedata.cloud/documents/nano-banana-images?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ### Video Generation
 
