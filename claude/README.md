@@ -8,7 +8,34 @@ A command-line tool for Claude AI models via AceDataCloud.
 pip install claude-cli
 ```
 
+## Get your API key
+
+Open [Applications](https://platform.acedata.cloud/console/applications), sign in and initialize **General application** if needed. Copy **API KEY** using button **1** below; use the raw value, not a `platform-...` management token. Check service access, balance and [current pricing](https://platform.acedata.cloud/models). See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+
+![Copy the General application API KEY](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
 ## Quick Start
+
+```bash
+export ACEDATACLOUD_API_TOKEN=YOUR_API_TOKEN
+claude messages "Hello, Claude" --model claude-fable-5-1 --max-tokens 1024 --json
+```
+
+Documented response excerpt, showing the content fields (generated text and usage vary):
+
+```json
+{
+  "type": "message",
+  "role": "assistant",
+  "content": [{"type": "text", "text": "Hi! My name is Claude. How can I help you today?"}],
+  "stop_reason": "end_turn",
+  "usage": {"input_tokens": 12, "output_tokens": 15}
+}
+```
+
+Read text blocks in `content`. This excerpt comes from the [Messages guide (English)](https://platform.acedata.cloud/documents/claude-messages?lang=en); it is not a recorded result for the newly added Gemini or Grok models.
+
+## More examples
 
 ```bash
 # Set your API token
@@ -96,6 +123,12 @@ Flash IDs. Keep the same model for token counting and generation. These addition
 do not change `chat` model choices or defaults, and MiMo is not a Messages model.
 Check current account access and prices before switching models.
 
+`messages` additionally accepts `gemini-3.8-flash`, `gemini-4-argon`,
+`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`, `grok-3`, `grok-4`,
+`grok-4.5` and `grok-4.7`. These are **not** published for `count-tokens` or
+this CLI's `chat` endpoint; do not substitute another model's token count.
+See the [Messages guide (English)](https://platform.acedata.cloud/documents/claude-messages?lang=en).
+
 Requests and responses retain the Messages format. Supply tools with
 `tools[].input_schema`; `--tool-choice '{"type":"auto","disable_parallel_tool_use":true}'`
 disables parallel tool calls. Structured output uses `output_config.format`, and
@@ -128,6 +161,6 @@ claude count-tokens "Explain the tradeoffs" \
 
 `display=updates` is a beta mode that requires the `anthropic-beta: thinking-display-updates-2026-08-18` header. Supply it with `--anthropic-beta` (comma-separated values can be used for multiple betas); the CLI does not add it automatically. Actual support and output depend on the selected model. Thinking and final text share the `max_tokens` output budget, so allow enough tokens for both.
 
-## Get API Token
+## API key help
 
-Visit [https://platform.acedata.cloud](https://platform.acedata.cloud) to get your API token.
+See [Get your API key](#get-your-api-key) above.

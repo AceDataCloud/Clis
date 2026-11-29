@@ -93,7 +93,7 @@ def image(
                 "image_urls": [image_url] if image_url else None,
             }
             if size:
-                payload["aspect_ratio" if ":" in size else "resolution"] = size
+                payload["aspect_ratio" if size == "auto" or ":" in size else "resolution"] = size
             result = client.request("/nano-banana/images", client._with_async_callback(payload))
         else:
             payload = {

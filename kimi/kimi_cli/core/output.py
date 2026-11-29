@@ -15,9 +15,7 @@ KIMI_MODELS = [
     "kimi-k3.1-pro",
     "kimi-k3",
     "kimi-k2.6",
-    "kimi-k2-thinking-turbo",
-    "kimi-k2.5",
-    "kimi-k2-thinking",
+    "kimi-k2.7-code",
 ]
 
 DEFAULT_MODEL = "kimi-k3.1-pro"
@@ -97,9 +95,7 @@ def print_models() -> None:
         "kimi-k3.1-pro": "Kimi K3.1 Pro (default)",
         "kimi-k3": "Kimi K3",
         "kimi-k2.6": "Kimi K2.6",
-        "kimi-k2-thinking-turbo": "Kimi K2 Thinking Turbo",
-        "kimi-k2.5": "Kimi K2.5",
-        "kimi-k2-thinking": "Kimi K2 Thinking",
+        "kimi-k2.7-code": "Kimi K2.7 Code",
     }
 
     for model in KIMI_MODELS:

@@ -64,7 +64,9 @@ from openai_cli.core.output import (
     multiple=True,
     help="Additional output fields to include (repeatable).",
 )
-@click.option("--stream", is_flag=True, default=False, help="Stream partial response events.")
+@click.option(
+    "--stream", is_flag=True, default=False, help="Print raw server-sent response events."
+)
 @click.option(
     "--background",
     is_flag=True,
@@ -183,6 +185,10 @@ def response(
     }
 
     try:
+        if stream:
+            for event in client.stream_responses(**payload):
+                click.echo(event)
+            return
         result = client.responses(**payload)  # type: ignore[arg-type]
         if output_json:
             print_json(result)

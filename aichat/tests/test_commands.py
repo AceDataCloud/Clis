@@ -456,7 +456,7 @@ class TestChat2Commands:
         )
         assert result.exit_code != 0
 
-    @pytest.mark.parametrize("model", ["kimi-k3.1-pro", "kimi-k3", "kimi-k2.6"])
+    @pytest.mark.parametrize("model", ["kimi-k3.1-pro", "kimi-k3", "kimi-k2.6", "kimi-k2.7-code"])
     @respx.mock
     def test_chat2_with_kimi_model(self, runner, mock_chat_response, model):
         route = respx.post("https://api.acedata.cloud/aichat2/conversations").mock(
@@ -477,6 +477,9 @@ class TestChat2Commands:
             "kimi-k2-0905-preview",
             "kimi-k2-instruct-0905",
             "kimi-k2-turbo-preview",
+            "kimi-k2.5",
+            "kimi-k2-thinking",
+            "kimi-k2-thinking-turbo",
         ],
     )
     def test_chat2_rejects_removed_kimi_models(self, runner, model):

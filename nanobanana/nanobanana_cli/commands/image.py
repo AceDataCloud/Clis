@@ -30,7 +30,7 @@ from nanobanana_cli.core.output import (
     "--aspect-ratio",
     type=click.Choice(ASPECT_RATIOS),
     default=DEFAULT_ASPECT_RATIO,
-    help="Aspect ratio of generated image.",
+    help="Aspect ratio; auto infers a preset from the prompt.",
 )
 @click.option(
     "-r",
@@ -132,7 +132,7 @@ def generate(
     "--aspect-ratio",
     type=click.Choice(ASPECT_RATIOS),
     default=DEFAULT_ASPECT_RATIO,
-    help="Aspect ratio of the output image.",
+    help="Aspect ratio; auto infers a preset from the prompt, then the reference image.",
 )
 @click.option(
     "-r",

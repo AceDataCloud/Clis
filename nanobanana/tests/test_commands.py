@@ -163,6 +163,32 @@ class TestImageCommands:
         )
         assert result.exit_code == 0
 
+    @pytest.mark.parametrize("command", ["generate", "edit"])
+    @pytest.mark.parametrize("ratio", [None, "auto", "16:9"])
+    @respx.mock
+    def test_aspect_ratio_payload(self, runner, mock_image_response, command, ratio):
+        route = respx.post("https://api.acedata.cloud/nano-banana/images").mock(
+            return_value=Response(200, json=mock_image_response)
+        )
+        args = ["--token", "test-token", command, "A wide landscape", "--json"]
+        if command == "edit":
+            args += ["-i", "https://example.com/photo.jpg"]
+        if ratio is not None:
+            args += ["--aspect-ratio", ratio]
+        result = runner.invoke(cli, args)
+        assert result.exit_code == 0, result.output
+        body = json.loads(route.calls.last.request.content)
+        assert body["action"] == command
+        assert body["aspect_ratio"] == (ratio or "1:1")
+        if command == "edit":
+            assert body["image_urls"] == ["https://example.com/photo.jpg"]
+
+    def test_aspect_ratios_lists_auto(self, runner):
+        result = runner.invoke(cli, ["aspect-ratios"])
+        assert result.exit_code == 0
+        assert "auto" in result.output
+        assert "Infer from prompt" in result.output
+
     @respx.mock
     def test_generate_with_resolution(self, runner, mock_image_response):
         respx.post("https://api.acedata.cloud/nano-banana/images").mock(

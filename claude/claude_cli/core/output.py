@@ -58,6 +58,17 @@ MESSAGES_MODELS = [
     *[model for model in CHAT_MODELS if model != "claude-opus-5-5"],
 ]
 COUNT_TOKENS_MODELS = [model for model in MESSAGES_MODELS if model != "claude-fable-5-2"]
+MESSAGES_MODELS += [
+    "gemini-3.8-flash",
+    "gemini-4-argon",
+    "gemini-4-carbon",
+    "gemini-4-hydrogen",
+    "gemini-4-neon",
+    "grok-3",
+    "grok-4",
+    "grok-4.5",
+    "grok-4.7",
+]
 
 DEFAULT_CHAT_MODEL = "claude-3-5-haiku-20241022"
 DEFAULT_MESSAGES_MODEL = "claude-3-5-haiku-20241022"

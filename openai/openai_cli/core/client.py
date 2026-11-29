@@ -1,5 +1,6 @@
 """HTTP client for OpenAI-compatible AceDataCloud API."""
 
+from collections.abc import Iterator
 from typing import Any
 
 import httpx
@@ -172,6 +173,44 @@ class OpenAIClient:
     def responses(self, **kwargs: Any) -> dict[str, Any]:
         """Send a Responses API request."""
         return self.request("/openai/responses", kwargs)
+
+    def stream_responses(self, **kwargs: Any) -> Iterator[str]:
+        endpoint = "/openai/responses"
+        payload = {key: value for key, value in kwargs.items() if value is not None}
+        payload["stream"] = True
+        headers = self._get_headers()
+        headers["accept"] = "text/event-stream"
+        try:
+            with (
+                httpx.Client() as http_client,
+                http_client.stream(
+                    "POST",
+                    f"{self.base_url}{endpoint}",
+                    json=payload,
+                    headers=headers,
+                    timeout=self.timeout,
+                ) as response,
+            ):
+                if response.status_code == 401:
+                    raise OpenAIAuthError("Invalid API token")
+                if response.status_code == 403:
+                    raise OpenAIAuthError("Access denied. Check your API permissions.")
+                if not response.is_success:
+                    response.read()
+                response.raise_for_status()
+                yield from response.iter_lines()
+        except httpx.TimeoutException as error:
+            raise OpenAITimeoutError(
+                f"Request to {endpoint} timed out after {self.timeout}s"
+            ) from error
+        except httpx.HTTPStatusError as error:
+            raise OpenAIAPIError(
+                message=error.response.text,
+                code=f"http_{error.response.status_code}",
+                status_code=error.response.status_code,
+            ) from error
+        except httpx.RequestError as error:
+            raise OpenAIAPIError(message=str(error)) from error
 
     def request_multipart(
         self,

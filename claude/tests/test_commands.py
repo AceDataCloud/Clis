@@ -36,7 +36,18 @@ class TestGlobalCommands:
     def test_count_tokens_only_lists_models_with_count_support(self):
         assert CHAT_MODELS.count("gpt-5.6-sol-fast") == 1
         assert MESSAGES_MODELS.count("gpt-5.6-sol-fast") == 1
-        assert set(MESSAGES_MODELS) - set(COUNT_TOKENS_MODELS) == {"claude-fable-5-2"}
+        assert set(MESSAGES_MODELS) - set(COUNT_TOKENS_MODELS) == {
+            "claude-fable-5-2",
+            "gemini-3.8-flash",
+            "gemini-4-argon",
+            "gemini-4-carbon",
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+            "grok-3",
+            "grok-4",
+            "grok-4.5",
+            "grok-4.7",
+        }
         assert set(COUNT_TOKENS_MODELS) <= set(MESSAGES_MODELS)
         assert {
             "gpt-6.1-sol",
@@ -99,6 +110,36 @@ class TestGlobalCommands:
         )
         assert result.exit_code == 0
         assert json.loads(route.calls.last.request.content)["model"] == model
+
+    @pytest.mark.parametrize(
+        "model",
+        [
+            "gemini-3.8-flash",
+            "gemini-4-argon",
+            "gemini-4-carbon",
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+            "grok-3",
+            "grok-4",
+            "grok-4.5",
+            "grok-4.7",
+        ],
+    )
+    @respx.mock
+    def test_messages_only_models(self, runner, model, mock_messages_response):
+        route = respx.post("https://api.acedata.cloud/v1/messages").mock(
+            return_value=Response(200, json=mock_messages_response)
+        )
+        result = runner.invoke(
+            cli, ["--token", "test-token", "messages", "Hello", "-m", model, "--json"]
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content)["model"] == model
+        assert route.call_count == 1
+        for command in ["chat", "count-tokens"]:
+            rejected = runner.invoke(cli, [command, "Hello", "-m", model])
+            assert rejected.exit_code == 2
+        assert route.call_count == 1
 
     def test_version(self, runner):
         result = runner.invoke(cli, ["--version"])

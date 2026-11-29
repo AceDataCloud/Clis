@@ -154,6 +154,35 @@ def test_finished_tasks_without_delivery_exit_nonzero(output):
     assert result.exit_code == 1 and json.loads(result.stdout) == record
 
 
+@pytest.mark.parametrize("service", ["nano-banana", "nanobanana"])
+@pytest.mark.parametrize(
+    "size,field", [("auto", "aspect_ratio"), ("16:9", "aspect_ratio"), ("2K", "resolution")]
+)
+@pytest.mark.parametrize("editing", [False, True])
+@respx.mock
+def test_nano_banana_size_mapping(service, size, field, editing):
+    route = respx.post(BASE + "/nano-banana/images").mock(
+        return_value=httpx.Response(200, json={"task_id": "image42"})
+    )
+    args = ["--image-url", "https://example.com/ref.png"] if editing else []
+    result = run(
+        "image",
+        "A wide landscape",
+        "--service",
+        service,
+        "--model",
+        "nano-banana-2.1",
+        "--size",
+        size,
+        *args,
+    )
+    assert result.exit_code == 0, result.output
+    body = json.loads(route.calls.last.request.content)
+    assert body[field] == size
+    assert ("resolution" if field == "aspect_ratio" else "aspect_ratio") not in body
+    assert body["action"] == ("edit" if editing else "generate")
+
+
 def test_service_only_options_fail_before_transport():
     assert run("image", "fox", "--service", "gpt-image").exit_code == 2
     assert run("video", "pan", "--service", "kling", "--loop").exit_code == 2

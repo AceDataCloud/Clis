@@ -26,6 +26,7 @@ DEFAULT_MODEL = "nano-banana"
 
 # Available aspect ratios
 ASPECT_RATIOS = [
+    "auto",
     "1:1",
     "3:2",
     "2:3",
