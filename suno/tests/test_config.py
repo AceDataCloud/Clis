@@ -22,7 +22,7 @@ def test_settings_from_environment():
     env_vars = {
         "ACEDATACLOUD_API_TOKEN": "my-token",
         "ACEDATACLOUD_API_BASE_URL": "https://custom.api.com",
-        "SUNO_DEFAULT_MODEL": "chirp-v5",
+        "SUNO_DEFAULT_MODEL": "chirp-v6-wild",
         "SUNO_REQUEST_TIMEOUT": "300",
     }
 
@@ -32,7 +32,7 @@ def test_settings_from_environment():
         settings = Settings()
         assert settings.api_token == "my-token"
         assert settings.api_base_url == "https://custom.api.com"
-        assert settings.default_model == "chirp-v5"
+        assert settings.default_model == "chirp-v6-wild"
         assert settings.request_timeout == 300.0
 
 

@@ -13,13 +13,6 @@ error_console = Console(stderr=True)
 
 # Suno model versions
 SUNO_MODELS = [
-    "chirp-v3-0",
-    "chirp-v3-5",
-    "chirp-v4",
-    "chirp-v4-5",
-    "chirp-v4-5-plus",
-    "chirp-v5",
-    "chirp-v5-5",
     "chirp-v6",
     "chirp-v6-wild",
     "chirp-v6-mini",
@@ -169,13 +162,6 @@ def print_models() -> None:
         ("chirp-v6", "V6", "—", "Latest, best quality (default)"),
         ("chirp-v6-wild", "V6 Wild", "—", "V6 wild variant"),
         ("chirp-v6-mini", "V6 Mini", "—", "V6 compact variant"),
-        ("chirp-v5-5", "V5.5", "8 min", "High quality"),
-        ("chirp-v5", "V5", "8 min", "High quality"),
-        ("chirp-v4-5-plus", "V4.5+", "8 min", "Enhanced quality"),
-        ("chirp-v4-5", "V4.5", "4 min", "Vocal gender control"),
-        ("chirp-v4", "V4", "150s", "Stable"),
-        ("chirp-v3-5", "V3.5", "120s", "Fast"),
-        ("chirp-v3-0", "V3", "120s", "Legacy"),
     ]
     for model, version, duration, notes in models:
         table.add_row(model, version, duration, notes)
