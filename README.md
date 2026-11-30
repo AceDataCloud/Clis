@@ -93,3 +93,7 @@ One daily Kubernetes Job reviews Backend docs and API changes with Claude Code,
 updates existing files, and creates or updates one reviewable PR per repository.
 It never merges PRs or duplicates the Backend guide tree. Normal CI and review
 remain required; publication and sub-repository mirroring run after merge.
+
+## Fish Audio CLI
+
+Use `fish-cli` to generate speech, browse voice models and retrieve existing audio tasks. See the [Fish Audio CLI installation guide](fish/README.md).

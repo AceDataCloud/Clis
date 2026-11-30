@@ -28,9 +28,9 @@ def task(
 
     TASK_ID is the task ID returned from TTS generation commands.
 
-    \\b
+    \b
     Examples:
-      fish task 2725a2d3-f87e-4905-9c53-9988d5a7b2f5
+      fish-cli task 2725a2d3-f87e-4905-9c53-9988d5a7b2f5
     """
     client = get_client(ctx.obj.get("token"))
     try:
@@ -57,9 +57,9 @@ def tasks_batch(
 
     TASK_IDS are space-separated task IDs.
 
-    \\b
+    \b
     Examples:
-      fish tasks abc123 def456 ghi789
+      fish-cli tasks abc123 def456 ghi789
     """
     client = get_client(ctx.obj.get("token"))
     try:
@@ -101,11 +101,11 @@ def wait(
 
     TASK_ID is the task ID to monitor.
 
-    \\b
+    \b
     Examples:
-      fish wait 2725a2d3-f87e-4905-9c53-9988d5a7b2f5
+      fish-cli wait 2725a2d3-f87e-4905-9c53-9988d5a7b2f5
 
-      fish wait 2725a2d3 --interval 10 --timeout 300
+      fish-cli wait 2725a2d3 --interval 10 --timeout 300
     """
     client = get_client(ctx.obj.get("token"))
     elapsed = 0

@@ -208,12 +208,12 @@ def tts(
 
     TEXT is the text to convert to speech.
 
-    \\b
+    \b
     Examples:
-      fish tts "Hello, world!"
-      fish tts "Hello" --reference-id d7900c21663f485ab63ebdb7e5905036
-      fish tts "Hello" --format wav --latency balanced --async
-      fish tts "Hello" --reference-audio-url https://cdn.example/ref.mp3 --reference-text "Exact transcript"
+      fish-cli tts "Hello, world!"
+      fish-cli tts "Hello" --reference-id d7900c21663f485ab63ebdb7e5905036
+      fish-cli tts "Hello" --format wav --latency balanced --async
+      fish-cli tts "Hello" --reference-audio-url https://cdn.example/ref.mp3 --reference-text "Exact transcript"
     """
     client = get_client(ctx.obj.get("token"))
 

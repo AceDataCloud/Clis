@@ -1,54 +1,59 @@
 # Fish CLI
 
-A command-line tool for Fish Audio Text-to-Speech generation via the AceDataCloud platform.
+Use Fish Audio text-to-speech and look up existing audio tasks through the Ace Data Cloud API.
 
 ## Installation
 
+Use Python 3.10 or later. Install the wheel from the [Fish Audio CLI release](https://github.com/AceDataCloud/Clis/releases/tag/fish-cli-v0.1.0).
+
 ```bash
-pip install fish-cli
+python -m pip install https://github.com/AceDataCloud/Clis/releases/download/fish-cli-v0.1.0/fish_cli-0.1.0-py3-none-any.whl
+fish-cli --help
 ```
+
+From a Clis checkout, install the same package with `python -m pip install ./fish`.
 
 ## Usage
 
 ```bash
 # Generate TTS audio
-fish tts "Hello, world!"
+fish-cli tts "Hello, world!"
 
 # Use a specific voice model
-fish tts "Hello" --reference-id d7900c21663f485ab63ebdb7e5905036
+fish-cli tts "Hello" --reference-id d7900c21663f485ab63ebdb7e5905036
 
 # One-shot voice clone (does not create a saved model)
-fish tts "New speech" \
+fish-cli tts "New speech" \
   --reference-audio-url https://cdn.acedata.cloud/reference.mp3 \
   --reference-text "The exact reference transcript"
 
 # Generate in WAV format
-fish tts "Hello" --format wav
+fish-cli tts "Hello" --format wav
 
 # Async generation with callback
-fish tts "Hello" --callback-url https://webhook.site/your-id
+fish-cli tts "Hello" --callback-url https://webhook.site/your-id
 
 # List voice models
-fish models
+fish-cli models
 
 # Get a specific voice model
-fish model d7900c21663f485ab63ebdb7e5905036
+fish-cli model d7900c21663f485ab63ebdb7e5905036
 
 # Query a task
-fish task 2725a2d3-f87e-4905-9c53-9988d5a7b2f5
+fish-cli task 2725a2d3-f87e-4905-9c53-9988d5a7b2f5
 
 # Wait for task completion
-fish wait 2725a2d3-f87e-4905-9c53-9988d5a7b2f5
+fish-cli wait 2725a2d3-f87e-4905-9c53-9988d5a7b2f5
 ```
 
 ## Saved voice model queries
 
 ```bash
 # List voices created and saved through AceDataCloud by your account
-fish models --self --page-size 5 --page-number 1 --json
+fish-cli models --self --page-size 5 --page-number 1 --json
 
 # Filter the public voice library by title language
-fish models --title-language en --sort-by created_at --json
+fish-cli models --title-language en --sort-by created_at --json
 ```
 
 `--self` lists voices created through this platform by the calling account,
@@ -76,13 +81,7 @@ Set your API token as an environment variable:
 export ACEDATACLOUD_API_TOKEN=your_token
 ```
 
-Or use the `--token` option:
-
-```bash
-fish --token your_token tts "Hello"
-```
-
-Get your API token at [https://platform.acedata.cloud](https://platform.acedata.cloud).
+Copy your application key from [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Allow `/fish/model` for voice lookup, `/fish/tasks` for existing tasks, and `/fish/tts` for speech generation.
 
 ## License
 
