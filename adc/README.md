@@ -20,7 +20,7 @@ Save the key in the client's credential store or the environment variable shown 
 pip install acedatacloud-cli
 ```
 
-Use `adc services` to list the built-in routes. For Nano Banana, both `--service nano-banana` and `--service nanobanana` work for images and task lookups. Sora generation is retired. For new videos, select Seedance, Veo, Luma, or Kling.
+Use `adc services` to list the built-in routes. For Nano Banana, both `--service nano-banana` and `--service nanobanana` work for images and task lookups. Sora generation is retired. For new videos, select Seedance, Veo, Luma, Kling, HappyHorse, or Wan.
 
 ## Quick Start
 
@@ -89,6 +89,19 @@ adc video "A heron lands by the lake" --service kling --model kling-v3 --mode pr
 adc video "Slow pan toward the horizon" --service kling --image-url https://example.com/landscape.jpg
 adc wait TASK_ID --service kling --json
 ```
+
+## HappyHorse and Wan
+
+Both services submit video jobs asynchronously. Use `--image-url` to animate a first frame. Save the original `task_id` and use the same service for retrieval or waiting.
+
+```bash
+adc video "A paper boat drifting" --service happyhorse --resolution 720P --json
+adc task TASK_ID --service happyhorse --json
+adc video "Slow pan toward the horizon" --service wan --image-url https://example.com/frame.png --json
+adc wait TASK_ID --service wan --json
+```
+
+`adc wait` exits nonzero when the task fails or finishes without a video. Explore advanced reference and editing options in the [HappyHorse CLI](https://github.com/AceDataCloud/HappyHorseCli) and [Wan CLI](https://github.com/AceDataCloud/WanCli).
 
 ## Trial accounts and overlapping requests
 
