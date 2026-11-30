@@ -1,5 +1,7 @@
 """Tests for output formatting."""
 
+import json
+
 from seedance_cli.core.output import (
     ASPECT_RATIOS,
     DEFAULT_MODEL,
@@ -64,6 +66,17 @@ class TestPrintJson:
         print_json({"data": [{"id": "123"}]})
         captured = capsys.readouterr()
         assert '"id": "123"' in captured.out
+
+    def test_print_json_preserves_long_urls_and_markup(self, capsys):
+        data = {
+            "data": {
+                "video_url": "https://cdn.acedata.cloud/assets/examples/seedance/"
+                "036f24ed-a9b1-49b3-92c4-30049a3bc152-102bf9f98e35.mp4",
+                "text": "[bold]你好[/bold] " + "a" * 200,
+            }
+        }
+        print_json(data)
+        assert json.loads(capsys.readouterr().out) == data
 
 
 class TestPrintMessages:

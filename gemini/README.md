@@ -8,16 +8,42 @@ A command-line tool for Gemini AI via [AceDataCloud](https://platform.acedata.cl
 python -m pip install "git+https://github.com/AceDataCloud/Clis.git@main#subdirectory=gemini"
 ```
 
+## Get your Ace Data Cloud API key
+
+1. Open [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and sign in or register.
+2. Find **General application**, or choose **Initialize General Application** if needed. Check model access, balance and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+3. In **General application → API KEY**, click the copy button marked **1** below. Copy only the raw token, without spaces, quotes or `Bearer `. A `platform-...` management token cannot replace it.
+
+![Copy the General application API key](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen). Keep the key out of prompts and Git commits.
+
 ## Quick Start
 
 ```bash
 export ACEDATACLOUD_API_TOKEN=your_token
-
-gemini chat "What is the capital of France?"
-gemini chat "Explain AI" -m gemini-2.5-pro
-gemini generate "A cinematic sunset over the ocean"
-gemini models
+gemini generate-content --model gemini-3.1-flash-lite \
+  --contents '[{"role":"user","parts":[{"text":"Reply with exactly: Hello!"}]}]' \
+  --generation-config '{"maxOutputTokens":128}' --json
 ```
+
+```json
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [{"text": "Hello!"}]
+      },
+      "finishReason": "STOP"
+    }
+  ],
+  "modelVersion": "gemini-3.1-flash-lite",
+  "model": "gemini-3.1-flash-lite"
+}
+```
+
+This is an excerpt of the Backend's documented response, omitting usage details; generated text and usage vary. Read `candidates[].content.parts[].text` and check `finishReason` for truncation. See the [native Generate Content guide (English)](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ## Commands
 
@@ -85,6 +111,12 @@ GEMINI_REQUEST_TIMEOUT=300 gemini generate-content \
 ```
 
 For native streaming, replace `generate-content` with `stream-generate-content` and add `--alt sse`. Streaming commands print raw SSE lines. These endpoints do not provide Google Interactions background long-output jobs or server-side sessions. Argon supports implicit caching only, not explicit cached content; its sampling parameters (`temperature`, `top_p`, `top_k`) are ignored. Model defaults are unchanged.
+
+## Gemini 4 native pricing
+
+For `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`, `generate-content` and `stream-generate-content` use native API pricing. At the maximum package's Credits exchange rate, input, output and cached-input rates are 70% of the corresponding Google Gemini API Standard rates; account usage discounts apply separately. Thinking tokens count as output, and tool-use prompt tokens count as input. A native price entry does not override the availability limitations in the model table above or set Chat Completions pricing.
+
+Use [current platform pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) rather than hard-coding promotional prices. Non-streaming JSON and terminal streaming events can include normalized `usage.cost` as a cost preview; it is optional, and final billing follows usage records. The CLI preserves the full response with `--json` and prints raw streaming events. See the [native API guide (English)](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and [Google Standard pricing](https://aistudio.google.com/docs/pricing).
 
 ## Native thought summaries
 

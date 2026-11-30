@@ -712,3 +712,203 @@ class TestChat2Commands:
             ["--token", "test-token", "chat2", "Hello", option, value],
         )
         assert result.exit_code != 0
+
+
+class TestConversationManagement:
+    @pytest.mark.parametrize("command", ["chat", "chat2"])
+    @pytest.mark.parametrize(
+        ("action", "options", "expected"),
+        [
+            ("retrieve", ["--id", "saved-id"], {"id": "saved-id"}),
+            (
+                "update",
+                ["--id", "saved-id", "--title", "Project"],
+                {"id": "saved-id", "title": "Project"},
+            ),
+            ("delete", ["--id", "saved-id"], {"id": "saved-id"}),
+        ],
+    )
+    @respx.mock
+    def test_management_without_model_or_question(self, runner, command, action, options, expected):
+        response = {"id": "saved-id"}
+        if command == "chat2":
+            response["success"] = True
+        elif action == "delete":
+            response["deleted"] = True
+        route = respx.post(
+            f"https://api.acedata.cloud/{'aichat2' if command == 'chat2' else 'aichat'}/conversations"
+        ).mock(return_value=Response(200, json=response))
+        result = runner.invoke(
+            cli, ["--token", "test-token", command, "--action", action, *options]
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content) == {"action": action, **expected}
+        assert json.loads(result.output) == response
+        assert "No answer returned" not in result.output
+
+    @pytest.mark.parametrize("action", ["share", "unshare"])
+    @respx.mock
+    def test_chat2_sharing(self, runner, action):
+        response = (
+            {"id": "saved-id", "share_id": "snapshot-id", "shared_at": 1796000000}
+            if action == "share"
+            else {"id": "saved-id", "success": True}
+        )
+        route = respx.post("https://api.acedata.cloud/aichat2/conversations").mock(
+            return_value=Response(200, json=response)
+        )
+        result = runner.invoke(
+            cli, ["--token", "test-token", "chat2", "--action", action, "--id", "saved-id"]
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content) == {"action": action, "id": "saved-id"}
+        assert json.loads(result.output) == response
+
+    @pytest.mark.parametrize("command", ["chat", "chat2"])
+    @pytest.mark.parametrize("action", ["retrieve", "update", "delete"])
+    @respx.mock
+    def test_management_requires_id(self, runner, command, action):
+        result = runner.invoke(cli, ["--token", "test-token", command, "--action", action])
+        assert result.exit_code == 2
+        assert "--id is required" in result.output
+        assert not respx.calls
+
+    @pytest.mark.parametrize("action", ["share", "unshare"])
+    @respx.mock
+    def test_sharing_requires_id(self, runner, action):
+        result = runner.invoke(cli, ["--token", "test-token", "chat2", "--action", action])
+        assert result.exit_code == 2
+        assert not respx.calls
+
+    @pytest.mark.parametrize("command", ["chat", "chat2"])
+    @pytest.mark.parametrize("action", ["Retrieve", "SHARE", "unknown"])
+    @respx.mock
+    def test_actions_are_case_sensitive(self, runner, command, action):
+        result = runner.invoke(cli, ["--token", "test-token", command, "--action", action])
+        assert result.exit_code == 2
+        assert not respx.calls
+
+    @pytest.mark.parametrize("action", ["share", "unshare"])
+    @respx.mock
+    def test_legacy_chat_does_not_expose_sharing(self, runner, action):
+        result = runner.invoke(cli, ["--token", "test-token", "chat", "--action", action])
+        assert result.exit_code == 2
+        assert not respx.calls
+
+    @pytest.mark.parametrize(
+        ("options", "expected"),
+        [
+            (["--ids", "first", "--ids", "second"], {"ids": ["first", "second"]}),
+            (["--user-id", "user"], {"user_id": "user"}),
+            (["--application-id", "app"], {"application_id": "app"}),
+        ],
+    )
+    @respx.mock
+    def test_legacy_batch_filters(self, runner, options, expected):
+        response = {"items": [], "count": 0}
+        route = respx.post("https://api.acedata.cloud/aichat/conversations").mock(
+            return_value=Response(200, json=response)
+        )
+        result = runner.invoke(
+            cli, ["--token", "test-token", "chat", "--action", "retrieve_batch", *options]
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content) == {
+            "action": "retrieve_batch",
+            **expected,
+        }
+        assert json.loads(result.output) == response
+
+    @respx.mock
+    def test_legacy_batch_requires_filter(self, runner):
+        result = runner.invoke(cli, ["--token", "test-token", "chat", "--action", "retrieve_batch"])
+        assert result.exit_code == 2
+        assert "requires --ids, --user-id or --application-id" in result.output
+        assert not respx.calls
+
+    @pytest.mark.parametrize("options", [[], ["--model", "gemini-4-argon"]])
+    @respx.mock
+    def test_chat2_batch_has_no_implicit_model_filter(self, runner, options):
+        response = {"items": [], "total": 0}
+        route = respx.post("https://api.acedata.cloud/aichat2/conversations").mock(
+            return_value=Response(200, json=response)
+        )
+        result = runner.invoke(
+            cli, ["--token", "test-token", "chat2", "--action", "retrieve_batch", *options]
+        )
+        assert result.exit_code == 0, result.output
+        expected = {"action": "retrieve_batch"}
+        if options:
+            expected["model"] = "gemini-4-argon"
+        assert json.loads(route.calls.last.request.content) == expected
+        assert json.loads(result.output) == response
+
+    @pytest.mark.parametrize("command", ["chat", "chat2"])
+    @respx.mock
+    def test_replace_messages(self, runner, command):
+        route = respx.post(
+            f"https://api.acedata.cloud/{'aichat2' if command == 'chat2' else 'aichat'}/conversations"
+        ).mock(return_value=Response(200, json={"id": "saved-id"}))
+        messages = [{"role": "user", "content": "Hello"}]
+        result = runner.invoke(
+            cli,
+            [
+                "--token",
+                "test-token",
+                command,
+                "--action",
+                "update",
+                "--id",
+                "saved-id",
+                "--messages",
+                json.dumps(messages),
+                "--json",
+            ],
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content) == {
+            "action": "update",
+            "id": "saved-id",
+            "messages": messages,
+        }
+
+    @pytest.mark.parametrize("messages", ["not-json", "{}"])
+    @respx.mock
+    def test_legacy_update_rejects_invalid_messages(self, runner, messages):
+        result = runner.invoke(
+            cli,
+            [
+                "--token",
+                "test-token",
+                "chat",
+                "--action",
+                "update",
+                "--id",
+                "saved-id",
+                "--messages",
+                messages,
+            ],
+        )
+        assert result.exit_code == 2
+        assert not respx.calls
+
+    @respx.mock
+    def test_legacy_chat_still_requires_question(self, runner):
+        result = runner.invoke(cli, ["--token", "test-token", "chat"])
+        assert result.exit_code == 2
+        assert "QUESTION is required" in result.output
+        assert not respx.calls
+
+    @pytest.mark.parametrize("command", ["chat", "chat2"])
+    @respx.mock
+    def test_chat_keeps_default_model(self, runner, command, mock_chat_response):
+        route = respx.post(
+            f"https://api.acedata.cloud/{'aichat2' if command == 'chat2' else 'aichat'}/conversations"
+        ).mock(return_value=Response(200, json=mock_chat_response))
+        result = runner.invoke(cli, ["--token", "test-token", command, "Hello", "--json"])
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content) == {
+            "action": "chat",
+            "question": "Hello",
+            "model": "gpt-4o",
+        }
