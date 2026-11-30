@@ -10,16 +10,9 @@ seedance --help
 seedance models
 ```
 
-The commands above show local help/reference information and do not submit a generation. Then follow **Get API Token** below: register/sign in, initialize General application if needed, create/copy an application key, and store it in the terminal's `ACEDATACLOUD_API_TOKEN` environment variable. Do not use a platform management token.
+The commands above show local help/reference information and do not submit a generation. Follow **Quick Start** below to copy your General application key and generate a video. Generation follows your account's current service access, balance and pricing; check the terminal outcome and returned media link before submitting another request.
 
-Generation follows your account's current service access, balance and pricing. Save the returned task ID and query that **same ID**; do not repeat generation while a task is pending.
-
-```text
-seedance task <task-id>
-seedance wait <task-id> --interval 5
-```
-
-A successful command or running preview does not prove a completed media result. Check the task's terminal outcome and returned media link. [中文首次使用指南](https://github.com/AceDataCloud/Clis/blob/main/docs/SERVICE_PACKAGES_zh-CN.md) · [Service-name package directory](https://github.com/AceDataCloud/Clis/blob/main/docs/SERVICE_PACKAGES.md)
+[中文首次使用指南](https://github.com/AceDataCloud/Clis/blob/main/docs/SERVICE_PACKAGES_zh-CN.md) · [Service-name package directory](https://github.com/AceDataCloud/Clis/blob/main/docs/SERVICE_PACKAGES.md)
 
 
 [![PyPI version](https://img.shields.io/pypi/v/seedance-cli.svg)](https://pypi.org/project/seedance-cli/)
@@ -45,62 +38,47 @@ Generate AI videos directly from your terminal — no MCP client required.
 
 ### 1. Get API Token
 
-1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
-2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+1. Open [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and sign in or register.
+2. Find **General application**, or choose **Initialize General Application** if needed. Check service/model access, balance and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+3. In **General application → API KEY**, click the copy button marked **1** below. Use only the raw token, without spaces, quotes or `Bearer `. A `platform-...` management token cannot replace it.
 
-![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Copy the General application API key](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
+See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen). Never put the key in prompts or Git commits.
 
-Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
+### 2. Generate a video
 
-### 2. Install
+After installing above, run this synchronous request (no `--async` or callback):
 
 ```bash
-# Install with pip
-pip install seedance-cli
-
-# Or with uv (recommended)
-uv pip install seedance-cli
-
-# Or from source
-git clone https://github.com/AceDataCloud/SeedanceCli.git
-cd SeedanceCli
-pip install -e .
-```
-
-### 3. Configure
-
-```bash
-# Set your API token
 export ACEDATACLOUD_API_TOKEN=your_token_here
-
-# Or use .env file
-cp .env.example .env
-# Edit .env with your token
+seedance generate "A white ceramic coffee mug on a glossy marble countertop with soft morning window light. The camera slowly orbits 360 degrees around the mug, steam gently rising." \
+  --model doubao-seedance-2-0-fast-260128 \
+  --resolution 720p --aspect-ratio 16:9 --duration 5 --json
 ```
 
-### 4. Use
-
-```bash
-# Generate a video
-seedance generate "A test video"
-
-# Generate from reference image
-seedance image-to-video "Animate this scene" -i https://example.com/photo.jpg
-
-# Check task status
-seedance task <task-id>
-
-# Wait for completion
-seedance wait <task-id> --interval 5
-
-# List available models
-seedance models
+```json
+{
+  "success": true,
+  "task_id": "9777f36b-4f44-47ff-962d-45cd2f7aeaa8",
+  "trace_id": "ce5da2ca-6695-4459-9d2c-2ef9f86db752",
+  "data": {
+    "task_id": "7e4e1773-510a-4a73-9ab4-98dd1a0b2a7f",
+    "status": "succeeded",
+    "model": "doubao-seedance-2-0-fast-260128",
+    "duration": 5,
+    "resolution": "720p",
+    "ratio": "16:9",
+    "video_url": "https://cdn.acedata.cloud/assets/examples/seedance/036f24ed-a9b1-49b3-92c4-30049a3bc152-102bf9f98e35.mp4"
+  }
+}
 ```
+
+This is the documented result from the [generation guide (English)](https://platform.acedata.cloud/documents/seedance-videos-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen); your IDs and video URL will differ. When `data.status` is `succeeded`, open or download `data.video_url`. Save the **top-level** `task_id` for any later lookup, not `data.task_id`. A timeout or disconnected client does not prove generation failed; do not blindly resubmit.
+
+## Optional separate key
+
+For independently revocable credentials, open **General application → Keys / Manage Keys → Create**. Name the key and review expiration, usage limits and allowed APIs; enable generation as well as any task queries you need. Copy the token and store it securely. This is optional, not a prerequisite for the Quickstart.
 
 ## Commands
 
@@ -161,8 +139,11 @@ Most commands support:
 | `doubao-seedance-1-0-lite-t2v-250428` | V1.0 Lite T2V | Lightweight text-to-video |
 | `doubao-seedance-1-0-lite-i2v-250428` | V1.0 Lite I2V | Lightweight image-to-video |
 | `doubao-seedance-2-5-260628` | V2.5 | Latest flagship, up to 30s, edit/extend |
-| `doubao-seedance-2-0-fast-260128` | V2.0 Fast | Faster next-generation generation |
-| `doubao-seedance-2-0-mini-260615` | V2.0 Mini | Compact next-generation model |
+| `doubao-seedance-2-0-260128` | V2.0 Standard (default) | 4–15s; 480p / 720p / 1080p / 4K |
+| `doubao-seedance-2-0-fast-260128` | V2.0 Fast | Fast prompt/reference iteration; 4–15s; 480p / 720p |
+| `doubao-seedance-2-0-mini-260615` | V2.0 Mini | Budget-oriented batch previews; 4–15s; 480p / 720p |
+
+All three 2.0 models support text generation, first/last-frame control and image, video and audio references. See the [Seedance generation guide (English)](https://platform.acedata.cloud/documents/seedance-videos-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen). CLI defaults are unchanged.
 
 
 ## Configuration

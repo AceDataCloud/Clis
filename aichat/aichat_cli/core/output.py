@@ -219,8 +219,8 @@ DEFAULT_MODEL2 = "gpt-4o"
 # Available model groups for /aichat2/conversations endpoint
 MODEL_GROUPS = ["chatgpt", "claude", "gemini", "grok", "kimi", "glm", "mimo", "deepseek"]
 
-# Available actions for /aichat2/conversations endpoint
-ACTIONS2 = ["chat", "retrieve", "retrieve_batch", "update", "delete"]
+ACTIONS = ["chat", "retrieve", "retrieve_batch", "update", "delete"]
+ACTIONS2 = [*ACTIONS, "share", "unshare"]
 
 
 def print_json(data: Any) -> None:

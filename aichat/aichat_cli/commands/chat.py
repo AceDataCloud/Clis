@@ -7,6 +7,7 @@ import click
 from aichat_cli.core.client import get_client
 from aichat_cli.core.exceptions import AichatError
 from aichat_cli.core.output import (
+    ACTIONS,
     ACTIONS2,
     DEFAULT_MODEL,
     DEFAULT_MODEL2,
@@ -59,15 +60,26 @@ def _parse_tool_results(value: str | None) -> object | None:
 
 
 @click.command()
-@click.argument("question")
+@click.argument("question", required=False, default=None)
 @click.option(
     "-m",
     "--model",
-    default=DEFAULT_MODEL,
+    default=None,
     type=click.Choice(MODELS, case_sensitive=True),
-    help=f"Model to use (default: {DEFAULT_MODEL}).",
+    help=f"Model for chat (default: {DEFAULT_MODEL}); omitted for management actions.",
+)
+@click.option(
+    "--action",
+    default="chat",
+    type=click.Choice(ACTIONS),
+    help="Case-sensitive action; management actions cost 0 Credits and need no question or model.",
     show_default=True,
 )
+@click.option("--ids", multiple=True, help="Conversation ID for batch retrieval (repeatable).")
+@click.option("--user-id", default=None, help="User ID filter for batch retrieval.")
+@click.option("--application-id", default=None, help="Application ID filter for batch retrieval.")
+@click.option("--title", default=None, help="New conversation title for update.")
+@click.option("--messages", default=None, help="Replacement message history as a JSON array.")
 @click.option(
     "--id",
     "conversation_id",
@@ -95,17 +107,23 @@ def _parse_tool_results(value: str | None) -> object | None:
 @click.pass_context
 def chat(
     ctx: click.Context,
-    question: str,
-    model: str,
+    question: str | None,
+    model: str | None,
+    action: str,
+    ids: tuple[str, ...],
+    user_id: str | None,
+    application_id: str | None,
+    title: str | None,
+    messages: str | None,
     conversation_id: str | None,
     preset: str | None,
     stateful: bool,
     references: tuple[str, ...],
     output_json: bool,
 ) -> None:
-    """Send a question to an AI model and get an answer.
+    """Chat or manage saved conversations via /aichat/conversations.
 
-    QUESTION is the prompt or question to send to the model.
+    QUESTION is required for chat; omit it for management actions.
 
     \b
     Examples:
@@ -115,19 +133,32 @@ def chat(
       aichat chat "My name is Alice" --stateful
       aichat chat "Summarize this" --ref "https://example.com/doc.txt"
     """
+    if action == "chat" and question is None:
+        raise click.UsageError("QUESTION is required for chat.")
+    if action in ("retrieve", "update", "delete") and not conversation_id:
+        raise click.UsageError(f"--id is required for {action}.")
+    if action == "retrieve_batch" and not (ids or user_id or application_id):
+        raise click.UsageError("retrieve_batch requires --ids, --user-id or --application-id.")
+
     client = get_client(ctx.obj.get("token"))
     try:
         payload: dict[str, object] = {
             "question": question,
-            "model": model,
+            "model": model if model is not None else DEFAULT_MODEL if action == "chat" else None,
+            "action": action,
             "id": conversation_id,
+            "ids": list(ids) if ids else None,
+            "user_id": user_id,
+            "application_id": application_id,
+            "title": title,
+            "messages": _parse_json_option(messages, "--messages", (list,)),
             "preset": preset,
             "stateful": stateful if stateful else None,
             "references": list(references) if references else None,
         }
 
         result = client.converse(**payload)  # type: ignore[arg-type]
-        if output_json:
+        if output_json or action != "chat":
             print_json(result)
         else:
             print_answer(result)
@@ -141,16 +172,15 @@ def chat(
 @click.option(
     "-m",
     "--model",
-    default=DEFAULT_MODEL2,
+    default=None,
     type=click.Choice(MODELS2, case_sensitive=True),
-    help=f"Model to use (default: {DEFAULT_MODEL2}).",
-    show_default=True,
+    help=f"Model for chat (default: {DEFAULT_MODEL2}); optional filter for retrieve_batch.",
 )
 @click.option(
     "--action",
     default="chat",
     type=click.Choice(ACTIONS2),
-    help="Action to perform (default: chat).",
+    help="Case-sensitive action; management actions cost 0 Credits and need no model.",
     show_default=True,
 )
 @click.option(
@@ -266,7 +296,7 @@ def chat(
 def chat2(
     ctx: click.Context,
     question: str | None,
-    model: str,
+    model: str | None,
     action: str,
     conversation_id: str | None,
     preset: str | None,
@@ -303,12 +333,16 @@ def chat2(
       aichat chat2 "Summarize this" --ref "https://example.com/doc.txt" --model-group claude
       aichat chat2 "Hello" --allowed-skill web_search --allowed-mcp-server my-server
       aichat chat2 --action retrieve --id 64a67fff-61dc-4801-8339-2c69334c61d6
+      aichat chat2 --action share --id 64a67fff-61dc-4801-8339-2c69334c61d6
     """
+    if action in ("retrieve", "update", "delete", "share", "unshare") and not conversation_id:
+        raise click.UsageError(f"--id is required for {action}.")
+
     client = get_client(ctx.obj.get("token"))
     try:
         payload: dict[str, object] = {
             "question": question,
-            "model": model,
+            "model": model if model is not None else DEFAULT_MODEL2 if action == "chat" else None,
             "action": action,
             "id": conversation_id,
             "preset": preset,
@@ -334,7 +368,7 @@ def chat2(
         }
 
         result = client.converse2(**payload)  # type: ignore[arg-type]
-        if output_json:
+        if output_json or action != "chat":
             print_json(result)
         else:
             print_answer(result)

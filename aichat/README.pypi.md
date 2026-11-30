@@ -33,18 +33,17 @@ pip install aichat-pro-cli
 
 ```bash
 export ACEDATACLOUD_API_TOKEN=YOUR_API_TOKEN
-aichat chat2 "用一句话介绍下 AceDataCloud。" --model gpt-5.4 --max-turns 1 --json
+aichat chat2 "Hi!" --model gpt-4o --max-turns 1 --json
 ```
-
-Documented successful response excerpt from the [conversation v2 guide (English)](https://platform.acedata.cloud/documents/aichat2-conversations-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen); the Chinese prompt asks for a one-sentence platform introduction, and generated text varies:
 
 ```json
 {
-  "answer": "AceDataCloud 是一个聚合主流 AI 模型与多模态服务的统一 API 平台，开发者通过一个密钥即可调用 GPT、Claude、Gemini、Midjourney、Suno、Veo 等多家服务。"
+  "id": "f2f4b3e8-0c0a-4d3a-aaa2-7ff80c0a1c44",
+  "answer": "Hi! I'm an AI assistant. How can I help you today?"
 }
 ```
 
-Read `answer`. The legacy `chat` protocol and the newer `chat2` model catalog are separate.
+This is the Backend API's documented response example; actual text and IDs vary. Read `answer` and save your returned `id` for follow-up operations. See the [conversation v2 guide (English)](https://platform.acedata.cloud/documents/aichat2-conversations-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). The legacy `chat` protocol and the newer `chat2` model catalog are separate.
 
 ## More examples
 
@@ -71,6 +70,41 @@ aichat chat "Summarize this" --ref "https://example.com/doc.txt"
 # Get JSON output
 aichat chat "Hello" --json | jq '.answer'
 ```
+
+## Manage saved conversations
+
+Management actions are case-sensitive and cost **0 Credits**. They need no question or model; the CLI omits its default model for these actions. Omitting `--action` or using `--action chat` follows the selected model's pricing, with the existing `gpt-4o` default. Use the `id` returned by the endpoint you are managing.
+
+```bash
+aichat chat --action retrieve --id "$CHAT_ID"
+aichat chat --action retrieve_batch --ids "$CHAT_ID" --ids "$OTHER_CHAT_ID"
+aichat chat --action update --id "$CHAT_ID" --title "Project discussion"
+aichat chat --action update --id "$CHAT_ID" --messages '[{"role":"user","content":"Hello"}]'
+aichat chat --action delete --id "$CHAT_ID"
+```
+
+Legacy `retrieve_batch` requires at least one `--ids` (repeatable), `--user-id` or `--application-id` filter. It returns `items` and `count`. `update` returns `id`, `title` and `messages`; `delete` returns `id` and `deleted`. Replacing `messages` overwrites the entire history; deletion is irreversible. See the [legacy conversation guide (English)](https://platform.acedata.cloud/documents/aichat-conversations?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+
+Chat2 supports the same four action names, but batch retrieval uses its existing optional filters, not `--ids`:
+
+```bash
+aichat chat2 --action retrieve --id "$CHAT2_ID"
+aichat chat2 --action retrieve_batch --limit 20
+aichat chat2 --action retrieve_batch --model gemini-4-argon --limit 20
+aichat chat2 --action update --id "$CHAT2_ID" --title "Project discussion"
+aichat chat2 --action delete --id "$CHAT2_ID"
+```
+
+Chat2 batch retrieval returns `items` and `total`. No model filter is sent unless you explicitly provide `--model`. Chat2 `update` and `delete` return `id` and `success`.
+
+Only Chat2 also supports **public sharing**. Share only content you intend to make public: `share` creates or refreshes a public read-only snapshot; `unshare` revokes it. Both cost 0 Credits and require `--id`:
+
+```bash
+aichat chat2 --action share --id "$CHAT2_ID"
+aichat chat2 --action unshare --id "$CHAT2_ID"
+```
+
+`share` returns `id`, `share_id` and `shared_at`; `unshare` returns `id` and `success`. All management actions print the complete JSON response even without `--json`, rather than treating it as a generated answer.
 
 ## Unified Chat Completions
 
