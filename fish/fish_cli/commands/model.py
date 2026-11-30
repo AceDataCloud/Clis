@@ -76,11 +76,11 @@ def models(
 ) -> None:
     """List available Fish voice models.
 
-    \\b
+    \b
     Examples:
-      fish models
-      fish models --self
-      fish models --title "my voice" --language en
+      fish-cli models
+      fish-cli models --self
+      fish-cli models --title "my voice" --language en
     """
     if self_only and title_language is not None:
         raise click.UsageError("--title-language is not supported with --self.")
@@ -132,9 +132,9 @@ def model(
 
     MODEL_ID is the unique identifier of the voice model.
 
-    \\b
+    \b
     Examples:
-      fish model d7900c21663f485ab63ebdb7e5905036
+      fish-cli model d7900c21663f485ab63ebdb7e5905036
     """
     client = get_client(ctx.obj.get("token"))
     try:

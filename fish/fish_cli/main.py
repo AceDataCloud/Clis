@@ -42,14 +42,14 @@ def cli(ctx: click.Context, token: str | None) -> None:
 
     Get your API token at https://platform.acedata.cloud
 
-    \\b
+    \b
     Examples:
-      fish tts "Hello, world!"
-      fish tts "Hello" --reference-id d7900c21663f485ab63ebdb7e5905036
-      fish models
-      fish model d7900c21663f485ab63ebdb7e5905036
-      fish task 2725a2d3-f87e-4905-9c53-9988d5a7b2f5
-      fish wait 2725a2d3 --interval 5
+      fish-cli tts "Hello, world!"
+      fish-cli tts "Hello" --reference-id d7900c21663f485ab63ebdb7e5905036
+      fish-cli models
+      fish-cli model d7900c21663f485ab63ebdb7e5905036
+      fish-cli task 2725a2d3-f87e-4905-9c53-9988d5a7b2f5
+      fish-cli wait 2725a2d3 --interval 5
 
     Set your token:
       export ACEDATACLOUD_API_TOKEN=your_token

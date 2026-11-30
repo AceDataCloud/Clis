@@ -63,7 +63,7 @@ def print_tts_result(data: dict[str, Any]) -> None:
                 border_style="green",
             )
         )
-        console.print("[dim]Use 'fish task <task_id>' to check status.[/dim]")
+        console.print("[dim]Use 'fish-cli task <task_id>' to check status.[/dim]")
     elif audio_url:
         content = f"[bold]Audio URL:[/bold] {audio_url}"
         latency_ms = data.get("latency_ms")

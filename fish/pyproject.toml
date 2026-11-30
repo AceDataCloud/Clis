@@ -63,7 +63,6 @@ all = [
 
 [project.scripts]
 fish-cli = "fish_cli.main:cli"
-fish = "fish_cli.main:cli"
 
 [project.urls]
 Homepage = "https://github.com/AceDataCloud/Clis"
