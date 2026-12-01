@@ -6,7 +6,7 @@ from suno_cli.core.client import get_client
 from suno_cli.core.exceptions import SunoError
 from suno_cli.core.output import (
     DEFAULT_MODEL,
-    SUNO_MODELS,
+    SUNO_MODEL_INPUTS,
     print_audio_result,
     print_error,
     print_json,
@@ -32,7 +32,8 @@ UNIT_FLOAT = click.FloatRange(0, 1)
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -128,7 +129,7 @@ def generate(
 
       suno generate "A happy birthday song with acoustic guitar"
 
-      suno generate "Epic orchestral battle music" --model chirp-v5
+      suno generate "Epic orchestral battle music" --model chirp-v6
 
       suno generate "Chill lo-fi beat for studying" --instrumental
     """
@@ -174,7 +175,8 @@ def generate(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -298,7 +300,8 @@ def custom(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -365,7 +368,8 @@ def extend(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -429,12 +433,12 @@ def cover(
 
 @click.command()
 @click.argument("audio_id")
+@click.option("-m", "--model", type=click.Choice(SUNO_MODEL_INPUTS), hidden=True)
 @click.option(
-    "-m",
-    "--model",
-    type=click.Choice(SUNO_MODELS),
-    default=DEFAULT_MODEL,
-    help="Suno model version.",
+    "--variation-category",
+    type=click.Choice(["subtle", "normal", "high"]),
+    default="normal",
+    help="Remaster variation intensity.",
 )
 @click.option("--callback-url", default=None, help="Webhook callback URL.")
 @click.option(
@@ -449,7 +453,8 @@ def cover(
 def remaster(
     ctx: click.Context,
     audio_id: str,
-    model: str,
+    model: str | None,
+    variation_category: str,
     callback_url: str | None,
     async_mode: bool,
     output_json: bool,
@@ -462,7 +467,7 @@ def remaster(
 
       suno remaster abc123
 
-      suno remaster abc123 --model chirp-v5
+      suno remaster abc123 --variation-category subtle
     """
     client = get_client(ctx.obj.get("token"))
     try:
@@ -470,6 +475,7 @@ def remaster(
             action="remaster",
             audio_id=audio_id,
             model=model,
+            variation_category=variation_category,
             callback_url=callback_url,
             **({"async": True} if async_mode else {}),
         )
@@ -534,7 +540,8 @@ def concat(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -665,7 +672,8 @@ def stems(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -747,7 +755,8 @@ def replace_section(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -811,7 +820,8 @@ def upload_extend(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -882,7 +892,8 @@ def upload_cover(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -912,7 +923,7 @@ def mashup(
 
       suno mashup abc123 def456
 
-      suno mashup abc123 def456 ghi789 --model chirp-v5
+      suno mashup abc123 def456 ghi789 --model chirp-v6
     """
     client = get_client(ctx.obj.get("token"))
     try:
@@ -939,7 +950,8 @@ def mashup(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -1048,7 +1060,8 @@ def all_stems(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -1113,7 +1126,8 @@ def underpainting(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -1184,7 +1198,8 @@ def overpainting(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -1251,7 +1266,8 @@ def samples(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )

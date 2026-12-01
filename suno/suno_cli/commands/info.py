@@ -86,7 +86,7 @@ Use section markers to structure your lyrics:
   • Choruses should be memorable and repeatable
   • Use [Instrumental] for music-only sections
   • Number verses: [Verse 1], [Verse 2], etc.
-  • chirp-v4-5: max 3000 chars, chirp-v5: max 5000 chars
+  • V6 models accept up to 5000 characters of lyrics
 """
     console.print(guide)
 

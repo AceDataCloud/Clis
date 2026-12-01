@@ -817,15 +817,34 @@ class TestGenerateCommands:
         assert result.exit_code == 0
 
     @respx.mock
-    def test_remaster_with_model(self, runner, mock_audio_response):
+    def test_remaster_with_variation(self, runner, mock_audio_response):
         respx.post("https://api.acedata.cloud/suno/audios").mock(
             return_value=Response(200, json=mock_audio_response)
         )
         result = runner.invoke(
             cli,
-            ["--token", "test-token", "remaster", "audio-123", "--model", "chirp-v5", "--json"],
+            [
+                "--token",
+                "test-token",
+                "remaster",
+                "audio-123",
+                "--variation-category",
+                "subtle",
+                "--json",
+            ],
         )
         assert result.exit_code == 0
+
+    @respx.mock
+    def test_existing_model_argument_is_forwarded(self, runner, mock_audio_response):
+        route = respx.post("https://api.acedata.cloud/suno/audios").mock(
+            return_value=Response(200, json=mock_audio_response)
+        )
+        result = runner.invoke(
+            cli, ["--token", "test-token", "generate", "Test", "--model", "chirp-v3-5", "--json"]
+        )
+        assert result.exit_code == 0
+        assert json.loads(route.calls.last.request.content)["model"] == "chirp-v3-5"
 
     @respx.mock
     def test_concat_with_callback(self, runner, mock_audio_response):
@@ -1492,10 +1511,6 @@ class TestInfoCommands:
     def test_models(self, runner):
         result = runner.invoke(cli, ["models"])
         assert result.exit_code == 0
-        assert "chirp-v5-5" in result.output
-        assert "chirp-v5" in result.output
-        assert "chirp-v4-5" in result.output
-        assert "chirp-v3-0" in result.output
 
     def test_actions(self, runner):
         result = runner.invoke(cli, ["actions"])
@@ -1697,7 +1712,7 @@ class TestNewGenerateCommands:
                 "-s",
                 "pop",
                 "-m",
-                "chirp-v5-5",
+                "chirp-v6",
                 "--duration",
                 "180",
                 "--json",
@@ -1746,7 +1761,7 @@ class TestNewGenerateCommands:
                 "generate",
                 "A happy song",
                 "-m",
-                "chirp-v4",
+                "chirp-v6-mini",
                 "--duration",
                 "45",
                 "--json",
@@ -1756,7 +1771,7 @@ class TestNewGenerateCommands:
         payload = json.loads(route.calls[0].request.content.decode())
         # No mode or model gate on our side — the API owns those rules.
         assert payload["duration"] == 45
-        assert payload["model"] == "chirp-v4"
+        assert payload["model"] == "chirp-v6-mini"
 
     @respx.mock
     def test_cover_with_audio_weight(self, runner, mock_audio_response):
@@ -2095,7 +2110,15 @@ class TestInspoAndNewOptions:
         )
         result = runner.invoke(
             cli,
-            ["--token", "test-token", "inspo", "audio-abc123", "--model", "chirp-v4", "--json"],
+            [
+                "--token",
+                "test-token",
+                "inspo",
+                "audio-abc123",
+                "--model",
+                "chirp-v6-mini",
+                "--json",
+            ],
         )
         assert result.exit_code == 0
 

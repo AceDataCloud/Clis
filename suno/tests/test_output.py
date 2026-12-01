@@ -19,18 +19,13 @@ class TestConstants:
     """Tests for module constants."""
 
     def test_suno_models_count(self):
-        assert len(SUNO_MODELS) >= 4
+        assert len(SUNO_MODELS) == 3
 
     def test_default_model_in_models(self):
         assert DEFAULT_MODEL in SUNO_MODELS
 
     def test_models_include_all_versions(self):
         for model in [
-            "chirp-v3-0",
-            "chirp-v4",
-            "chirp-v4-5",
-            "chirp-v5",
-            "chirp-v5-5",
             "chirp-v6",
             "chirp-v6-wild",
             "chirp-v6-mini",
@@ -121,7 +116,5 @@ class TestPrintModels:
     def test_print_models(self, capsys):
         print_models()
         captured = capsys.readouterr()
-        assert "chirp-v5-5" in captured.out
-        assert "chirp-v5" in captured.out
-        assert "chirp-v4-5" in captured.out
-        assert "chirp-v3-0" in captured.out
+        assert all(model in captured.out for model in SUNO_MODELS)
+        assert "chirp-v5" not in captured.out
