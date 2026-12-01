@@ -18,6 +18,17 @@ SUNO_MODELS = [
     "chirp-v6-mini",
 ]
 
+SUNO_MODEL_INPUTS = [
+    *SUNO_MODELS,
+    "chirp-v3-0",
+    "chirp-v3-5",
+    "chirp-v4",
+    "chirp-v4-5",
+    "chirp-v4-5-plus",
+    "chirp-v5",
+    "chirp-v5-5",
+]
+
 DEFAULT_MODEL = "chirp-v6"
 
 

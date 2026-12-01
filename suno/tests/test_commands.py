@@ -836,6 +836,17 @@ class TestGenerateCommands:
         assert result.exit_code == 0
 
     @respx.mock
+    def test_existing_model_argument_is_forwarded(self, runner, mock_audio_response):
+        route = respx.post("https://api.acedata.cloud/suno/audios").mock(
+            return_value=Response(200, json=mock_audio_response)
+        )
+        result = runner.invoke(
+            cli, ["--token", "test-token", "generate", "Test", "--model", "chirp-v3-5", "--json"]
+        )
+        assert result.exit_code == 0
+        assert json.loads(route.calls.last.request.content)["model"] == "chirp-v3-5"
+
+    @respx.mock
     def test_concat_with_callback(self, runner, mock_audio_response):
         respx.post("https://api.acedata.cloud/suno/audios").mock(
             return_value=Response(200, json=mock_audio_response)

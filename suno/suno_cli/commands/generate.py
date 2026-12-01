@@ -6,7 +6,7 @@ from suno_cli.core.client import get_client
 from suno_cli.core.exceptions import SunoError
 from suno_cli.core.output import (
     DEFAULT_MODEL,
-    SUNO_MODELS,
+    SUNO_MODEL_INPUTS,
     print_audio_result,
     print_error,
     print_json,
@@ -32,7 +32,8 @@ UNIT_FLOAT = click.FloatRange(0, 1)
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -174,7 +175,8 @@ def generate(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -298,7 +300,8 @@ def custom(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -365,7 +368,8 @@ def extend(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -429,6 +433,7 @@ def cover(
 
 @click.command()
 @click.argument("audio_id")
+@click.option("-m", "--model", type=click.Choice(SUNO_MODEL_INPUTS), hidden=True)
 @click.option(
     "--variation-category",
     type=click.Choice(["subtle", "normal", "high"]),
@@ -448,6 +453,7 @@ def cover(
 def remaster(
     ctx: click.Context,
     audio_id: str,
+    model: str | None,
     variation_category: str,
     callback_url: str | None,
     async_mode: bool,
@@ -468,6 +474,7 @@ def remaster(
         result = client.generate_audio(
             action="remaster",
             audio_id=audio_id,
+            model=model,
             variation_category=variation_category,
             callback_url=callback_url,
             **({"async": True} if async_mode else {}),
@@ -533,7 +540,8 @@ def concat(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -664,7 +672,8 @@ def stems(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -746,7 +755,8 @@ def replace_section(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -810,7 +820,8 @@ def upload_extend(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -881,7 +892,8 @@ def upload_cover(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -938,7 +950,8 @@ def mashup(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -1047,7 +1060,8 @@ def all_stems(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -1112,7 +1126,8 @@ def underpainting(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -1183,7 +1198,8 @@ def overpainting(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
@@ -1250,7 +1266,8 @@ def samples(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(SUNO_MODELS),
+    type=click.Choice(SUNO_MODEL_INPUTS),
+    metavar="MODEL",
     default=DEFAULT_MODEL,
     help="Suno model version.",
 )
