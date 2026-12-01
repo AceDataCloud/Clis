@@ -190,6 +190,8 @@ adc wait abc123 -s flux          # Wait for completion
 adc wait def456 -s suno --interval 10 --timeout 300
 ```
 
+Suno queries can return HTTP 200 before the task finishes or when the task itself failed. `adc wait TASK_ID --service suno --json` polls that same ID until `finished_at` has a value, then checks `response.success`. It prints the terminal record, including `response.data` or `response.error`, and exits nonzero on failure without resubmitting music generation. See the [Suno task guide (English)](https://platform.acedata.cloud/documents/suno-tasks-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+
 ### Info & Auth
 
 ```bash

@@ -297,6 +297,38 @@ class TestSearchCommands:
 class TestTaskCommands:
     """Tests for task management commands."""
 
+    @pytest.mark.parametrize("success", [True, False])
+    @pytest.mark.parametrize("output_json", [True, False])
+    @respx.mock
+    def test_wait_suno_task_record(self, runner, monkeypatch, success, output_json):
+        monkeypatch.setattr("adc_cli.commands.task.time.sleep", lambda _: None)
+        pending = {
+            "id": "task-123",
+            "finished_at": None,
+            "response": {"success": True, "data": [{"state": "running"}]},
+        }
+        completed = {
+            "id": "task-123",
+            "finished_at": 1796063763.654,
+            "response": {"success": success},
+        }
+        if not success:
+            completed["response"]["error"] = {"code": "timeout", "message": "generation timed out"}
+        route = respx.post("https://api.acedata.cloud/suno/tasks").mock(
+            side_effect=[Response(200, json=pending), Response(200, json=completed)]
+        )
+        args = ["--token", "test-token", "wait", "task-123", "--service", "suno"]
+        if output_json:
+            args.append("--json")
+        result = runner.invoke(cli, args)
+        assert result.exit_code == (0 if success else 1)
+        assert json.loads(result.stdout) == completed
+        assert route.call_count == 2
+        for call in route.calls:
+            assert json.loads(call.request.content) == {"action": "retrieve", "id": "task-123"}
+        if not success:
+            assert "generation timed out" in result.stderr
+
     @respx.mock
     def test_task_json(self, runner, mock_task_response):
         respx.post("https://api.acedata.cloud/flux/tasks").mock(
