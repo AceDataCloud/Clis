@@ -109,6 +109,18 @@ def wait_task(
                         click.echo(f"Task {task_id}: {state}", err=True)
                         raise SystemExit(1)
                     return
+            elif service == "suno":
+                state = "pending"
+                if result.get("finished_at"):
+                    response = result.get("response", {})
+                    print_json(result)
+                    if response.get("success") is False:
+                        click.echo(
+                            f"Task {task_id} failed: {response.get('error', 'unknown error')}",
+                            err=True,
+                        )
+                        raise SystemExit(1)
+                    return
             else:
                 if service == "acemusic":
                     from adc_cli.core.task_state import acemusic_task_state
