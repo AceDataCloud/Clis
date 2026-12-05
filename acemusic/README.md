@@ -7,11 +7,105 @@ Create songs from an idea or custom lyrics, write lyrics, and retrieve the origi
 
 This new package is prepared for release alongside the ACE Music API. Verify package/API publication before use. Source development: `pip install -e ".[dev,test]"`.
 
-Get an application API key at [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Check service access, allowed APIs, expiration and balance, then set the raw key privately:
+## Quickstart
+
+### 1. Copy your General application API key
+
+1. Sign in or register at [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+2. Open **General application**, choosing **Initialize General Application** if needed.
+3. Click the **API KEY** copy button marked **1** below. Save the raw value in `ACEDATACLOUD_API_TOKEN`; do not include `Bearer ` or use a `platform-...` account-management token.
+
+![Copy the General application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and [current ACE Music pricing](https://platform.acedata.cloud/services/acemusic?tab=pricing&utm_source=github&utm_medium=referral&utm_campaign=evergreen). Never share or commit your key.
+
+### 2. Submit one song task
+
+The [song guide (English)](https://platform.acedata.cloud/documents/acemusic-audios-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) documents this prompt: a warm, hopeful Chinese folk song about taking the last bus home. The CLI sends `action=generate`, `model=acemusic-v1.1`, `custom=false`, the supplied `prompt` and `async=true`.
 
 ```bash
-export ACEDATACLOUD_API_TOKEN="your-api-key"
-# After publication: pip install acemusic-cli
+export ACEDATACLOUD_API_TOKEN="YOUR_API_KEY"
+acemusic generate "一首关于坐末班车回家的中文民谣，木吉他伴奏，温暖而充满希望" --model acemusic-v1.1 --json
+```
+
+Documented submission response (HTTP 202; your task and trace IDs will differ):
+
+```json
+{
+  "task_id": "ae17781e-b4cd-4ad9-869a-34b8cf96b057",
+  "trace_id": "3102971e-7f6a-473c-8255-ba1e8eace89e",
+  "status": "created"
+}
+```
+
+Save your returned `task_id`. Acceptance is not song delivery; do not run generation again while waiting.
+
+### 3. Query the same task to completion
+
+Set `TASK_ID` to your submission's ID, not an audio ID. The value below belongs to the documented example. Task queries are authenticated and free, including with a zero balance.
+
+```bash
+TASK_ID="ae17781e-b4cd-4ad9-869a-34b8cf96b057"
+acemusic task "$TASK_ID" --json
+```
+
+Pending query excerpt from Backend's validated task fixture (identifiers and partial track fields omitted; this is a contract example, not a recorded live response):
+
+```json
+{
+  "type": "audios",
+  "state": "processing",
+  "status": "processing",
+  "response": {
+    "success": false,
+    "status": "processing"
+  }
+}
+```
+
+Wait several seconds and repeat the query for **that same ID**, until `state` is `succeeded`, `partial_failed` or `failed`. A pending `response.success=false` is not a terminal failure.
+
+```bash
+acemusic task "$TASK_ID" --json
+```
+
+Documented completed query excerpt for the original task:
+
+```json
+{
+  "id": "ae17781e-b4cd-4ad9-869a-34b8cf96b057",
+  "type": "audios",
+  "state": "succeeded",
+  "response": {
+    "success": true,
+    "status": "succeeded",
+    "data": [
+      {
+        "id": "3966103b-b0e3-4799-aa6d-b90dfc3e30ee",
+        "model": "acemusic-v1.1",
+        "title": "末班车的温热",
+        "state": "succeeded",
+        "duration": 182,
+        "audio_url": "https://cdn.acedata2.cloud/acemusic/ae17781e-b4cd-4ad9-869a-34b8cf96b057-3966103b-b0e3-4799-aa6d-b90dfc3e30ee.mp3"
+      },
+      {
+        "id": "51b08e57-a990-4aaf-9418-fe3750a833f1",
+        "model": "acemusic-v1.1",
+        "title": "末班车的温热",
+        "state": "succeeded",
+        "duration": 174,
+        "audio_url": "https://cdn.acedata2.cloud/acemusic/ae17781e-b4cd-4ad9-869a-34b8cf96b057-51b08e57-a990-4aaf-9418-fe3750a833f1.mp3"
+      }
+    ]
+  }
+}
+```
+
+Open or save `response.data[].audio_url` to listen to the delivered MP3 candidates. Stop querying on terminal failure and inspect `response.error`; preserve delivered tracks on partial failure. Keep the original task and trace IDs after a timeout rather than submitting a replacement. See the [task guide (English)](https://platform.acedata.cloud/documents/acemusic-tasks-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) for all states and result fields.
+
+## More examples
+
+```bash
 acemusic models
 acemusic generate "A warm folk song about returning home"
 acemusic generate --lyric-file lyrics.txt --style "warm acoustic folk" --title "Home"
