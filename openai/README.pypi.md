@@ -201,6 +201,8 @@ openai-cli response "Hello" -m gpt-4o-mini --json | jq '.usage'
 
 ## GPT Image quality
 
+GPT Image 2, 2.5 and 2.6 share the [image generation guide (English)](https://platform.acedata.cloud/documents/openai-images-generations-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and [image editing guide (English)](https://platform.acedata.cloud/documents/openai-images-edits-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). Use these current guides rather than a standalone GPT Image 2.6 guide; hiding that guide does not retire the public model aliases or change the `mcp-openai-pro` package.
+
 `image` and `edit` accept `--quality auto`, `low`, `medium` or `high` for GPT Image models. GPT Image 2.5 and 2.6 Flare/Sunburst, including their `:reverse` and `:official` variants, additionally support `xhigh` and `max`. Editing supports these values with either JSON image URLs or multipart image files. Use `--output-format png`, `jpeg` or `webp` for static images; GPT Image 2.6 variants also support native `gif` animation (see **GPT Image 2.6 GIF and 4K** below). SVG output is not supported.
 
 For GPT Image 2.6, use `gpt-image-2.6-flare` or `gpt-image-2.6-sunburst`, optionally with `:reverse` or `:official`. Pass the full model ID unchanged to `image` or `edit`; `gpt-image-2.6` is not a supported shorthand. For both 2.5 and 2.6 Flare/Sunburst, `:reverse` is an explicit alias of the corresponding unsuffixed model.

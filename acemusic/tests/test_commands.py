@@ -1,7 +1,10 @@
 """Offline CLI contract checks."""
 
 import json
-from unittest.mock import Mock, patch
+import re
+import shlex
+from pathlib import Path
+from unittest.mock import Mock, call, patch
 
 import httpx
 import pytest
@@ -74,6 +77,51 @@ def test_wait_partial_failure_terminates_without_generation():
 def test_models_is_free():
     result = CliRunner().invoke(cli, ["models"])
     assert result.exit_code == 0 and "acemusic-v1.1" in result.output
+
+
+def test_readme_quickstart_submits_once_and_queries_the_same_task():
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    quickstart = readme.split("## Quickstart\n", 1)[1].split("## More examples", 1)[0]
+    commands = re.findall(r"```bash\n(.*?)\n```", quickstart, re.DOTALL)
+    responses = [
+        json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", quickstart, re.DOTALL)
+    ]
+    submitted, pending, completed = responses
+    task_id = submitted["task_id"]
+    assert completed["id"] == task_id
+    assert pending["state"] == "processing"
+    assert pending["response"]["success"] is False
+    assert completed["state"] == "succeeded"
+    assert len(completed["response"]["data"]) == 2
+    assert all(track["audio_url"].startswith("https://") for track in completed["response"]["data"])
+    assert shlex.split(commands[1].splitlines()[0]) == [f"TASK_ID={task_id}"]
+
+    client = Mock()
+    client.generate_audio.return_value = submitted
+    client.query_task.side_effect = [pending, completed]
+    runner = CliRunner()
+    with (
+        patch("acemusic_cli.commands.music.get_client", return_value=client),
+        patch("acemusic_cli.commands.task.get_client", return_value=client),
+    ):
+        for command, response in zip(commands, responses, strict=True):
+            args = shlex.split(command.splitlines()[-1].replace("$TASK_ID", task_id))
+            assert args[0] == "acemusic"
+            result = runner.invoke(cli, args[1:])
+            assert result.exit_code == 0, result.output
+            assert json.loads(result.output) == response
+
+    client.generate_audio.assert_called_once_with(
+        action="generate",
+        model="acemusic-v1.1",
+        custom=False,
+        prompt="一首关于坐末班车回家的中文民谣，木吉他伴奏，温暖而充满希望",
+        **{"async": True},
+    )
+    assert client.query_task.call_args_list == [
+        call(action="retrieve", id=task_id),
+        call(action="retrieve", id=task_id),
+    ]
 
 
 @pytest.mark.parametrize("title_args", [[], ["--title", ""], ["--title", "   "]])
