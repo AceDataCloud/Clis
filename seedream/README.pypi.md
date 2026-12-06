@@ -25,11 +25,11 @@ Generate AI images directly from your terminal — no MCP client required.
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+3. In **General application → API KEY**, click the copy button marked **1** below. Use only the raw token, without quotes, spaces or `Bearer `. A `platform-...` account-management token cannot replace it.
 
-![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Copy the General application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 
 Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
 
@@ -59,12 +59,39 @@ cp .env.example .env
 # Edit .env with your token
 ```
 
-### 4. Use
+### 4. Generate an image
+
+Run one synchronous request (no `--async` or callback):
 
 ```bash
-# Generate an image
-seedream generate "A test image"
+seedream generate "A single matte blue cube centered on a clean white studio background, neutral lighting" \
+  --model doubao-seedream-5-0-lite-260128 --resolution 2K --response-format url --json
+```
 
+```json
+{
+  "success": true,
+  "task_id": "80ceeed1-17d4-4eb7-82e0-18b34290f36e",
+  "trace_id": "96b7fdc8-0fc8-4e2e-82a9-83c0a82f0a08",
+  "data": [
+    {
+      "prompt": "A single matte blue cube centered on a clean white studio background, neutral lighting",
+      "size": "2048x2048",
+      "image_url": "https://cdn.acedata.cloud/assets/examples/seedream/db93b46e-c302-4676-8a11-63f0ba638a27-1c6f66f6b7e8.jpg"
+    }
+  ]
+}
+```
+
+This is the documented result from the [generation guide (English)](https://platform.acedata.cloud/documents/seedream-images-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen); your IDs and image URL will differ. When `success` is true, open or download `data[0].image_url`. Save the top-level `task_id` for later lookup. A timeout does not prove failure; do not blindly resubmit.
+
+## Optional separate key
+
+For independent revocation or rotation, open **General application → Keys / Manage Keys → Create**. Name the key and review expiration, usage limits and allowed APIs. Allow generation as well as the task queries you need, then copy and securely store the raw token. This is optional, not a Quickstart prerequisite.
+
+## More examples
+
+```bash
 # Edit an image
 seedream edit "Make it look like a painting" -i https://example.com/photo.jpg
 
@@ -172,6 +199,14 @@ mypy seedream_cli
 - Lite supports 2K/3K/4K, sequential generation, streaming, web search, and standard prompt optimization. It does not support layer decomposition or transparent-background mode.
 - `--stream` uses AceDataCloud normalized NDJSON and cannot be combined with `--async` or `--callback-url`.
 - Layer results include `z_index`, `name`, `description`, and absolute/normalized bounding boxes. JSON output preserves every field.
+
+## Estimates and final billing
+
+- **5.0 Pro:** the first reference image is free; each additional reference costs **0.03 Credits**, charged once per request, not once per output. Ordinary successful outputs cost **0.51 / 1.02 Credits** for the low/high pixel tiers; layer outputs cost half the corresponding tier. For one low-tier ordinary output, 1, 2 or 7 references cost 0.51, 0.54 or 0.69 Credits respectively.
+- The low tier is up to **2,610,000 output pixels**. Before actual output usage is available, Pro estimates use `1K` / `1.5K` for the low tier and the higher tier otherwise. Decomposition estimates allow up to **17 outputs including the base**, not just one image; final settlement uses successful outputs and their actual pixel tiers.
+- **Lite, 4.5 and 4.0:** sequential-generation estimates use the requested maximum output count (`--sequential-max-images`), with **inputs plus outputs limited to 15**. Final settlement uses the actual successful output count, not the estimate. Inspect the full returned `usage` with `--json`.
+
+See [current pricing](https://platform.acedata.cloud/services/seedream?tab=pricing&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and the [generation guide (English)](https://platform.acedata.cloud/documents/seedream-images-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). These rules do not change the CLI's default model or add a client-side billing calculation.
 
 ## Docker
 

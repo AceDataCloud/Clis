@@ -157,10 +157,14 @@ class TestGenerateCommands:
         assert route.called
         assert json.loads(route.calls[0].request.content)["response_format"] == "b64_json"
 
+    @pytest.mark.parametrize("max_images", [1, 4, 15])
     @respx.mock
-    def test_generate_with_sequential_image_generation(self, runner, mock_image_response):
+    def test_generate_with_sequential_image_generation(
+        self, runner, mock_image_response, max_images
+    ):
+        response = {**mock_image_response, "usage": {"generated_images": 1, "input_images": 0}}
         route = respx.post("https://api.acedata.cloud/seedream/images").mock(
-            return_value=Response(200, json=mock_image_response)
+            return_value=Response(200, json=response)
         )
         result = runner.invoke(
             cli,
@@ -171,12 +175,18 @@ class TestGenerateCommands:
                 "test",
                 "--sequential-image-generation",
                 "auto",
+                "--sequential-max-images",
+                str(max_images),
                 "--json",
             ],
         )
         assert result.exit_code == 0
         assert route.called
-        assert json.loads(route.calls[0].request.content)["sequential_image_generation"] == "auto"
+        body = json.loads(route.calls[0].request.content)
+        assert body["sequential_image_generation"] == "auto"
+        assert body["sequential_image_generation_options"] == {"max_images": max_images}
+        assert "count" not in body
+        assert json.loads(result.output) == response
 
     @respx.mock
     def test_generate_with_stream(self, runner, mock_image_response):
@@ -239,11 +249,14 @@ class TestGenerateCommands:
         data = json.loads(result.output)
         assert data["success"] is True
 
+    @pytest.mark.parametrize("image_count", [1, 2, 7])
     @respx.mock
-    def test_edit_multiple_images(self, runner, mock_image_response):
-        respx.post("https://api.acedata.cloud/seedream/images").mock(
+    def test_pro_edit_preserves_reference_count(self, runner, mock_image_response, image_count):
+        route = respx.post("https://api.acedata.cloud/seedream/images").mock(
             return_value=Response(200, json=mock_image_response)
         )
+        images = [f"https://example.com/{index}.jpg" for index in range(image_count)]
+        options = [option for image in images for option in ("-i", image)]
         result = runner.invoke(
             cli,
             [
@@ -251,14 +264,22 @@ class TestGenerateCommands:
                 "test-token",
                 "edit",
                 "Combine",
-                "-i",
-                "https://example.com/a.jpg",
-                "-i",
-                "https://example.com/b.jpg",
+                "--model",
+                "doubao-seedream-5-0-pro-260628",
+                "--resolution",
+                "1.5K",
                 "--json",
+                *options,
             ],
         )
-        assert result.exit_code == 0
+        assert result.exit_code == 0, result.output
+        body = json.loads(route.calls[0].request.content)
+        assert body["model"] == "doubao-seedream-5-0-pro-260628"
+        assert body["image"] == images
+        assert body["size"] == "1.5K"
+        assert "count" not in body
+        assert "input_image_count" not in body
+        assert json.loads(result.output) == mock_image_response
 
     @respx.mock
     def test_edit_uses_image_key(self, runner, mock_image_response):

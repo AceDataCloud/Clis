@@ -19,6 +19,7 @@ CHAT_MODELS = [
     "claude-opus-5-5",
     "claude-opus-5",
     "claude-opus-4-8",
+    "claude-sonnet-5-5",
     "claude-sonnet-5",
     "claude-sonnet-4-6",
     "claude-opus-4-7",
@@ -55,7 +56,7 @@ MESSAGES_MODELS = [
     "gemini-3.6-flash",
     "claude-opus-5-5",
     "claude-sonnet-5-5",
-    *[model for model in CHAT_MODELS if model != "claude-opus-5-5"],
+    *[model for model in CHAT_MODELS if model not in {"claude-opus-5-5", "claude-sonnet-5-5"}],
 ]
 COUNT_TOKENS_MODELS = [model for model in MESSAGES_MODELS if model != "claude-fable-5-2"]
 MESSAGES_MODELS += [

@@ -146,6 +146,17 @@ Most commands support:
 All three 2.0 models support text generation, first/last-frame control and image, video and audio references. See the [Seedance generation guide (English)](https://platform.acedata.cloud/documents/seedance-videos-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). CLI defaults are unchanged.
 
 
+## Defaults and billing
+
+The CLI omits `resolution` and `generate_audio` unless you explicitly set them, leaving model-specific defaults to the API:
+
+- Seedance 1.0 Pro and Pro Fast default to **1080p**; 1.0 Lite and 1.5 Pro default to **720p**.
+- Seedance 1.5 Pro defaults to **audio enabled**. Use `--generate-audio false` to select the silent billing tier; omitting the flag is not equivalent to `false`.
+- For 1.0 requests using `--frames`, the estimate uses `frames / 24` seconds rather than the duration default.
+- For 2.x, only video references select the video-reference billing tier. Image and audio references use the ordinary tier.
+
+These are submission estimates, not fixed final charges. Check [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and the [generation guide (English)](https://platform.acedata.cloud/documents/seedance-videos-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) before submitting.
+
 ## Configuration
 
 ### Environment Variables

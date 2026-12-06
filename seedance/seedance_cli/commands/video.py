@@ -40,7 +40,7 @@ def _shared_video_options(f):  # type: ignore[no-untyped-def]
             "--resolution",
             type=click.Choice(RESOLUTIONS),
             default=None,
-            help="Output resolution.",
+            help="Output resolution; omitted uses the model default (1.0 Pro/Fast: 1080p, Lite/1.5 Pro: 720p).",
         ),
         click.option(
             "--duration",
@@ -76,7 +76,7 @@ def _shared_video_options(f):  # type: ignore[no-untyped-def]
             "--generate-audio",
             type=click.BOOL,
             default=None,
-            help="Generate audio for the video (true/false). Supported by Seedance 1.5 Pro and 2.x.",
+            help="Generate audio (true/false); 1.5 Pro defaults to audio, false selects the silent tier. Also supported by 2.x.",
         ),
         click.option(
             "--return-last-frame",

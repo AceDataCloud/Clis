@@ -30,7 +30,9 @@ class TestGlobalCommands:
         assert "claude-opus-5-5" in CHAT_MODELS
         assert "claude-opus-5-5" in MESSAGES_MODELS
         assert len(MESSAGES_MODELS) == len(set(MESSAGES_MODELS))
-        assert "claude-sonnet-5-5" not in CHAT_MODELS
+        assert CHAT_MODELS.count("claude-sonnet-5-5") == 1
+        assert MESSAGES_MODELS.count("claude-sonnet-5-5") == 1
+        assert COUNT_TOKENS_MODELS.count("claude-sonnet-5-5") == 1
         assert "claude-3-opus-20240229" not in CHAT_MODELS
 
     def test_count_tokens_only_lists_models_with_count_support(self):
@@ -88,6 +90,7 @@ class TestGlobalCommands:
         "model",
         [
             "gpt-5.6-sol-fast",
+            "claude-sonnet-5-5",
             "gpt-6.1-terra",
             "glm-5.3",
             "gemini-3.6-flash",
@@ -222,7 +225,9 @@ class TestChatCommands:
         assert result.exit_code == 0
         assert "Paris" in result.output
 
-    @pytest.mark.parametrize("model", ["claude-opus-5", "claude-opus-5-5", "claude-fable-5-2"])
+    @pytest.mark.parametrize(
+        "model", ["claude-opus-5", "claude-opus-5-5", "claude-fable-5-2", "claude-sonnet-5-5"]
+    )
     @respx.mock
     def test_chat_with_model(self, runner, mock_chat_response, model):
         route = respx.post("https://api.acedata.cloud/v1/chat/completions").mock(
@@ -247,7 +252,9 @@ class TestChatCommands:
         assert "n" not in request_body
         assert "tool_choice" not in request_body
 
-    @pytest.mark.parametrize("model", ["claude-3-5-haiku-20241022", "claude-opus-5-5"])
+    @pytest.mark.parametrize(
+        "model", ["claude-3-5-haiku-20241022", "claude-opus-5-5", "claude-sonnet-5-5"]
+    )
     @respx.mock
     def test_chat_streams_server_sent_events(self, runner, model):
         events = 'data: {"choices":[{"delta":{"content":"Hello"}}]}\n\ndata: [DONE]\n\n'

@@ -40,6 +40,9 @@ class TestGlobalCommands:
         assert "--model" in result.output
         assert "--audio-url" in result.output
         assert "--video-url" in result.output
+        help_text = " ".join(result.output.split())
+        assert "1.0 Pro/Fast: 1080p, Lite/1.5 Pro: 720p" in help_text
+        assert "1.5 Pro defaults to audio" in help_text
 
 
 # ─── Generate Commands ─────────────────────────────────────────────────────
@@ -94,6 +97,38 @@ class TestGenerateCommands:
             ],
         )
         assert result.exit_code == 0
+
+    @pytest.mark.parametrize("command", ["generate", "image-to-video"])
+    @pytest.mark.parametrize("audio", [None, "false", "true"])
+    @respx.mock
+    def test_model_defaults_and_explicit_audio(self, runner, mock_video_response, command, audio):
+        route = respx.post("https://api.acedata.cloud/seedance/videos").mock(
+            return_value=Response(200, json=mock_video_response)
+        )
+        options = ["-i", "https://example.com/photo.jpg"] if command == "image-to-video" else []
+        if audio is not None:
+            options.extend(["--generate-audio", audio])
+        result = runner.invoke(
+            cli,
+            [
+                "--token",
+                "test-token",
+                command,
+                "test",
+                "--model",
+                "doubao-seedance-1-5-pro-251215",
+                "--json",
+                *options,
+            ],
+        )
+        assert result.exit_code == 0, result.output
+        body = json.loads(route.calls[0].request.content)
+        assert body["model"] == "doubao-seedance-1-5-pro-251215"
+        assert "resolution" not in body
+        if audio is None:
+            assert "generate_audio" not in body
+        else:
+            assert body["generate_audio"] is (audio == "true")
 
     @respx.mock
     def test_generate_with_callback(self, runner, mock_video_response):
