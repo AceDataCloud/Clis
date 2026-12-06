@@ -93,6 +93,17 @@ claude chat "Review this design and its tradeoffs" --model claude-fable-5-2 --ma
 
 At the current largest package's purchase cost (142,800 Credits / $13,584), input and output cost $3.20 and $16 per million tokens; cache reads cost $0.08 and 5-minute / 1-hour cache writes cost $4 / $6.40 per million tokens. These are 40% of official standard API prices, not a guarantee for every package or special pricing mode. Check current model pricing and your actual bill for account discounts.
 
+### Sonnet 5.5
+
+`claude-sonnet-5-5` is available through `chat` (ordinary or streaming Chat Completions), `messages` and `count-tokens`. Defaults and older public model IDs are unchanged. Choose Messages for native thinking blocks, signatures and tool semantics; Chat Completions returns the OpenAI-compatible format.
+
+```bash
+claude chat "Review this design and its tradeoffs" --model claude-sonnet-5-5 --json
+claude messages "Review this design and its tradeoffs" --model claude-sonnet-5-5 --max-tokens 32768 --json
+```
+
+See the [Chat Completions guide (English)](https://platform.acedata.cloud/documents/claude-chat-completions?lang=en) and [Messages guide (English)](https://platform.acedata.cloud/documents/claude-messages?lang=en) for the respective parameters and response formats. Check [current pricing](https://platform.acedata.cloud/models) before changing models.
+
 ### Opus 5.5
 
 `claude-opus-5-5` supports ordinary and streaming Chat Completions, as well as Messages. Chat compatibility does not return native thinking blocks; use Messages for complete thinking blocks, signatures and native tool semantics.

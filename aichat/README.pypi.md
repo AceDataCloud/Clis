@@ -117,7 +117,13 @@ aichat completions "Explain this" --model gemini-4-argon --json
 
 ## Native Messages models
 
-Install the existing published package with `pip install -U aichat-pro-cli`. Models such as `claude-sonnet-5-5` require the native Messages protocol:
+Install the existing published package with `pip install -U aichat-pro-cli`. `claude-sonnet-5-5` supports both `completions` and `messages`; use Messages for native thinking blocks, signatures and tool semantics. See the [Chat Completions guide (English)](https://platform.acedata.cloud/documents/claude-chat-completions?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and [Messages guide (English)](https://platform.acedata.cloud/documents/claude-messages?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+
+```bash
+aichat completions "Hello" --model claude-sonnet-5-5 --json
+```
+
+Native Messages examples:
 
 ```bash
 aichat messages "Hello" --model claude-sonnet-5-5 --max-tokens 128

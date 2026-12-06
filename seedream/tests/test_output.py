@@ -1,5 +1,7 @@
 """Tests for output formatting."""
 
+import json
+
 from seedream_cli.core.output import (
     DEFAULT_MODEL,
     RESOLUTIONS,
@@ -59,6 +61,21 @@ class TestPrintJson:
         print_json({"data": [{"id": "123"}]})
         captured = capsys.readouterr()
         assert '"id": "123"' in captured.out
+
+    def test_print_json_preserves_long_strings_and_markup(self, capsys):
+        data = {
+            "data": [
+                {
+                    "image_url": "https://cdn.acedata.cloud/assets/examples/seedream/db93b46e-c302-4676-8a11-63f0ba638a27-1c6f66f6b7e8.jpg",
+                    "prompt": "[bold]你好[/bold]" * 30,
+                }
+            ],
+            "usage": {"generated_images": 1, "input_images": 2},
+        }
+        print_json(data)
+        output = capsys.readouterr().out
+        assert json.loads(output) == data
+        assert "\u001b" not in output
 
 
 class TestPrintMessages:

@@ -17,7 +17,8 @@ def api_base(monkeypatch):
 
 @respx.mock
 @pytest.mark.parametrize(
-    "model", ["kimi-k2.7-code", "gemini-4-argon", "gpt-4o-image", "future-chat-model"]
+    "model",
+    ["kimi-k2.7-code", "gemini-4-argon", "gpt-4o-image", "claude-sonnet-5-5", "future-chat-model"],
 )
 def test_unified_models_are_not_restricted_by_legacy_suggestions(model):
     route = respx.post("https://api.acedata.cloud/v1/chat/completions").respond(
