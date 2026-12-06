@@ -40,9 +40,7 @@ uvx --from 'mcp-openai-pro>=2026.10.18.2' mcp-openai-pro --profile gpt-image
 
 ![Copy an application API key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Create a dedicated key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-原图来自 Suno Dify 教程固定提交 `8d3d0357`，真实敏感值已遮挡；仅展示通用密钥步骤，不证明 CLI 安装或新调用。原图名称是 Dify tutorial，实际请填写自己的 CLI 名称。
+原图来自 Suno Dify 教程固定提交 `8d3d0357`，真实敏感值已遮挡；仅展示通用密钥步骤，不证明 CLI 安装或新调用。
 
 ## 3. 配置当前终端，再使用服务
 

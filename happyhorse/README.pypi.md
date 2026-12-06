@@ -29,9 +29,7 @@ These are local reference commands. Generation is charged under your current acc
 
 ![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Create a dedicated key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-These are existing redacted platform screenshots from the SunoDify source archived on 2026-10-08, reused for the same key flow. The original name “Dify tutorial” is an example. They show only shared key management, not a HappyHorse generation. Original capture time/frontend version is not established.
+This is an existing redacted platform screenshot from the SunoDify source archived on 2026-10-08, reused for the same key flow. It shows only shared key management, not a HappyHorse generation. Original capture time/frontend version is not established.
 
 ## Usage
 

@@ -40,9 +40,7 @@ Configure your own application key in this server's `ACEDATACLOUD_API_TOKEN` fie
 
 ![Copy an application API key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Create a dedicated key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-These are existing, redacted platform screenshots archived in the Suno Dify tutorial (source commit `8d3d0357`). They show only shared key steps, not CLI installation or a new run. The original key-name field says “Dify tutorial”; choose a CLI-specific name yourself.
+This is an existing, redacted platform screenshot archived in the Suno Dify tutorial (source commit `8d3d0357`). It shows only shared key steps, not CLI installation or a new run. Choose a CLI-specific name yourself.
 
 ## 3. Configure this terminal, then use the service
 
