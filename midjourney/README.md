@@ -8,6 +8,8 @@ A command-line tool for Midjourney image and video generation via AceDataCloud A
 pip install midjourney-pro-cli
 ```
 
+The CLI reads `ACEDATACLOUD_API_TOKEN`. Copy the raw key from [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and use an application with Midjourney access. Check [current pricing](https://platform.acedata.cloud/services/midjourney?utm_source=github&utm_medium=referral&utm_campaign=evergreen) before generating. Use `midjourney --help` to inspect commands locally.
+
 ## Usage
 
 ```bash

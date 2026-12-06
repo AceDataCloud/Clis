@@ -2,7 +2,7 @@
 
 import unittest
 
-from scripts.check_readme_inventory import attribution_errors, pypi_readme
+from scripts.check_readme_inventory import ROOT, attribution_errors, pypi_readme
 
 
 class AttributionContractTests(unittest.TestCase):
@@ -22,6 +22,17 @@ class AttributionContractTests(unittest.TestCase):
         self.assertIn("utm_source=github", source)
         for literal in [f"`{source}`", f"```md\n{source}\n```", source.replace("platform.acedata.cloud", "platform.acedata.cloud.example")]:
             self.assertEqual(pypi_readme(literal), literal)
+
+    def test_package_license_link_resolves_without_changing_inline_code(self):
+        text = "[License](LICENSE) and `[License](LICENSE)`"
+        expected = "[License](https://github.com/AceDataCloud/Clis/blob/main/suno/LICENSE) and `[License](LICENSE)`"
+        self.assertEqual(pypi_readme(text, ROOT / "suno"), expected)
+
+    def test_image_uses_raw_file_contents(self):
+        self.assertEqual(
+            pypi_readme("![Preview](LICENSE)", ROOT / "suno"),
+            "![Preview](https://raw.githubusercontent.com/AceDataCloud/Clis/main/suno/LICENSE)",
+        )
 
     def test_previous_campaign_and_repository_medium_fail(self):
         old = self.url.replace("evergreen", "cli-suno").replace("referral", "repo")

@@ -8,7 +8,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlsplit, urlunsplit
 
 try:
     from .service_packages import bundled, validate
@@ -40,7 +40,10 @@ def markdown_segments(text: str):
                 yield index % 2 == 0, chunk
 
 
-def pypi_readme(text: str) -> str:
+RELATIVE_LINK = re.compile(r"(!\[[^\]\n]*\]\(|\]\()((?![#/]|[a-zA-Z][a-zA-Z0-9+.\-]*:)[^\s)]+)(?=\))")
+
+
+def pypi_readme(text: str, directory: Path | None = None) -> str:
     """Keep the GitHub text and change tracking only on first-party package links."""
     def replace_source(match: re.Match[str]) -> str:
         url = match[0]
@@ -48,7 +51,27 @@ def pypi_readme(text: str) -> str:
             return url
         return re.sub(r"([?&](?:amp;)?)utm_source=github(?=&|#|$)", r"\1utm_source=pypi", url)
 
-    return "".join(PLATFORM_URL.sub(replace_source, part) if prose else part for prose, part in markdown_segments(text))
+    def project_link(match):
+        parts = urlsplit(match[2])
+        target = (directory / parts.path).resolve()
+        if not target.exists():
+            raise ValueError(f"Missing README target: {target.relative_to(ROOT)}")
+        base_url = (
+            "https://raw.githubusercontent.com/AceDataCloud/Clis/main/"
+            if match[1].startswith("!")
+            else "https://github.com/AceDataCloud/Clis/blob/main/"
+        )
+        base = base_url + target.relative_to(ROOT).as_posix()
+        return match[1] + urlunsplit(urlsplit(base)._replace(query=parts.query, fragment=parts.fragment))
+
+    result = []
+    for prose, part in markdown_segments(text):
+        if prose:
+            part = PLATFORM_URL.sub(replace_source, part)
+            if directory is not None:
+                part = RELATIVE_LINK.sub(project_link, part)
+        result.append(part)
+    return "".join(result)
 
 
 def attribution_errors(text: str, source: str = "github") -> list[str]:
@@ -110,6 +133,10 @@ def main() -> int:
         errors.append(
             "ADC service directory is stale; run python3 scripts/service_packages.py --write"
         )
+    # Some published packages are maintained in this repository without a mirror.
+    for project in sorted(ROOT.glob("*/pyproject.toml")):
+        if project.parent.name not in mappings and 'readme = "README.pypi.md"' in project.read_text():
+            readmes.append(project.parent / "README.md")
     for path in readmes:
         if not path.is_file():
             errors.append(f"{path.relative_to(ROOT)}: missing README")
@@ -119,7 +146,7 @@ def main() -> int:
             errors.extend(f"{path.relative_to(ROOT)}: {error}" for error in attribution_errors(text))
         if path.parent != ROOT:
             package_path = path.with_name("README.pypi.md")
-            expected = pypi_readme(text)
+            expected = pypi_readme(text, None if path.parent.name in RETIRED else path.parent)
             if args.write_pypi:
                 package_path.write_text(expected)
             if not package_path.exists() or package_path.read_text() != expected:
