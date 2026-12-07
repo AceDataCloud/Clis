@@ -202,6 +202,8 @@ mypy seedream_cli
 
 ## Estimates and final billing
 
+- **5.5:** each successful output costs **0.226 Credits** at up to **2,610,000 pixels**, or **0.400 Credits** above that threshold within supported sizes. Each input reference image costs **0.087 Credits**, charged once per request, not once per output. Decomposition is billed on all successful outputs, including the base image.
+- **5.0 Flash:** each successful output costs **0.209 Credits**; input reference images are free. Decomposition is billed on the successful base image and layers, not just one image.
 - **5.0 Pro:** the first reference image is free; each additional reference costs **0.03 Credits**, charged once per request, not once per output. Ordinary successful outputs cost **0.51 / 1.02 Credits** for the low/high pixel tiers; layer outputs cost half the corresponding tier. For one low-tier ordinary output, 1, 2 or 7 references cost 0.51, 0.54 or 0.69 Credits respectively.
 - The low tier is up to **2,610,000 output pixels**. Before actual output usage is available, Pro estimates use `1K` / `1.5K` for the low tier and the higher tier otherwise. Decomposition estimates allow up to **17 outputs including the base**, not just one image; final settlement uses successful outputs and their actual pixel tiers.
 - **Lite, 4.5 and 4.0:** sequential-generation estimates use the requested maximum output count (`--sequential-max-images`), with **inputs plus outputs limited to 15**. Final settlement uses the actual successful output count, not the estimate. Inspect the full returned `usage` with `--json`.
