@@ -134,7 +134,7 @@ def wait(
     try:
         while elapsed < max_timeout:
             result = client.query_task(id=task_id, trace_id=trace_id, action="retrieve")
-            data = result.get("data", {})
+            data = result.get("data", result)
 
             # Check completion - handle both list and dict responses
             if isinstance(data, list) and data:
@@ -144,7 +144,18 @@ def wait(
             else:
                 item = {}
 
-            state = item.get("state", item.get("status", ""))
+            response = item.get("response")
+            if isinstance(response, dict):
+                item = {**item, **response}
+            state = item.get("state") or item.get("status")
+            if item.get("error"):
+                state = "failed"
+            elif (
+                not state
+                and item.get("success")
+                and (item.get("image_url") or item.get("video_urls"))
+            ):
+                state = "succeeded"
             if state in ("succeeded", "completed", "complete", "succeed", "failed", "error"):
                 if output_json:
                     print_json(result)

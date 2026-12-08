@@ -4,7 +4,13 @@ import click
 
 from midjourney_cli.core.client import get_client
 from midjourney_cli.core.exceptions import MidjourneyError
-from midjourney_cli.core.output import IMAGINE_MODES, print_error, print_json, print_result
+from midjourney_cli.core.output import (
+    DEFAULT_IMAGINE_MODE,
+    IMAGINE_MODES,
+    print_error,
+    print_json,
+    print_result,
+)
 
 
 @click.command()
@@ -73,3 +79,54 @@ def edits(
     except MidjourneyError as e:
         print_error(e.message)
         raise SystemExit(1) from e
+
+
+@click.command()
+@click.argument("image_url")
+@click.argument("prompt")
+@click.option(
+    "-m",
+    "--mode",
+    type=click.Choice(IMAGINE_MODES),
+    default=DEFAULT_IMAGINE_MODE,
+    help="Generation mode.",
+)
+@click.option(
+    "--split/--no-split", "split_images", default=False, help="Split result into separate images."
+)
+@click.option("--mask", default=None, help="Base64-encoded mask. White areas = regions to edit.")
+@click.option("--callback-url", default=None, help="Webhook callback URL.")
+@click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
+@click.pass_context
+def edit(
+    ctx: click.Context,
+    image_url: str,
+    prompt: str,
+    mode: str,
+    split_images: bool,
+    mask: str | None,
+    callback_url: str | None,
+    output_json: bool,
+) -> None:
+    """Edit an existing image with a text prompt.
+
+    IMAGE_URL is the URL of the image to edit.
+    PROMPT describes how to modify the image.
+
+    \b
+    Examples:
+      midjourney edit https://example.com/photo.jpg "Add a sunset background"
+      midjourney edit img.jpg "Make it a watercolor painting" --mode turbo
+    """
+    ctx.invoke(
+        edits,
+        action="generate",
+        image_url=image_url,
+        prompt=prompt,
+        mode=mode,
+        mask=mask,
+        callback_url=callback_url,
+        split_images=split_images,
+        async_mode=not callback_url,
+        output_json=output_json,
+    )

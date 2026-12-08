@@ -3,7 +3,7 @@
 import click
 
 from midjourney_cli.core.config import settings
-from midjourney_cli.core.output import console
+from midjourney_cli.core.output import IMAGINE_ACTIONS, IMAGINE_MODES, IMAGINE_VERSIONS, console
 
 
 @click.command()
@@ -23,3 +23,21 @@ def config() -> None:
     table.add_row("Request Timeout", f"{settings.request_timeout}s")
 
     console.print(table)
+
+
+@click.command()
+def actions() -> None:
+    """List supported image actions."""
+    click.echo("\n".join(IMAGINE_ACTIONS))
+
+
+@click.command()
+def modes() -> None:
+    """List supported generation modes."""
+    click.echo("\n".join(IMAGINE_MODES))
+
+
+@click.command()
+def versions() -> None:
+    """List supported Midjourney versions."""
+    click.echo("\n".join(IMAGINE_VERSIONS))

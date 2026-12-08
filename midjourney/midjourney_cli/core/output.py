@@ -14,6 +14,30 @@ IMAGINE_MODES = ["fast", "relax", "turbo"]
 DEFAULT_IMAGINE_MODE = "fast"
 IMAGINE_VERSIONS = ["8.2", "8.1", "8", "7", "6.1", "6", "5.2"]
 
+IMAGINE_ACTIONS = [
+    "generate",
+    "upscale1",
+    "upscale2",
+    "upscale3",
+    "upscale4",
+    "upscale_2x",
+    "upscale_4x",
+    "variation1",
+    "variation2",
+    "variation3",
+    "variation4",
+    "variation_subtle",
+    "variation_strong",
+    "variation_region",
+    "reroll",
+    "zoom_out_2x",
+    "zoom_out_1_5x",
+    "pan_left",
+    "pan_right",
+    "pan_up",
+    "pan_down",
+]
+
 # Available modes for videos
 VIDEO_MODES = ["fast", "turbo"]
 
@@ -46,7 +70,7 @@ def print_result(data: dict[str, Any], title: str = "Result") -> None:
     """Print an API result in a rich format."""
     task_id = data.get("task_id", "N/A")
     trace_id = data.get("trace_id", "N/A")
-    items = data.get("data", [])
+    items = data.get("data") or {key: data[key] for key in RESULT_FIELDS if key in data}
 
     info_lines = []
     if task_id != "N/A":
@@ -76,64 +100,55 @@ def print_result(data: dict[str, Any], title: str = "Result") -> None:
     _print_data_items(items)
 
 
+RESULT_FIELDS = (
+    "id",
+    "type",
+    "state",
+    "status",
+    "image_id",
+    "image_url",
+    "image_urls",
+    "sub_image_urls",
+    "image_width",
+    "image_height",
+    "actions",
+    "video_id",
+    "video_url",
+    "video_urls",
+    "cover_image_url",
+    "seed",
+    "descriptions",
+    "shortened_prompts",
+    "translated_content",
+    "prompts",
+    "content",
+    "model_name",
+    "created_at",
+    "error",
+)
+
+
 def _print_data_items(items: Any) -> None:
-    """Print data items from an API response."""
-    if isinstance(items, list):
-        for i, item in enumerate(items, 1):
-            table = Table(show_header=False, box=None, padding=(0, 2))
-            table.add_column("Field", style="bold cyan", width=15)
-            table.add_column("Value")
-            table.add_row("Item", f"#{i}")
-            for key in [
-                "id",
-                "state",
-                "status",
-                "image_url",
-                "image_urls",
-                "video_url",
-                "seed",
-                "descriptions",
-                "shortened_prompts",
-                "translated_content",
-                "model_name",
-                "created_at",
-            ]:
-                val = item.get(key)
-                if val is not None:
-                    if isinstance(val, list):
-                        val = ", ".join(str(v) for v in val)
-                    table.add_row(key.replace("_", " ").title(), str(val))
-            console.print(table)
-            console.print()
-    elif isinstance(items, dict):
+    """Show media and task fields from individual or batched API responses."""
+    for index, item in enumerate(items if isinstance(items, list) else [items], 1):
+        if not isinstance(item, dict):
+            console.print(str(item))
+            continue
+        response = item.get("response")
+        fields = {**item, **response} if isinstance(response, dict) else item
         table = Table(show_header=False, box=None, padding=(0, 2))
         table.add_column("Field", style="bold cyan", width=15)
         table.add_column("Value")
-        for key in [
-            "id",
-            "state",
-            "status",
-            "image_url",
-            "image_urls",
-            "video_url",
-            "seed",
-            "descriptions",
-            "prompts",
-            "content",
-            "model_name",
-            "created_at",
-        ]:
-            val = items.get(key)
-            if val is not None:
-                if isinstance(val, list):
-                    val = ", ".join(str(v) for v in val)
-                table.add_row(key.replace("_", " ").title(), str(val))
+        if isinstance(items, list):
+            table.add_row("Item", f"#{index}")
+        for key in RESULT_FIELDS:
+            value = fields.get(key)
+            if value is not None:
+                display = ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+                table.add_row(key.replace("_", " ").title(), display)
         console.print(table)
-    else:
-        console.print(str(items))
 
 
 def print_task_result(data: dict[str, Any]) -> None:
-    """Print task query result in a rich format."""
-    tasks = data.get("data", [])
-    _print_data_items(tasks)
+    """Print single or batch task responses."""
+    _print_data_items(data.get("data", data.get("items", data)))

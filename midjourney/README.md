@@ -33,6 +33,8 @@ sent directly to the API with `model` (including `""` or `null`) return HTTP 400
 `bad_request` before generation or asynchronous acceptance, without charging.
 Remove `model` rather than setting it to an empty value.
 
+The installed CLI also accepts the original `blend`, `transform`, `edit`, `video` and `extend-video` commands. Run `midjourney actions`, `midjourney modes` or `midjourney versions` to inspect available options. `imagine` returns a task ID by default. Use `--sync` to wait for the image.
+
 ## Configuration
 
 Set your API token:
