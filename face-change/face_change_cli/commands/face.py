@@ -38,7 +38,9 @@ def _emit(client_method: Any, payload: dict[str, object], output_json: bool, tit
 @click.argument("image_url")
 @click.option("--mode", type=float, default=None, help="Face analysis mode.")
 @click.option("--face-model-version", default=None, help="Face model version to use.")
-@click.option("--need-rotate-detection", type=float, default=None, help="Enable rotate detection flag.")
+@click.option(
+    "--need-rotate-detection", type=float, default=None, help="Enable rotate detection flag."
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def analyze(

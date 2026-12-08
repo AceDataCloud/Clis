@@ -4,14 +4,14 @@ Use Fish Audio text-to-speech and look up existing audio tasks through the Ace D
 
 ## Installation
 
-Use Python 3.10 or later. Install the wheel from the [Fish Audio CLI release](https://github.com/AceDataCloud/Clis/releases/tag/fish-cli-v0.1.0).
+Use Python 3.10 or later. Install [fish-cli from PyPI](https://pypi.org/project/fish-cli/).
 
 ```bash
-python -m pip install https://github.com/AceDataCloud/Clis/releases/download/fish-cli-v0.1.0/fish_cli-0.1.0-py3-none-any.whl
+python -m pip install fish-cli
 fish-cli --help
 ```
 
-From a Clis checkout, install the same package with `python -m pip install ./fish`.
+The [GitHub release](https://github.com/AceDataCloud/Clis/releases/tag/fish-cli-v0.1.0) also provides the wheel and source archive. From a Clis checkout, install the same package with `python -m pip install ./fish`.
 
 ## Usage
 

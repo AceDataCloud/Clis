@@ -2,17 +2,31 @@
 
 [English](SERVICE_PACKAGES.md)
 
-以下是 **Ace Data Cloud 提供的服务集成**，不是模型方官方客户端。包名、源码身份与发布状态核验日为 **2026-10-20**；搜索排名、具体宿主安装和真实生成需分别验证，同名第三方包不能当 Ace 收录。
+下表列出 Ace Data Cloud 维护的服务 CLI 和 MCP。发布状态核验于 2026-12-08。
 
-| 服务 | Ace CLI 包 | Ace MCP 包 | 本地免费检查 |
+| 服务 | CLI 安装入口 | MCP 包 | 本地检查 |
 |---|---|---|---|
-| Suno by Ace Data Cloud | [suno-cli](https://pypi.org/project/suno-cli/) | [mcp-suno](https://pypi.org/project/mcp-suno/) | `suno models` |
-| Seedance by Ace Data Cloud | [seedance-cli](https://pypi.org/project/seedance-cli/) | [mcp-seedance](https://pypi.org/project/mcp-seedance/) | `seedance models` |
-| HappyHorse by Ace Data Cloud | [happyhorse-cli](https://pypi.org/project/happyhorse-cli/) | [mcp-happyhorse](https://pypi.org/project/mcp-happyhorse/) | `happyhorse models` |
-| GPT Image by Ace Data Cloud | [openai-pro-cli](https://pypi.org/project/openai-pro-cli/) | [mcp-openai-pro](https://pypi.org/project/mcp-openai-pro/) | `openai-cli image --help` |
-| Nano Banana by Ace Data Cloud | [nano-banana-pro-cli](https://pypi.org/project/nano-banana-pro-cli/) | [mcp-nanobanana-pro](https://pypi.org/project/mcp-nanobanana-pro/) | `nano-banana-pro models` |
+| ACE Music | [acemusic-cli](https://pypi.org/project/acemusic-cli/) | [mcp-acemusic](https://pypi.org/project/mcp-acemusic/) | `acemusic models` |
+| Face Transform | [源码安装](https://github.com/AceDataCloud/Clis/tree/main/face-change) | [mcp-face-transform](https://pypi.org/project/mcp-face-transform/) | `face-change analyze --help` |
+| Fish Audio | [fish-cli](https://pypi.org/project/fish-cli/) | [mcp-fish](https://pypi.org/project/mcp-fish/) | `fish-cli tts-models` |
+| Flux | [flux-pro-cli](https://pypi.org/project/flux-pro-cli/) | [mcp-flux-pro](https://pypi.org/project/mcp-flux-pro/) | `flux --help` |
+| Google Search | [serp-cli](https://pypi.org/project/serp-cli/) | [mcp-serp](https://pypi.org/project/mcp-serp/) | `serp search --help` |
+| GPT Image | [openai-pro-cli](https://pypi.org/project/openai-pro-cli/) | [mcp-openai-pro](https://pypi.org/project/mcp-openai-pro/) | `openai-cli image --help` |
+| Grok Video | [源码安装](https://github.com/AceDataCloud/Clis/tree/main/grok) | [mcp-grok](https://pypi.org/project/mcp-grok/) | `grok video --help` |
+| HappyHorse | [happyhorse-cli](https://pypi.org/project/happyhorse-cli/) | [mcp-happyhorse](https://pypi.org/project/mcp-happyhorse/) | `happyhorse models` |
+| Kling | [kling-pro-cli](https://pypi.org/project/kling-pro-cli/) | [mcp-kling](https://pypi.org/project/mcp-kling/) | `kling --help` |
+| Midjourney | [midjourney-pro-cli](https://pypi.org/project/midjourney-pro-cli/) | [mcp-midjourney](https://pypi.org/project/mcp-midjourney/) | `midjourney --help` |
+| MiniMax | [源码安装](https://github.com/AceDataCloud/Clis/tree/main/minimax) | [mcp-minimax](https://pypi.org/project/mcp-minimax/) | `minimax --help` |
+| Nano Banana | [nano-banana-pro-cli](https://pypi.org/project/nano-banana-pro-cli/) | [mcp-nanobanana-pro](https://pypi.org/project/mcp-nanobanana-pro/) | `nano-banana-pro models` |
+| Qwen Image | [qwen-image-cli](https://pypi.org/project/qwen-image-cli/) | [mcp-qwen-image](https://pypi.org/project/mcp-qwen-image/) | `qwen-image --help` |
+| Seedance | [seedance-cli](https://pypi.org/project/seedance-cli/) | [mcp-seedance](https://pypi.org/project/mcp-seedance/) | `seedance models` |
+| Seedream | [seedream-cli](https://pypi.org/project/seedream-cli/) | [mcp-seedream-pro](https://pypi.org/project/mcp-seedream-pro/) | `seedream --help` |
+| Suno | [suno-cli](https://pypi.org/project/suno-cli/) | [mcp-suno](https://pypi.org/project/mcp-suno/) | `suno models` |
+| Tripo | [tripo-cli](https://pypi.org/project/tripo-cli/) | [mcp-tripo](https://pypi.org/project/mcp-tripo/) | `tripo --help` |
+| Veo | [veo-cli](https://pypi.org/project/veo-cli/) | [mcp-veo](https://pypi.org/project/mcp-veo/) | `veo --help` |
+| Wan | [wan-cli](https://pypi.org/project/wan-cli/) | [mcp-wan](https://pypi.org/project/mcp-wan/) | `wan --help` |
 
-ADC CLI 中新增离线服务目录：`adc packages suno`、`adc packages "gpt image" --json`、`adc packages "nano banana"`。需要发布包含该命令的新版本后，registry 用户才可用；它不会安装包、修改 Agent 配置或请求 API。
+运行 `adc packages` 查看已安装版本的离线目录，或用 `adc packages "Google Search"` 查询单个服务。源码安装行链接到对应的仓库目录，README 提供安装命令。
 
 ## 1. 安装具体服务
 

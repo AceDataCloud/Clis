@@ -68,7 +68,7 @@ def validate(data: dict) -> list[str]:
                 errors.append(
                     "GPT Image must retain its service profile and minimum package version"
                 )
-        if not entry["task_commands"]:
+        if not entry["task_commands"] and not entry.get("synchronous"):
             errors.append(f"missing same-task query path: {slug}")
     return errors
 

@@ -12,6 +12,8 @@ def test_service_name_aliases_work_without_a_token(monkeypatch):
     runner = CliRunner()
     for query, slug in [
         ("Suno", "suno"),
+        ("Google Search", "google-search"),
+        ("Fish Audio", "fish-audio"),
         ("happy horse", "happyhorse"),
         ("gpt image", "gpt-image"),
         ("nano-banana", "nano-banana"),
@@ -21,20 +23,18 @@ def test_service_name_aliases_work_without_a_token(monkeypatch):
         assert [item["slug"] for item in json.loads(result.output)["services"]] == [slug]
 
 
-def test_source_only_cli_is_not_an_install_recommendation(monkeypatch, tmp_path):
-    from importlib import import_module
-
-    directory = import_module("adc_cli.commands.packages")
-    data = json.loads(directory.files("adc_cli").joinpath("service_packages.json").read_text())
-    entry = next(item for item in data["services"] if item["slug"] == "happyhorse")
-    entry["cli_published"] = False
-    (tmp_path / "service_packages.json").write_text(json.dumps(data))
-    monkeypatch.setattr(directory, "files", lambda _name: tmp_path)
-    result = CliRunner().invoke(cli, ["packages", "happyhorse"])
+def test_minimax_source_install_uses_the_ace_repository():
+    result = CliRunner().invoke(cli, ["packages", "minimax"])
     assert result.exit_code == 0
-    assert "source only" in result.output
-    assert "pip install happyhorse-cli" not in result.output
-    assert "mcp-happyhorse" in result.output
+    assert "git+https://github.com/AceDataCloud/Clis.git#subdirectory=minimax" in result.output
+    assert "pip install minimax-cli" not in result.output
+    assert "mcp-minimax" in result.output
+
+
+def test_ace_music_lists_the_published_cli():
+    result = CliRunner().invoke(cli, ["packages", "ace music"])
+    assert result.exit_code == 0
+    assert "pip install acemusic-cli" in result.output
 
 
 def test_gpt_image_points_at_the_existing_ace_owned_package():
