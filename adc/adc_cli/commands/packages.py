@@ -18,7 +18,7 @@ def _search_key(value: str) -> str:
     "--json", "output_json", is_flag=True, help="Output package identities and install state."
 )
 def packages(query: str, output_json: bool) -> None:
-    """Find Suno, Seedance, HappyHorse, GPT Image or Nano Banana packages.
+    """Find service CLI and MCP packages by product name or command.
 
     This is an offline package directory, not a generation or install command.
     """
@@ -43,13 +43,14 @@ def packages(query: str, output_json: bool) -> None:
         return
     click.echo(f"Service packages by Ace Data Cloud (catalog checked {data['evidence_date']})")
     for entry in matches:
-        click.echo(f"\n{entry['brand']}")
+        click.echo(f"\n{entry['label']}")
         if entry["cli_published"]:
             click.echo(f"  CLI: python -m pip install {entry['cli_package']}")
             click.echo(f"       https://pypi.org/project/{entry['cli_package']}/")
         else:
             click.echo(
-                f"  CLI: source only; {entry['cli_package']} is not a verified published package"
+                "  CLI (source only): python -m pip install "
+                f'"git+https://github.com/AceDataCloud/Clis.git#subdirectory={entry["cli_directory"]}"'
             )
         click.echo(f"  MCP package: https://pypi.org/project/{entry['mcp_package']}/")
         click.echo(f"  MCP launch: {shlex.join([entry['mcp_command'], *entry['mcp_arguments']])}")

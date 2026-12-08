@@ -1,8 +1,16 @@
-name: Publish Fish Audio CLI
+name: Publish standalone CLI
 
 on:
   workflow_dispatch:
     inputs:
+      package:
+        description: CLI directory to release
+        required: false
+        default: fish
+        type: choice
+        options:
+          - fish
+          - midjourney
       ci_run_id:
         description: Successful CI run for the current main commit
         required: true
@@ -18,12 +26,12 @@ permissions:
   actions: read
 
 concurrency:
-  group: publish-fish-cli
+  group: publish-${{ inputs.package || 'fish' }}-cli
   cancel-in-progress: false
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (inputs.package == 'fish' || inputs.package == 'midjourney' || inputs.package == '')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -41,8 +49,8 @@ jobs:
               .head_sha == $sha and .head_branch == "main" and .event == "push"
               and .path == ".github/workflows/ci.yaml" and .conclusion == "success"
             '
-      - name: Build and verify Fish Audio distributions
-        working-directory: fish
+      - name: Build and verify distributions
+        working-directory: ${{ inputs.package || 'fish' }}
         run: |
           python -m pip install build 'twine>=7,<8'
           python -m build
@@ -50,14 +58,14 @@ jobs:
           sha256sum dist/* > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: fish-cli-release
+          name: ${{ inputs.package || 'fish' }}-cli-release
           path: |
-            fish/dist/*
-            fish/sha256.txt
+            ${{ inputs.package || 'fish' }}/dist/*
+            ${{ inputs.package || 'fish' }}/sha256.txt
           if-no-files-found: error
       - name: Upload to PyPI
         if: inputs.publish_to_pypi
-        working-directory: fish
+        working-directory: ${{ inputs.package || 'fish' }}
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}

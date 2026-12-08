@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "evidence_date": "2026-10-20",
+  "evidence_date": "2026-12-08",
   "publisher": "Ace Data Cloud",
   "source_repository": "https://github.com/AceDataCloud/Clis",
   "package_status_is_observed_not_a_release_trigger": true,
@@ -191,7 +191,7 @@
       "cli_directory": "acemusic",
       "cli_package": "acemusic-cli",
       "cli_command": "acemusic",
-      "cli_published": false,
+      "cli_published": true,
       "cli_repo": "https://github.com/AceDataCloud/AceMusicCli",
       "mcp_package": "mcp-acemusic",
       "mcp_repo": "https://github.com/AceDataCloud/AceMusicMCP",
@@ -201,7 +201,7 @@
         "acemusic task <task-id>",
         "acemusic wait <task-id> --interval 10"
       ],
-      "note": "New service source prepared for release; verify package and hosted API availability before use.",
+      "note": "Generate music and lyrics and retrieve existing tasks with your application token.",
       "mcp_command": "uvx",
       "mcp_arguments": [
         "mcp-acemusic"
@@ -240,6 +240,312 @@
         "wheel_sha256": "109a16898531d605cb6f2a00d72c336cfa2806743e0592eb1977bdda586649f4",
         "public_task_lookup_verified": true
       }
+    },
+    {
+      "slug": "face-transform",
+      "label": "Face Transform",
+      "brand": "Face Transform by Ace Data Cloud",
+      "search_terms": [
+        "face transform",
+        "face-change"
+      ],
+      "cli_directory": "face-change",
+      "cli_package": "face-change-cli",
+      "cli_command": "face-change",
+      "cli_published": false,
+      "cli_repo": "https://github.com/AceDataCloud/Clis/tree/main/face-change",
+      "mcp_package": "mcp-face-transform",
+      "mcp_repo": "https://github.com/AceDataCloud/FaceTransformMCP",
+      "documentation": "https://github.com/AceDataCloud/Clis/tree/main/face-change",
+      "safe_command": "face-change analyze --help",
+      "task_commands": [],
+      "note": "Facial analysis and transformations return the result in the response.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-face-transform"
+      ],
+      "synchronous": true
+    },
+    {
+      "slug": "fish-audio",
+      "label": "Fish Audio",
+      "brand": "Fish Audio by Ace Data Cloud",
+      "search_terms": [
+        "fish audio",
+        "fish",
+        "fish-cli"
+      ],
+      "cli_directory": "fish",
+      "cli_package": "fish-cli",
+      "cli_command": "fish-cli",
+      "cli_published": true,
+      "cli_repo": "https://github.com/AceDataCloud/Clis/tree/main/fish",
+      "mcp_package": "mcp-fish",
+      "mcp_repo": "https://github.com/AceDataCloud/FishMCP",
+      "documentation": "https://github.com/AceDataCloud/Clis/tree/main/fish",
+      "safe_command": "fish-cli tts-models",
+      "task_commands": [
+        "fish-cli task <task-id>"
+      ],
+      "note": "The local TTS model list works without a key. Voice-library searches use your application token.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-fish"
+      ]
+    },
+    {
+      "slug": "flux",
+      "label": "Flux",
+      "brand": "Flux by Ace Data Cloud",
+      "search_terms": [
+        "flux"
+      ],
+      "cli_directory": "flux",
+      "cli_package": "flux-pro-cli",
+      "cli_command": "flux",
+      "cli_published": true,
+      "cli_repo": "https://github.com/AceDataCloud/FluxCli",
+      "mcp_package": "mcp-flux-pro",
+      "mcp_repo": "https://github.com/AceDataCloud/FluxMCP",
+      "documentation": "https://github.com/AceDataCloud/FluxCli",
+      "safe_command": "flux --help",
+      "task_commands": [
+        "flux task <task-id>"
+      ],
+      "note": "Generate and edit images or create videos.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-flux-pro"
+      ]
+    },
+    {
+      "slug": "google-search",
+      "label": "Google Search",
+      "brand": "Google Search by Ace Data Cloud",
+      "search_terms": [
+        "google search",
+        "serp",
+        "google serp"
+      ],
+      "cli_directory": "serp",
+      "cli_package": "serp-cli",
+      "cli_command": "serp",
+      "cli_published": true,
+      "cli_repo": "https://github.com/AceDataCloud/SerpCli",
+      "mcp_package": "mcp-serp",
+      "mcp_repo": "https://github.com/AceDataCloud/SerpMCP",
+      "documentation": "https://github.com/AceDataCloud/SerpCli",
+      "safe_command": "serp search --help",
+      "task_commands": [],
+      "note": "Search returns its results in the response.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-serp"
+      ],
+      "synchronous": true
+    },
+    {
+      "slug": "grok-video",
+      "label": "Grok Video",
+      "brand": "Grok Video by Ace Data Cloud",
+      "search_terms": [
+        "grok video",
+        "grok"
+      ],
+      "cli_directory": "grok",
+      "cli_package": "grok-cli",
+      "cli_command": "grok",
+      "cli_published": false,
+      "cli_repo": "https://github.com/AceDataCloud/Clis/tree/main/grok",
+      "mcp_package": "mcp-grok",
+      "mcp_repo": "https://github.com/AceDataCloud/GrokMCP",
+      "documentation": "https://github.com/AceDataCloud/Clis/tree/main/grok",
+      "safe_command": "grok video --help",
+      "task_commands": [
+        "grok task <task-id>"
+      ],
+      "note": "Use the video command in the shared Grok chat and video CLI.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-grok"
+      ]
+    },
+    {
+      "slug": "kling",
+      "label": "Kling",
+      "brand": "Kling by Ace Data Cloud",
+      "search_terms": [
+        "kling"
+      ],
+      "cli_directory": "kling",
+      "cli_package": "kling-pro-cli",
+      "cli_command": "kling",
+      "cli_published": true,
+      "cli_repo": "https://github.com/AceDataCloud/KlingCli",
+      "mcp_package": "mcp-kling",
+      "mcp_repo": "https://github.com/AceDataCloud/KlingMCP",
+      "documentation": "https://github.com/AceDataCloud/KlingCli",
+      "safe_command": "kling --help",
+      "task_commands": [
+        "kling task <task-id>"
+      ],
+      "note": "Create videos and retrieve the resulting tasks.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-kling"
+      ]
+    },
+    {
+      "slug": "midjourney",
+      "label": "Midjourney",
+      "brand": "Midjourney by Ace Data Cloud",
+      "search_terms": [
+        "midjourney"
+      ],
+      "cli_directory": "midjourney",
+      "cli_package": "midjourney-pro-cli",
+      "cli_command": "midjourney",
+      "cli_published": true,
+      "cli_repo": "https://github.com/AceDataCloud/Clis/tree/main/midjourney",
+      "mcp_package": "mcp-midjourney",
+      "mcp_repo": "https://github.com/AceDataCloud/MidjourneyMCP",
+      "documentation": "https://github.com/AceDataCloud/Clis/tree/main/midjourney",
+      "safe_command": "midjourney --help",
+      "task_commands": [
+        "midjourney task <task-id>"
+      ],
+      "note": "Check the installed help for available commands. For newer source commands, see the Midjourney directory in AceDataCloud/Clis.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-midjourney"
+      ]
+    },
+    {
+      "slug": "minimax",
+      "label": "MiniMax",
+      "brand": "MiniMax by Ace Data Cloud",
+      "search_terms": [
+        "minimax",
+        "minimax h3"
+      ],
+      "cli_directory": "minimax",
+      "cli_package": "minimax-cli",
+      "cli_command": "minimax",
+      "cli_published": false,
+      "cli_repo": "https://github.com/AceDataCloud/Clis/tree/main/minimax",
+      "mcp_package": "mcp-minimax",
+      "mcp_repo": "https://github.com/AceDataCloud/MinimaxMCP",
+      "documentation": "https://github.com/AceDataCloud/Clis/tree/main/minimax",
+      "safe_command": "minimax --help",
+      "task_commands": [
+        "minimax task <task-id>"
+      ],
+      "note": "Install the Ace video CLI from the source link. The minimax-cli name on PyPI belongs to another project.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-minimax"
+      ]
+    },
+    {
+      "slug": "qwen-image",
+      "label": "Qwen Image",
+      "brand": "Qwen Image by Ace Data Cloud",
+      "search_terms": [
+        "qwen image",
+        "qwen-image"
+      ],
+      "cli_directory": "qwen-image",
+      "cli_package": "qwen-image-cli",
+      "cli_command": "qwen-image",
+      "cli_published": true,
+      "cli_repo": "https://github.com/AceDataCloud/QwenImageCli",
+      "mcp_package": "mcp-qwen-image",
+      "mcp_repo": "https://github.com/AceDataCloud/QwenImageMCP",
+      "documentation": "https://github.com/AceDataCloud/QwenImageCli",
+      "safe_command": "qwen-image --help",
+      "task_commands": [
+        "qwen-image task <task-id>"
+      ],
+      "note": "The QwenImageCli repository publishes the Python distribution.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-qwen-image"
+      ]
+    },
+    {
+      "slug": "seedream",
+      "label": "Seedream",
+      "brand": "Seedream by Ace Data Cloud",
+      "search_terms": [
+        "seedream"
+      ],
+      "cli_directory": "seedream",
+      "cli_package": "seedream-cli",
+      "cli_command": "seedream",
+      "cli_published": true,
+      "cli_repo": "https://github.com/AceDataCloud/SeedreamCli",
+      "mcp_package": "mcp-seedream-pro",
+      "mcp_repo": "https://github.com/AceDataCloud/SeedreamMCP",
+      "documentation": "https://github.com/AceDataCloud/SeedreamCli",
+      "safe_command": "seedream --help",
+      "task_commands": [
+        "seedream task <task-id>"
+      ],
+      "note": "Generate and edit images, then retrieve the original task.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-seedream-pro"
+      ]
+    },
+    {
+      "slug": "veo",
+      "label": "Veo",
+      "brand": "Veo by Ace Data Cloud",
+      "search_terms": [
+        "veo"
+      ],
+      "cli_directory": "veo",
+      "cli_package": "veo-cli",
+      "cli_command": "veo",
+      "cli_published": true,
+      "cli_repo": "https://github.com/AceDataCloud/VeoCli",
+      "mcp_package": "mcp-veo",
+      "mcp_repo": "https://github.com/AceDataCloud/VeoMCP",
+      "documentation": "https://github.com/AceDataCloud/VeoCli",
+      "safe_command": "veo --help",
+      "task_commands": [
+        "veo task <task-id>"
+      ],
+      "note": "Generate videos and check the original task.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-veo"
+      ]
+    },
+    {
+      "slug": "wan",
+      "label": "Wan",
+      "brand": "Wan by Ace Data Cloud",
+      "search_terms": [
+        "wan"
+      ],
+      "cli_directory": "wan",
+      "cli_package": "wan-cli",
+      "cli_command": "wan",
+      "cli_published": true,
+      "cli_repo": "https://github.com/AceDataCloud/WanCli",
+      "mcp_package": "mcp-wan",
+      "mcp_repo": "https://github.com/AceDataCloud/WanMCP",
+      "documentation": "https://github.com/AceDataCloud/WanCli",
+      "safe_command": "wan --help",
+      "task_commands": [
+        "wan task <task-id>"
+      ],
+      "note": "Generate videos and retrieve the original task.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "mcp-wan"
+      ]
     }
   ]
 }

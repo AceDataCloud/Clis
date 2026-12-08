@@ -2,17 +2,31 @@
 
 [简体中文](SERVICE_PACKAGES_zh-CN.md)
 
-These are **Ace Data Cloud integrations for the named services**, not official clients from the model owners. The package names, publisher/repository links and observed publication state below were checked on **2026-10-20**. Search ranking and installation in a third-party host are separate checks; a matching name alone is not proof of ownership.
+Find the CLI and MCP maintained by Ace Data Cloud for each service. Package availability was checked on 2026-12-08.
 
-| Service | Ace CLI package | Ace MCP package | Free local check |
+| Service | CLI installation | MCP package | Local check |
 |---|---|---|---|
-| Suno by Ace Data Cloud | [suno-cli](https://pypi.org/project/suno-cli/) | [mcp-suno](https://pypi.org/project/mcp-suno/) | `suno models` |
-| Seedance by Ace Data Cloud | [seedance-cli](https://pypi.org/project/seedance-cli/) | [mcp-seedance](https://pypi.org/project/mcp-seedance/) | `seedance models` |
-| HappyHorse by Ace Data Cloud | [happyhorse-cli](https://pypi.org/project/happyhorse-cli/) | [mcp-happyhorse](https://pypi.org/project/mcp-happyhorse/) | `happyhorse models` |
-| GPT Image by Ace Data Cloud | [openai-pro-cli](https://pypi.org/project/openai-pro-cli/) | [mcp-openai-pro](https://pypi.org/project/mcp-openai-pro/) | `openai-cli image --help` |
-| Nano Banana by Ace Data Cloud | [nano-banana-pro-cli](https://pypi.org/project/nano-banana-pro-cli/) | [mcp-nanobanana-pro](https://pypi.org/project/mcp-nanobanana-pro/) | `nano-banana-pro models` |
+| ACE Music | [acemusic-cli](https://pypi.org/project/acemusic-cli/) | [mcp-acemusic](https://pypi.org/project/mcp-acemusic/) | `acemusic models` |
+| Face Transform | [Source install](https://github.com/AceDataCloud/Clis/tree/main/face-change) | [mcp-face-transform](https://pypi.org/project/mcp-face-transform/) | `face-change analyze --help` |
+| Fish Audio | [fish-cli](https://pypi.org/project/fish-cli/) | [mcp-fish](https://pypi.org/project/mcp-fish/) | `fish-cli tts-models` |
+| Flux | [flux-pro-cli](https://pypi.org/project/flux-pro-cli/) | [mcp-flux-pro](https://pypi.org/project/mcp-flux-pro/) | `flux --help` |
+| Google Search | [serp-cli](https://pypi.org/project/serp-cli/) | [mcp-serp](https://pypi.org/project/mcp-serp/) | `serp search --help` |
+| GPT Image | [openai-pro-cli](https://pypi.org/project/openai-pro-cli/) | [mcp-openai-pro](https://pypi.org/project/mcp-openai-pro/) | `openai-cli image --help` |
+| Grok Video | [Source install](https://github.com/AceDataCloud/Clis/tree/main/grok) | [mcp-grok](https://pypi.org/project/mcp-grok/) | `grok video --help` |
+| HappyHorse | [happyhorse-cli](https://pypi.org/project/happyhorse-cli/) | [mcp-happyhorse](https://pypi.org/project/mcp-happyhorse/) | `happyhorse models` |
+| Kling | [kling-pro-cli](https://pypi.org/project/kling-pro-cli/) | [mcp-kling](https://pypi.org/project/mcp-kling/) | `kling --help` |
+| Midjourney | [midjourney-pro-cli](https://pypi.org/project/midjourney-pro-cli/) | [mcp-midjourney](https://pypi.org/project/mcp-midjourney/) | `midjourney --help` |
+| MiniMax | [Source install](https://github.com/AceDataCloud/Clis/tree/main/minimax) | [mcp-minimax](https://pypi.org/project/mcp-minimax/) | `minimax --help` |
+| Nano Banana | [nano-banana-pro-cli](https://pypi.org/project/nano-banana-pro-cli/) | [mcp-nanobanana-pro](https://pypi.org/project/mcp-nanobanana-pro/) | `nano-banana-pro models` |
+| Qwen Image | [qwen-image-cli](https://pypi.org/project/qwen-image-cli/) | [mcp-qwen-image](https://pypi.org/project/mcp-qwen-image/) | `qwen-image --help` |
+| Seedance | [seedance-cli](https://pypi.org/project/seedance-cli/) | [mcp-seedance](https://pypi.org/project/mcp-seedance/) | `seedance models` |
+| Seedream | [seedream-cli](https://pypi.org/project/seedream-cli/) | [mcp-seedream-pro](https://pypi.org/project/mcp-seedream-pro/) | `seedream --help` |
+| Suno | [suno-cli](https://pypi.org/project/suno-cli/) | [mcp-suno](https://pypi.org/project/mcp-suno/) | `suno models` |
+| Tripo | [tripo-cli](https://pypi.org/project/tripo-cli/) | [mcp-tripo](https://pypi.org/project/mcp-tripo/) | `tripo --help` |
+| Veo | [veo-cli](https://pypi.org/project/veo-cli/) | [mcp-veo](https://pypi.org/project/mcp-veo/) | `veo --help` |
+| Wan | [wan-cli](https://pypi.org/project/wan-cli/) | [mcp-wan](https://pypi.org/project/mcp-wan/) | `wan --help` |
 
-The ADC CLI contains an offline service-name directory: `adc packages suno`, `adc packages "gpt image" --json`, or `adc packages "nano banana"`. This feature reaches registry users only in a release containing the new command. It does not install packages, change agent settings or make API requests.
+Run `adc packages` for the offline directory in your installed version, or search with `adc packages "Google Search"`. Source-install links open the service README with the installation command.
 
 ## 1. Install the service you need
 

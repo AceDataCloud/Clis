@@ -37,9 +37,9 @@ request ends based on actual usage.
 
 ## Find a service package
 
-Start with the service name you need: [Suno, Seedance, HappyHorse, GPT Image and Nano Banana](docs/SERVICE_PACKAGES.md). The directory gives the actual Ace-owned package/repository, local checks and published versus source-only state. A package under a similar name may belong to another publisher.
+Start with the service name you need: [CLI and MCP service directory](docs/SERVICE_PACKAGES.md). The directory gives the actual Ace-owned package/repository, local checks and published versus source-only state. A package under a similar name may belong to another publisher.
 
-The source ADC CLI also offers an offline `adc packages suno` / `adc packages "gpt image" --json` directory. It becomes available to registry users only after the ADC package containing this change is released. This command does not install tools or submit API requests. [中文](docs/SERVICE_PACKAGES_zh-CN.md)
+Search the installed directory with `adc packages suno` or `adc packages "gpt image" --json`. The output includes the catalog date. This command does not install tools or submit API requests. [中文](docs/SERVICE_PACKAGES_zh-CN.md)
 
 ## CLIs
 

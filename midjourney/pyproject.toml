@@ -1,6 +1,6 @@
 [project]
 name = "midjourney-pro-cli"
-version = "0.1.0"
+version = "2026.12.8.0"
 description = "CLI tool for Midjourney Image/Video Generation via AceDataCloud API"
 readme = "README.pypi.md"
 license = { text = "MIT" }

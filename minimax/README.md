@@ -5,7 +5,7 @@ A command-line tool for generating AI videos using [MiniMax](https://platform.ac
 ## Installation
 
 ```bash
-pip install minimax-cli
+python -m pip install "git+https://github.com/AceDataCloud/Clis.git#subdirectory=minimax"
 ```
 
 ## Configuration

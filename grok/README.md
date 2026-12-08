@@ -5,7 +5,7 @@ A command-line tool for Grok chat completions and video generation through the A
 ## Installation
 
 ```bash
-pip install grok-cli
+python -m pip install "git+https://github.com/AceDataCloud/Clis.git#subdirectory=grok"
 ```
 
 ## Quick Start
