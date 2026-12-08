@@ -179,7 +179,10 @@ adc music "Calm piano jazz" --instrumental
 adc search "artificial intelligence"
 adc search "tech news" -t news --time-range qdr:d
 adc search "sunset photos" -t images -c us
+adc search "apple inc" --resolve-links --json
 ```
+
+`--resolve-links` sends `resolve_links: true` to the API; it is off by default. The API resolves Google redirect URLs in result `link` fields in parallel, waiting at most **2 seconds per page**. Entries that time out or cannot be resolved retain their original links; the CLI does not resolve URLs itself. See the [Google SERP documentation (English)](https://platform.acedata.cloud/documents/serp-google?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 
 ### Task Management
 

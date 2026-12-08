@@ -62,6 +62,11 @@ from serp_cli.core.output import (
     type=int,
     help="Page number for pagination.",
 )
+@click.option(
+    "--resolve-links",
+    is_flag=True,
+    help="Resolve Google redirect links (off by default; up to 2s per page, then keep originals).",
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def search(
@@ -74,6 +79,7 @@ def search(
     image_size: str | None,
     number: int | None,
     page: int | None,
+    resolve_links: bool,
     output_json: bool,
 ) -> None:
     """Search Google and get structured results.
@@ -108,6 +114,7 @@ def search(
             "image_size": image_size,
             "number": number,
             "page": page,
+            "resolve_links": resolve_links,
         }
 
         result = client.search(**payload)  # type: ignore[arg-type]
@@ -132,6 +139,11 @@ def search(
 )
 @click.option("-n", "--number", default=None, type=int, help="Number of results.")
 @click.option("-p", "--page", default=None, type=int, help="Page number.")
+@click.option(
+    "--resolve-links",
+    is_flag=True,
+    help="Resolve Google redirect links (off by default; up to 2s per page, then keep originals).",
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def images(
@@ -142,6 +154,7 @@ def images(
     image_size: str | None,
     number: int | None,
     page: int | None,
+    resolve_links: bool,
     output_json: bool,
 ) -> None:
     """Search Google Images.
@@ -162,6 +175,7 @@ def images(
         image_size=image_size,
         number=number,
         page=page,
+        resolve_links=resolve_links,
         output_json=output_json,
     )
 
@@ -178,6 +192,11 @@ def images(
 )
 @click.option("-n", "--number", default=None, type=int, help="Number of results.")
 @click.option("-p", "--page", default=None, type=int, help="Page number.")
+@click.option(
+    "--resolve-links",
+    is_flag=True,
+    help="Resolve Google redirect links (off by default; up to 2s per page, then keep originals).",
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def news(
@@ -188,6 +207,7 @@ def news(
     time_range: str | None,
     number: int | None,
     page: int | None,
+    resolve_links: bool,
     output_json: bool,
 ) -> None:
     """Search Google News.
@@ -208,6 +228,7 @@ def news(
         image_size=None,
         number=number,
         page=page,
+        resolve_links=resolve_links,
         output_json=output_json,
     )
 
@@ -218,6 +239,11 @@ def news(
 @click.option("-l", "--language", default=None, help="Language code (e.g. en, zh-cn).")
 @click.option("-n", "--number", default=None, type=int, help="Number of results.")
 @click.option("-p", "--page", default=None, type=int, help="Page number.")
+@click.option(
+    "--resolve-links",
+    is_flag=True,
+    help="Resolve Google redirect links (off by default; up to 2s per page, then keep originals).",
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def videos(
@@ -227,6 +253,7 @@ def videos(
     language: str | None,
     number: int | None,
     page: int | None,
+    resolve_links: bool,
     output_json: bool,
 ) -> None:
     """Search Google Videos.
@@ -247,6 +274,7 @@ def videos(
         image_size=None,
         number=number,
         page=page,
+        resolve_links=resolve_links,
         output_json=output_json,
     )
 
@@ -257,6 +285,11 @@ def videos(
 @click.option("-l", "--language", default=None, help="Language code (e.g. en, zh-cn).")
 @click.option("-n", "--number", default=None, type=int, help="Number of results.")
 @click.option("-p", "--page", default=None, type=int, help="Page number.")
+@click.option(
+    "--resolve-links",
+    is_flag=True,
+    help="Resolve Google redirect links (off by default; up to 2s per page, then keep originals).",
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def places(
@@ -266,6 +299,7 @@ def places(
     language: str | None,
     number: int | None,
     page: int | None,
+    resolve_links: bool,
     output_json: bool,
 ) -> None:
     """Search Google for local places and businesses.
@@ -286,6 +320,7 @@ def places(
         image_size=None,
         number=number,
         page=page,
+        resolve_links=resolve_links,
         output_json=output_json,
     )
 
@@ -296,6 +331,11 @@ def places(
 @click.option("-l", "--language", default=None, help="Language code (e.g. en, zh-cn).")
 @click.option("-n", "--number", default=None, type=int, help="Number of results.")
 @click.option("-p", "--page", default=None, type=int, help="Page number.")
+@click.option(
+    "--resolve-links",
+    is_flag=True,
+    help="Resolve Google redirect links (off by default; up to 2s per page, then keep originals).",
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def maps(
@@ -305,6 +345,7 @@ def maps(
     language: str | None,
     number: int | None,
     page: int | None,
+    resolve_links: bool,
     output_json: bool,
 ) -> None:
     """Search Google Maps for locations.
@@ -325,5 +366,6 @@ def maps(
         image_size=None,
         number=number,
         page=page,
+        resolve_links=resolve_links,
         output_json=output_json,
     )

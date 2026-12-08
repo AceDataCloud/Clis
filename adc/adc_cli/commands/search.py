@@ -21,6 +21,11 @@ from adc_cli.core.output import print_error, print_json, print_search_result
 @click.option("-l", "--language", default=None, help="Language code (e.g. en, zh-cn).")
 @click.option("--time-range", default=None, help="Time filter: qdr:h, qdr:d, qdr:w, qdr:m.")
 @click.option("-n", "--number", default=None, type=int, help="Number of results.")
+@click.option(
+    "--resolve-links",
+    is_flag=True,
+    help="Resolve Google redirect links (off by default; up to 2s per page, then keep originals).",
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def search(
@@ -31,6 +36,7 @@ def search(
     language: str | None,
     time_range: str | None,
     number: int | None,
+    resolve_links: bool,
     output_json: bool,
 ) -> None:
     """Search Google using SERP API.
@@ -52,6 +58,7 @@ def search(
             "language": language,
             "range": time_range,
             "number": number,
+            "resolve_links": resolve_links,
         }
 
         result = client.serp_search(**payload)  # type: ignore[arg-type]
