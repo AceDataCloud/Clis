@@ -184,8 +184,7 @@ class TestImagineCommand:
             return_value=Response(200, json=mock_imagine_response)
         )
         args = ["--token", "test-token", "imagine", "test", "--version", "8.2", "--json"]
-        if async_mode:
-            args.append("--async")
+        args.append("--async" if async_mode else "--sync")
         result = runner.invoke(cli, args)
         assert result.exit_code == 0
         body = json.loads(route.calls.last.request.content)
@@ -638,3 +637,92 @@ class TestErrorHandling:
         )
         result = runner.invoke(cli, ["--token", "test-token", "imagine", "test"])
         assert result.exit_code != 0 or "Error" in result.output
+
+
+@pytest.mark.parametrize(
+    ("command", "endpoint", "expected"),
+    [
+        (
+            ["transform", "image-1", "upscale1"],
+            "imagine",
+            {"image_id": "image-1", "action": "upscale1", "async": True},
+        ),
+        (
+            ["blend", "https://a.test/1", "https://a.test/2"],
+            "imagine",
+            {"prompt": "https://a.test/1 https://a.test/2", "action": "generate", "async": True},
+        ),
+        (
+            ["edit", "https://a.test/1", "blue", "--split"],
+            "edits",
+            {
+                "image_url": "https://a.test/1",
+                "prompt": "blue",
+                "split_images": True,
+                "async": True,
+            },
+        ),
+        (
+            ["video", "blue", "--image-url", "https://a.test/1"],
+            "videos",
+            {
+                "image_url": "https://a.test/1",
+                "resolution": "720p",
+                "action": "generate",
+                "async": True,
+            },
+        ),
+        (
+            ["extend-video", "video-1", "blue", "--video-index", "2"],
+            "videos",
+            {"video_id": "video-1", "video_index": 2, "action": "extend", "async": True},
+        ),
+        (
+            ["imagine", "blue", "-m", "fast", "--split"],
+            "imagine",
+            {"prompt": "blue", "mode": "fast", "split_images": True, "async": True},
+        ),
+        (["seed", "image-1"], "seed", {"image_id": "image-1"}),
+        (["describe", "https://a.test/1"], "describe", {"image_url": "https://a.test/1"}),
+    ],
+)
+@respx.mock
+def test_published_cli_invocations(runner, command, endpoint, expected):
+    route = respx.post(f"https://api.acedata.cloud/midjourney/{endpoint}").mock(
+        return_value=Response(200, json={"task_id": "example-task"})
+    )
+    result = runner.invoke(cli, ["--token", "test-token", *command, "--json"])
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output) == {"task_id": "example-task"}
+    payload = json.loads(route.calls.last.request.content)
+    assert payload.items() >= expected.items()
+
+
+@pytest.mark.parametrize(
+    ("command", "choice"), [("modes", "fast"), ("actions", "upscale1"), ("versions", "8.2")]
+)
+def test_published_reference_commands(runner, command, choice):
+    result = runner.invoke(cli, [command])
+    assert result.exit_code == 0
+    assert choice in result.output.splitlines()
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {
+            "id": "image-task",
+            "response": {"state": "succeeded", "image_url": "https://a.test/result"},
+        },
+        {"success": True, "image_url": "https://a.test/result"},
+    ],
+)
+@respx.mock
+def test_wait_displays_published_task_formats(runner, response):
+    route = respx.post("https://api.acedata.cloud/midjourney/tasks").mock(
+        return_value=Response(200, json=response)
+    )
+    result = runner.invoke(cli, ["--token", "test-token", "wait", "image-task", "--timeout", "1"])
+    assert result.exit_code == 0
+    assert "https://a.test/result" in result.output
+    assert route.call_count == 1

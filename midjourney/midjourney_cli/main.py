@@ -11,12 +11,12 @@ from importlib import metadata
 import click
 from dotenv import load_dotenv
 
-from midjourney_cli.commands.edits import edits
-from midjourney_cli.commands.imagine import imagine
-from midjourney_cli.commands.info import config
+from midjourney_cli.commands.edits import edit, edits
+from midjourney_cli.commands.imagine import blend, imagine, transform
+from midjourney_cli.commands.info import actions, config, modes, versions
 from midjourney_cli.commands.task import task, tasks_batch, wait
 from midjourney_cli.commands.utility import describe, seed, shorten, translate
-from midjourney_cli.commands.videos import videos
+from midjourney_cli.commands.videos import extend_video, video, videos
 
 load_dotenv()
 
@@ -65,6 +65,14 @@ def cli(ctx: click.Context, token: str | None) -> None:
 
 # Register commands
 cli.add_command(imagine)
+cli.add_command(blend)
+cli.add_command(transform)
+cli.add_command(edit)
+cli.add_command(video)
+cli.add_command(extend_video)
+cli.add_command(actions)
+cli.add_command(modes)
+cli.add_command(versions)
 cli.add_command(edits)
 cli.add_command(videos)
 cli.add_command(describe)

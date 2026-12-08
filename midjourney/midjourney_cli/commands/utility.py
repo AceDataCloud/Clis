@@ -8,12 +8,14 @@ from midjourney_cli.core.output import print_error, print_json, print_result
 
 
 @click.command()
-@click.option("--image-url", required=True, help="URL of the image to describe.")
+@click.argument("image_url_arg", required=False)
+@click.option("--image-url", default=None, help="URL of the image to describe.")
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def describe(
     ctx: click.Context,
-    image_url: str,
+    image_url_arg: str | None,
+    image_url: str | None,
     output_json: bool,
 ) -> None:
     """Describe an image with Midjourney.
@@ -22,9 +24,11 @@ def describe(
 
       midjourney describe --image-url https://example.com/photo.jpg
     """
+    if bool(image_url) == bool(image_url_arg):
+        raise click.UsageError("Provide the image url as an argument or with --image-url.")
     client = get_client(ctx.obj.get("token"))
     try:
-        result = client.describe(image_url=image_url)
+        result = client.describe(image_url=image_url or image_url_arg)
         if output_json:
             print_json(result)
         else:
@@ -93,12 +97,14 @@ def translate(
 
 
 @click.command()
-@click.option("--image-id", required=True, help="Image ID to retrieve the seed for.")
+@click.argument("image_id_arg", required=False)
+@click.option("--image-id", default=None, help="Image ID to retrieve the seed for.")
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def seed(
     ctx: click.Context,
-    image_id: str,
+    image_id_arg: str | None,
+    image_id: str | None,
     output_json: bool,
 ) -> None:
     """Retrieve the seed for a generated image.
@@ -107,9 +113,11 @@ def seed(
 
       midjourney seed --image-id abc123
     """
+    if bool(image_id) == bool(image_id_arg):
+        raise click.UsageError("Provide the image id as an argument or with --image-id.")
     client = get_client(ctx.obj.get("token"))
     try:
-        result = client.seed(image_id=image_id)
+        result = client.seed(image_id=image_id or image_id_arg)
         if output_json:
             print_json(result)
         else:
