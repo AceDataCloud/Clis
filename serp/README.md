@@ -6,11 +6,11 @@ A command-line tool for Google Search (SERP) via the [AceDataCloud](https://plat
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+3. In **General application → API KEY**, click the copy button marked **1** below. Use only the raw token, without quotes, spaces or `Bearer `. A `platform-...` account-management token cannot replace it.
 
-![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Copy the General application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
 
@@ -37,9 +37,40 @@ pip install serp-cli
 # Set your API token
 export ACEDATACLOUD_API_TOKEN=your_token_here
 
-# Web search
-serp search "artificial intelligence"
+serp search "apple inc" --type search --json
+```
 
+```json
+{
+  "organic": [
+    {
+      "title": "Apple",
+      "link": "https://www.apple.com/",
+      "snippet": "Discover the innovative world of Apple and shop everything iPhone, iPad, Apple Watch, Mac, and Apple TV, plus explore accessories, entertainment, ...",
+      "position": 1
+    }
+  ]
+}
+```
+
+This is an excerpt of the documented `apple inc` response; live results vary. Read `organic[].title` and open `organic[].link` for web results. No `model` is required. See the [Google SERP documentation (English)](https://platform.acedata.cloud/documents/serp-google?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+
+## Optional separate key
+
+For independent revocation or rotation, open **General application → Keys / Manage Keys → Create**. Name the key, review expiration, usage limits and allowed APIs, then copy and securely store the raw token. This is optional, not a Quickstart prerequisite.
+
+## Resolve result links
+
+```bash
+serp search "apple inc" --resolve-links --json
+serp news "tech news" --time-range qdr:d --resolve-links --json
+```
+
+`--resolve-links` sends `resolve_links: true`; it is off by default and is available on `search`, `images`, `news`, `videos`, `places` and `maps`. The API resolves Google redirect URLs in result `link` fields in parallel, waiting at most **2 seconds per page**. Entries that time out or cannot be resolved retain their original links. This does not change the response fields or the CLI request timeout; the CLI does not resolve URLs itself.
+
+## More examples
+
+```bash
 # Image search
 serp images "sunset photography"
 
@@ -84,6 +115,7 @@ serp search "hello world" --json | jq '.organic[0].title'
 | `--image-size` | Image size filter: large, medium, icon, 2mp, 4mp, 6mp, 8mp, 10mp, 12mp, 15mp, 20mp, 40mp, 70mp |
 | `-n`, `--number` | Number of results per page (default: 10) |
 | `-p`, `--page` | Page number for pagination |
+| `--resolve-links` | Resolve Google redirect links; off by default, up to 2 seconds per page, unresolved links retained |
 | `--json` | Output raw JSON |
 
 ## Configuration
@@ -123,4 +155,4 @@ MIT License - see [LICENSE](LICENSE) for details.
 ## Links
 
 - [AceDataCloud Platform](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
-- [API Documentation](https://platform.acedata.cloud/documents?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+- [Google SERP Documentation (English)](https://platform.acedata.cloud/documents/serp-google?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen)

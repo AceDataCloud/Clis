@@ -34,6 +34,11 @@ class TestGlobalCommands:
         assert "music" in result.output
         assert "search" in result.output
 
+    def test_help_search(self, runner):
+        result = runner.invoke(cli, ["search", "--help"])
+        assert result.exit_code == 0
+        assert "--resolve-links" in result.output
+
     def test_help_image(self, runner):
         result = runner.invoke(cli, ["image", "--help"])
         assert result.exit_code == 0
@@ -247,6 +252,33 @@ class TestMusicCommands:
 
 class TestSearchCommands:
     """Tests for search commands."""
+
+    @pytest.mark.parametrize("resolve_links", [False, True])
+    @pytest.mark.parametrize("output_json", [False, True])
+    @respx.mock
+    def test_resolve_links(self, runner, mock_search_response, resolve_links, output_json):
+        mock_search_response["organic"][0]["link"] = (
+            "https://www.google.com/url?q=https://example.com/ai"
+        )
+        route = respx.post("https://api.acedata.cloud/serp/google").mock(
+            return_value=Response(200, json=mock_search_response)
+        )
+        args = ["--token", "test-token", "search", "test"]
+        if resolve_links:
+            args.append("--resolve-links")
+        if output_json:
+            args.append("--json")
+        result = runner.invoke(cli, args)
+
+        assert result.exit_code == 0
+        assert route.call_count == 1
+        assert len(respx.calls) == 1
+        body = json.loads(route.calls.last.request.content)
+        assert body["query"] == "test"
+        assert body["type"] == "search"
+        assert body["resolve_links"] is resolve_links
+        if output_json:
+            assert json.loads(result.output) == mock_search_response
 
     @respx.mock
     def test_search_json(self, runner, mock_search_response):
