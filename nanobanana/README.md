@@ -31,7 +31,7 @@ Generate and edit AI images directly from your terminal — no MCP client requir
 
 - **Image Generation** — Generate images from text prompts with multiple models
 - **Image Editing** — Edit, combine, and transform images with AI
-- **Multiple Models** — nano-banana (fast), nano-banana-2 (improved), nano-banana-2.1 (efficient, 1K/2K/4K), nano-banana-pro (best, 4K)
+- **Multiple Models** — nano-banana (fast), nano-banana-2 (improved), nano-banana-2.1 (efficient, 1K/2K/4K), nano-banana-3 (1K/2K/4K, extended aspect ratios), nano-banana-pro (best, 4K)
 - **Flexible Output** — Aspect ratios (1:1, 16:9, 9:16, etc.) and resolutions (1K/2K/4K)
 - **Task Management** — Query tasks, batch query, wait with polling
 - **Rich Output** — Beautiful terminal tables and panels via Rich
@@ -108,6 +108,12 @@ nano-banana-pro generate "Product photo of a watch" -m nano-banana-pro -a 16:9 -
 # Generate and edit with Nano Banana 2.1
 nano-banana-pro generate "A blue ceramic vase on a cream background" -m nano-banana-2.1 -r 2K
 nano-banana-pro edit "Make the vase green" -i https://example.com/photo.jpg -m nano-banana-2.1 -r 4K
+
+# Generate a wide banner with Nano Banana 3
+nano-banana-pro generate "A yellow banana on a cobalt blue background, no text" -m nano-banana-3 -a 8:1 -r 2K
+
+# Edit the image delivered in the Quick Start with Nano Banana 3
+nano-banana-pro edit "Change the background to blue, preserve the subject" -i https://cdn.acedata.cloud/assets/examples/nanobanana/1d0160b4-93f9-4229-8926-ea9ef0bed336-34b3dc2195e8.png -m nano-banana-3 -a auto -r 4K
 
 # Edit an image
 nano-banana-pro edit "Make it look like an oil painting" -i https://example.com/photo.jpg
@@ -190,9 +196,12 @@ done < prompts.txt
 | `nano-banana` | Gemini 2.5 Flash | Fast, good quality (default) |
 | `nano-banana-2` | Improved | Better quality, balanced speed |
 | `nano-banana-2.1` | Gemini Nano Banana 2.1 | 1K/2K/4K generation and editing |
+| `nano-banana-3` | Nano Banana 3 | 1K/2K/4K generation and editing; extended aspect ratios |
 | `nano-banana-pro` | Gemini 3 Pro | Best quality, supports resolution control (1K/2K/4K) |
 
-Specify `-m nano-banana-2.1` explicitly; the default remains `nano-banana`. Both generation and editing support `-r 1K`, `-r 2K`, or `-r 4K`. There is no `nano-banana-2.1:official` variant.
+Specify `-m nano-banana-2.1` or `-m nano-banana-3` explicitly; the default remains `nano-banana`. Both generation and editing support `-r 1K`, `-r 2K`, or `-r 4K`. Neither model has an `:official` variant. Existing public `:official` aliases for Nano Banana, 2 Lite, 2 and Pro remain available.
+
+Nano Banana 3 costs **0.28 Credits per successful image** at 1K or 2K, and **0.44 Credits** at 4K. Nano Banana 2 costs 0.28 Credits at 1K/2K and 0.33 Credits at 4K. `--count` accepts 1–4 (default 1); partial success returns only successful images in `data` and charges for that successful count, not the requested count. Check [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) before submitting.
 
 ## Aspect Ratios
 
@@ -203,6 +212,12 @@ Specify `-m nano-banana-2.1` explicitly; the default remains `nano-banana`. Both
 | `3:2` / `2:3` | Classic photo |
 | `16:9` / `9:16` | Widescreen / Portrait |
 | `4:3` / `3:4` | Standard |
+| `21:9` | Ultrawide |
+| `5:4` / `4:5` | Landscape / Portrait |
+| `1:4` / `4:1` | Tall / Wide banner |
+| `1:8` / `8:1` | Extra-tall / Extra-wide banner |
+
+Available ratios depend on the model. Nano Banana 3 also supports `1:4`, `4:1`, `1:8`, and `8:1`. For its `1:1` square images, 1K, 2K and 4K correspond to 1024 × 1024, 2048 × 2048 and 4096 × 4096 pixels.
 
 `--aspect-ratio auto` works with both `generate` and `edit`. The API chooses
 the nearest supported preset from the prompt's ratio, orientation or layout.

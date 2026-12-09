@@ -89,9 +89,10 @@ class TestImageCommands:
         assert result.exit_code == 0
 
     @pytest.mark.parametrize("command", ["generate", "edit"])
+    @pytest.mark.parametrize("model", ["nano-banana-2.1", "nano-banana-3"])
     @pytest.mark.parametrize("resolution", ["1K", "2K", "4K"])
     @respx.mock
-    def test_nano_banana_2_1_payload(self, runner, mock_image_response, command, resolution):
+    def test_nano_banana_payload(self, runner, mock_image_response, command, model, resolution):
         route = respx.post("https://api.acedata.cloud/nano-banana/images").mock(
             return_value=Response(200, json=mock_image_response)
         )
@@ -104,7 +105,7 @@ class TestImageCommands:
                 command,
                 "Make it blue",
                 "-m",
-                "nano-banana-2.1",
+                model,
                 "-r",
                 resolution,
                 "-n",
@@ -116,18 +117,19 @@ class TestImageCommands:
         assert result.exit_code == 0
         body = json.loads(route.calls.last.request.content)
         assert body["action"] == command
-        assert body["model"] == "nano-banana-2.1"
+        assert body["model"] == model
         assert body["resolution"] == resolution
         assert body["count"] == 2
         if command == "edit":
             assert body["image_urls"] == ["https://example.com/photo.jpg"]
 
     @pytest.mark.parametrize("command", ["generate", "edit"])
+    @pytest.mark.parametrize("model", ["nano-banana-2.1:official", "nano-banana-3:official"])
     @respx.mock
-    def test_nano_banana_2_1_rejects_official_variant(self, runner, command):
+    def test_nano_banana_rejects_unpublished_official_variant(self, runner, command, model):
         result = runner.invoke(
             cli,
-            ["--token", "test-token", command, "test", "-m", "nano-banana-2.1:official"],
+            ["--token", "test-token", command, "test", "-m", model],
         )
         assert result.exit_code == 2
         assert "Invalid value for" in result.output
@@ -182,6 +184,40 @@ class TestImageCommands:
         assert body["aspect_ratio"] == (ratio or "1:1")
         if command == "edit":
             assert body["image_urls"] == ["https://example.com/photo.jpg"]
+
+    @pytest.mark.parametrize("command", ["generate", "edit"])
+    @pytest.mark.parametrize("ratio", ["21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"])
+    @respx.mock
+    def test_nano_banana_3_aspect_ratio_payload(self, runner, mock_image_response, command, ratio):
+        route = respx.post("https://api.acedata.cloud/nano-banana/images").mock(
+            return_value=Response(200, json=mock_image_response)
+        )
+        args = [
+            "--token",
+            "test-token",
+            command,
+            "A wide landscape",
+            "--model",
+            "nano-banana-3",
+            "--aspect-ratio",
+            ratio,
+            "--json",
+        ]
+        if command == "edit":
+            args += ["-i", "https://example.com/photo.jpg"]
+        result = runner.invoke(cli, args)
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content) == {
+            "action": command,
+            "prompt": "A wide landscape",
+            "model": "nano-banana-3",
+            "aspect_ratio": ratio,
+            "count": 1,
+            "async": False,
+            **({"image_urls": ["https://example.com/photo.jpg"]} if command == "edit" else {}),
+        }
+        assert json.loads(result.output) == mock_image_response
+        assert route.call_count == 1
 
     def test_aspect_ratios_lists_auto(self, runner):
         result = runner.invoke(cli, ["aspect-ratios"])
@@ -488,14 +524,16 @@ class TestInfoCommands:
         assert result.exit_code == 0
         assert "nano-banana" in result.output
         assert "nano-banana-pro" in result.output
+        assert "nano-banana-3" in result.output
+        assert "nano-banana-3:official" not in result.output
         assert ":official" in result.output
 
     def test_aspect_ratios(self, runner):
         result = runner.invoke(cli, ["aspect-ratios"])
         assert result.exit_code == 0
-        assert "1:1" in result.output
-        assert "16:9" in result.output
-        assert "9:16" in result.output
+        for ratio in ["1:1", "16:9", "9:16", "21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"]:
+            assert ratio in result.output
+        assert "Available ratios depend on the model" in result.output
 
     def test_resolutions(self, runner):
         result = runner.invoke(cli, ["resolutions"])
