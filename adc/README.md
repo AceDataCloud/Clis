@@ -155,7 +155,9 @@ retain their meanings. Both service aliases work for generation and editing:
 adc image "A wide landscape" --service nano-banana --model nano-banana-2.1 --size auto --json
 ```
 
-See the [Nano Banana guide (English)](https://platform.acedata.cloud/documents/nano-banana-images?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+Use `--model nano-banana-3` for 1K/2K/4K generation or reference-image editing. `--size 1:4`, `4:1`, `1:8`, or `8:1` selects its extended aspect ratios; `--size 4K` selects resolution instead. Available ratios depend on the model. Neither Nano Banana 2.1 nor 3 has an `:official` variant; omitting `--model` still uses the API default `nano-banana`.
+
+Nano Banana 3 charges 0.28 Credits per successful image at 1K/2K and 0.44 Credits at 4K. Nano Banana 2's 4K tier remains 0.33 Credits. `--count` supports 1–4; billing uses the actual successful count. See [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and the [Nano Banana guide (English)](https://platform.acedata.cloud/documents/nano-banana-images?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ### Video Generation
 

@@ -233,12 +233,27 @@ def test_finished_tasks_without_delivery_exit_nonzero(output, service, path):
 
 
 @pytest.mark.parametrize("service", ["nano-banana", "nanobanana"])
+@pytest.mark.parametrize("model", ["nano-banana-2.1", "nano-banana-3"])
 @pytest.mark.parametrize(
-    "size,field", [("auto", "aspect_ratio"), ("16:9", "aspect_ratio"), ("2K", "resolution")]
+    "size,field",
+    [
+        ("auto", "aspect_ratio"),
+        ("16:9", "aspect_ratio"),
+        ("21:9", "aspect_ratio"),
+        ("5:4", "aspect_ratio"),
+        ("4:5", "aspect_ratio"),
+        ("1:4", "aspect_ratio"),
+        ("4:1", "aspect_ratio"),
+        ("1:8", "aspect_ratio"),
+        ("8:1", "aspect_ratio"),
+        ("1K", "resolution"),
+        ("2K", "resolution"),
+        ("4K", "resolution"),
+    ],
 )
 @pytest.mark.parametrize("editing", [False, True])
 @respx.mock
-def test_nano_banana_size_mapping(service, size, field, editing):
+def test_nano_banana_size_mapping(service, model, size, field, editing):
     route = respx.post(BASE + "/nano-banana/images").mock(
         return_value=httpx.Response(200, json={"task_id": "image42"})
     )
@@ -249,16 +264,22 @@ def test_nano_banana_size_mapping(service, size, field, editing):
         "--service",
         service,
         "--model",
-        "nano-banana-2.1",
+        model,
         "--size",
         size,
         *args,
     )
     assert result.exit_code == 0, result.output
     body = json.loads(route.calls.last.request.content)
-    assert body[field] == size
-    assert ("resolution" if field == "aspect_ratio" else "aspect_ratio") not in body
-    assert body["action"] == ("edit" if editing else "generate")
+    assert body == {
+        "action": "edit" if editing else "generate",
+        "prompt": "A wide landscape",
+        "model": model,
+        field: size,
+        "async": True,
+        **({"image_urls": ["https://example.com/ref.png"]} if editing else {}),
+    }
+    assert route.call_count == 1
 
 
 def test_service_only_options_fail_before_transport():

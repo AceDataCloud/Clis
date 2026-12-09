@@ -40,11 +40,15 @@ def aspect_ratios() -> None:
         table.add_row(ratio, orientation)
 
     console.print(table)
+    console.print(
+        "[dim]Available ratios depend on the model. "
+        "nano-banana-3 also supports 1:4, 4:1, 1:8, and 8:1.[/dim]"
+    )
 
 
 @click.command()
 def resolutions() -> None:
-    """List available output resolutions (nano-banana-2, 2.1, and pro).
+    """List available output resolutions (nano-banana-2, 2.1, 3, and pro).
 
     Examples:
 
@@ -52,7 +56,7 @@ def resolutions() -> None:
     """
     from rich.table import Table
 
-    table = Table(title="Available Resolutions (nano-banana-2, 2.1, and pro)")
+    table = Table(title="Available Resolutions (nano-banana-2, 2.1, 3, and pro)")
     table.add_column("Resolution", style="bold cyan")
     table.add_column("Description")
 

@@ -37,7 +37,7 @@ from nanobanana_cli.core.output import (
     "--resolution",
     type=click.Choice(RESOLUTIONS),
     default=None,
-    help="Output resolution (nano-banana-2, 2.1, and pro).",
+    help="Output resolution (nano-banana-2, 2.1, 3, and pro).",
 )
 @click.option(
     "-n",

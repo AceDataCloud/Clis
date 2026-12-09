@@ -19,7 +19,7 @@ class TestConstants:
     """Tests for output constants."""
 
     def test_models_count(self):
-        assert len(NANOBANANA_MODELS) == 9
+        assert len(NANOBANANA_MODELS) == 10
 
     def test_default_model_in_models(self):
         assert DEFAULT_MODEL in NANOBANANA_MODELS
@@ -29,17 +29,31 @@ class TestConstants:
         assert "nano-banana-2-lite" in NANOBANANA_MODELS
         assert "nano-banana-2" in NANOBANANA_MODELS
         assert "nano-banana-2.1" in NANOBANANA_MODELS
+        assert "nano-banana-3" in NANOBANANA_MODELS
+        assert "nano-banana-3:official" not in NANOBANANA_MODELS
         assert "nano-banana-pro" in NANOBANANA_MODELS
         assert "nano-banana:official" in NANOBANANA_MODELS
         assert "nano-banana-2:official" in NANOBANANA_MODELS
         assert "nano-banana-pro:official" in NANOBANANA_MODELS
 
     def test_aspect_ratios(self):
-        assert len(ASPECT_RATIOS) == 8
-        assert "auto" in ASPECT_RATIOS
-        assert "1:1" in ASPECT_RATIOS
-        assert "16:9" in ASPECT_RATIOS
-        assert "9:16" in ASPECT_RATIOS
+        assert ASPECT_RATIOS == [
+            "auto",
+            "1:1",
+            "3:2",
+            "2:3",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "21:9",
+            "5:4",
+            "4:5",
+            "1:4",
+            "4:1",
+            "1:8",
+            "8:1",
+        ]
 
     def test_default_aspect_ratio(self):
         assert DEFAULT_ASPECT_RATIO == "1:1"
@@ -135,4 +149,6 @@ class TestPrintModels:
         captured = capsys.readouterr()
         assert "nano-banana" in captured.out
         assert "nano-banana-pro" in captured.out
+        assert "nano-banana-3" in captured.out
+        assert "nano-banana-3:official" not in captured.out
         assert ":official" in captured.out

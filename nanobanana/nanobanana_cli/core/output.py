@@ -15,6 +15,7 @@ NANOBANANA_MODELS = [
     "nano-banana-2-lite",
     "nano-banana-2",
     "nano-banana-2.1",
+    "nano-banana-3",
     "nano-banana-pro",
     "nano-banana:official",
     "nano-banana-2-lite:official",
@@ -34,11 +35,18 @@ ASPECT_RATIOS = [
     "9:16",
     "4:3",
     "3:4",
+    "21:9",
+    "5:4",
+    "4:5",
+    "1:4",
+    "4:1",
+    "1:8",
+    "8:1",
 ]
 
 DEFAULT_ASPECT_RATIO = "1:1"
 
-# Available resolutions (nano-banana-2, 2.1, and pro)
+# Available resolutions (nano-banana-2, 2.1, 3, and pro)
 RESOLUTIONS = [
     "1K",
     "2K",
@@ -164,6 +172,11 @@ def print_models() -> None:
         "nano-banana-2.1",
         "Latest efficient image model",
         "1K/2K/4K generation and editing",
+    )
+    table.add_row(
+        "nano-banana-3",
+        "Image generation and editing",
+        "1K/2K/4K, extended aspect ratios",
     )
     table.add_row(
         "nano-banana-pro",
