@@ -59,9 +59,7 @@ class TestConstants:
         assert DEFAULT_ASPECT_RATIO == "1:1"
 
     def test_resolutions(self):
-        assert len(RESOLUTIONS) == 3
-        assert "1K" in RESOLUTIONS
-        assert "4K" in RESOLUTIONS
+        assert RESOLUTIONS == ["1K", "2K", "4K", "8K"]
 
 
 class TestPrintJson:
@@ -115,6 +113,22 @@ class TestPrintImageResult:
         print_image_result(data)
         captured = capsys.readouterr()
         assert "img-task-123" in captured.out
+
+    def test_print_image_layers(self, capsys):
+        print_image_result(
+            {
+                "task_id": "layers42",
+                "data": [
+                    {"image_url": "https://example.com/base.png", "z_index": 0},
+                    {"image_url": "https://example.com/subject.png", "z_index": 1},
+                ],
+            }
+        )
+        output = capsys.readouterr().out
+        assert "Z Index" in output
+        assert any("Z Index" in line and "0" in line for line in output.splitlines())
+        assert any("Z Index" in line and "1" in line for line in output.splitlines())
+        assert output.index("base.png") < output.index("subject.png")
 
     def test_print_image_result_empty_data(self, capsys):
         data = {"task_id": "t-123", "trace_id": "tr-456", "data": []}

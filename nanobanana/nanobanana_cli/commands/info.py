@@ -63,6 +63,7 @@ def resolutions() -> None:
     table.add_row("1K", "Default resolution")
     table.add_row("2K", "High resolution")
     table.add_row("4K", "Ultra-high resolution")
+    table.add_row("8K", "8192 × 8192 square output (nano-banana-3 only)")
 
     console.print(table)
     console.print(f"\n[dim]Available resolutions: {', '.join(RESOLUTIONS)}[/dim]")

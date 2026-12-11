@@ -222,7 +222,14 @@ def test_task_and_wait_preserve_nested_delivery(service, path, output):
     "output", [{"success": False, "error": {"message": "upstream failure"}}, {"data": []}]
 )
 @pytest.mark.parametrize(
-    "service,path", [("gpt-image", "openai"), ("happyhorse", "happyhorse"), ("wan", "wan")]
+    "service,path",
+    [
+        ("gpt-image", "openai"),
+        ("happyhorse", "happyhorse"),
+        ("wan", "wan"),
+        ("nano-banana", "nano-banana"),
+        ("nanobanana", "nano-banana"),
+    ],
 )
 @respx.mock
 def test_finished_tasks_without_delivery_exit_nonzero(output, service, path):
@@ -282,6 +289,123 @@ def test_nano_banana_size_mapping(service, model, size, field, editing):
     assert route.call_count == 1
 
 
+@pytest.mark.parametrize("service", ["nano-banana", "nanobanana"])
+@pytest.mark.parametrize("editing", [False, True])
+@pytest.mark.parametrize(
+    "background,layers",
+    [(None, False), ("transparent", False), (None, True), ("auto", True), ("opaque", True)],
+)
+@respx.mock
+def test_nano_banana_3_output_options(service, editing, background, layers):
+    response = {"task_id": "image42", "trace_id": "trace42"}
+    route = respx.post(BASE + "/nano-banana/images").mock(
+        return_value=httpx.Response(200, json=response)
+    )
+    args = ["--image-url", "https://example.com/ref.png"] if editing else []
+    if background is not None:
+        args += ["--background", background]
+    if layers:
+        args += ["--layers"]
+    result = run(
+        "image",
+        "Separate the subject",
+        "--service",
+        service,
+        "-m",
+        "nano-banana-3",
+        "-s",
+        "8K",
+        "--json",
+        *args,
+    )
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output) == response
+    assert route.call_count == 1
+    assert json.loads(route.calls.last.request.content) == {
+        "action": "edit" if editing else "generate",
+        "prompt": "Separate the subject",
+        "model": "nano-banana-3",
+        "resolution": "8K",
+        "async": True,
+        **({"image_urls": ["https://example.com/ref.png"]} if editing else {}),
+        **({"background": background} if background is not None else {}),
+        **({"layers": True, "count": 1} if layers else {}),
+    }
+
+
+@pytest.mark.parametrize("service", ["nano-banana", "nanobanana"])
+@respx.mock
+def test_nano_banana_layers_wait_preserves_delivery(service):
+    generation = respx.post(BASE + "/nano-banana/images").mock(
+        return_value=httpx.Response(200, json={"task_id": "layers42", "trace_id": "trace42"})
+    )
+    submitted = run(
+        "image",
+        "Separate the subject",
+        "--service",
+        service,
+        "-m",
+        "nano-banana-3",
+        "--layers",
+        "--json",
+    )
+    assert submitted.exit_code == 0, submitted.output
+    task_id = json.loads(submitted.output)["task_id"]
+    pending = {"id": task_id, "finished_at": None, "response": None}
+    completed = {
+        **pending,
+        "finished_at": 1760000001.0,
+        "response": {
+            "success": True,
+            "task_id": task_id,
+            "trace_id": "trace42",
+            "data": [
+                {"prompt": "background", "image_url": "https://example.com/base.png", "z_index": 0},
+                {"prompt": "subject", "image_url": "https://example.com/subject.png", "z_index": 1},
+            ],
+        },
+    }
+    query = respx.post(BASE + "/nano-banana/tasks").mock(
+        side_effect=[httpx.Response(200, json=record) for record in [pending, completed]]
+    )
+    with patch("adc_cli.commands.task.time.sleep"):
+        waited = run("wait", task_id, "--service", service, "--interval", "1", "--json")
+    assert waited.exit_code == 0, waited.output
+    assert json.loads(waited.stdout) == completed
+    assert generation.call_count == 1
+    assert query.call_count == 2
+    assert all(
+        json.loads(call.request.content) == {"action": "retrieve", "id": task_id}
+        for call in query.calls
+    )
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        ["--service", "flux", "--layers"],
+        ["--service", "gpt-image", "-m", "gpt-image-2", "--background", "auto"],
+        ["--service", "nano-banana", "--background", "transparent"],
+        ["--service", "nanobanana", "-m", "nano-banana-2.1", "-s", "8K"],
+        ["--service", "nano-banana", "-m", "nano-banana-3", "--layers", "-n", "2"],
+        [
+            "--service",
+            "nanobanana",
+            "-m",
+            "nano-banana-3",
+            "--layers",
+            "--background",
+            "transparent",
+        ],
+    ],
+)
+@respx.mock
+def test_invalid_nano_banana_options_stop_before_transport(options):
+    result = run("image", "test", *options)
+    assert result.exit_code == 2, result.output
+    assert not respx.calls
+
+
 def test_service_only_options_fail_before_transport():
     assert run("image", "fox", "--service", "gpt-image").exit_code == 2
     assert run("video", "pan", "--service", "kling", "--loop").exit_code == 2
@@ -293,10 +417,11 @@ def test_service_only_options_fail_before_transport():
 @pytest.mark.parametrize(
     "reply", [{}, {"id": "different-job", "finished_at": "2026-11-27T18:00:00Z"}]
 )
-@pytest.mark.parametrize("service", ["kling", "happyhorse", "wan"])
+@pytest.mark.parametrize("service", ["kling", "happyhorse", "wan", "nano-banana", "nanobanana"])
 @respx.mock
 def test_lookup_does_not_report_a_missing_or_different_task_as_success(reply, service):
-    respx.post(f"{BASE}/{service}/tasks").mock(return_value=httpx.Response(200, json=reply))
+    path = "nano-banana" if service == "nanobanana" else service
+    respx.post(f"{BASE}/{path}/tasks").mock(return_value=httpx.Response(200, json=reply))
     result = run("task", "42", "--service", service)
     assert result.exit_code == 1 and "No matching task" in result.output
 

@@ -124,6 +124,82 @@ class TestImageCommands:
             assert body["image_urls"] == ["https://example.com/photo.jpg"]
 
     @pytest.mark.parametrize("command", ["generate", "edit"])
+    @pytest.mark.parametrize(
+        "background,layers",
+        [
+            (None, False),
+            ("auto", False),
+            ("opaque", False),
+            ("transparent", False),
+            (None, True),
+            ("auto", True),
+            ("opaque", True),
+        ],
+    )
+    @respx.mock
+    def test_nano_banana_3_output_options(self, runner, command, background, layers):
+        response = {
+            "success": True,
+            "task_id": "image42",
+            "trace_id": "trace42",
+            "data": [
+                {
+                    "prompt": "Separate the subject",
+                    "image_url": "https://example.com/base.png",
+                    "z_index": 0,
+                }
+            ],
+        }
+        route = respx.post("https://api.acedata.cloud/nano-banana/images").mock(
+            return_value=Response(200, json=response)
+        )
+        args = [command, "Separate the subject", "-m", "nano-banana-3", "-r", "8K", "--json"]
+        if command == "edit":
+            args += ["-i", "https://example.com/ref.png"]
+        if background is not None:
+            args += ["--background", background]
+        if layers:
+            args += ["--layers"]
+        result = runner.invoke(cli, ["--token", "test-token", *args])
+        assert result.exit_code == 0, result.output
+        assert json.loads(result.output) == response
+        assert route.call_count == 1
+        assert json.loads(route.calls.last.request.content) == {
+            "action": command,
+            "prompt": "Separate the subject",
+            "model": "nano-banana-3",
+            "resolution": "8K",
+            "aspect_ratio": "1:1",
+            "count": 1,
+            "async": False,
+            **({"image_urls": ["https://example.com/ref.png"]} if command == "edit" else {}),
+            **({"background": background} if background is not None else {}),
+            **({"layers": True} if layers else {}),
+        }
+
+    @pytest.mark.parametrize("command", ["generate", "edit"])
+    @pytest.mark.parametrize(
+        "options,message",
+        [
+            (["-r", "8K"], "require --model nano-banana-3"),
+            (["-m", "nano-banana-2.1", "--background", "auto"], "require --model nano-banana-3"),
+            (["-m", "nano-banana-pro:official", "--layers"], "require --model nano-banana-3"),
+            (["-m", "nano-banana-3", "--layers", "-n", "2"], "requires --count 1"),
+            (
+                ["-m", "nano-banana-3", "--layers", "--background", "transparent"],
+                "background auto or opaque",
+            ),
+            (["-m", "nano-banana-3", "--background", "invalid"], "Invalid value for"),
+        ],
+    )
+    @respx.mock
+    def test_invalid_output_options_stop_before_transport(self, runner, command, options, message):
+        result = runner.invoke(cli, ["--token", "test-token", command, "test", *options])
+        assert result.exit_code == 2, result.output
+        assert message in result.output
+        assert not respx.calls
+
+    @pytest.mark.parametrize("command", ["generate", "edit"])
     @pytest.mark.parametrize("model", ["nano-banana-2.1:official", "nano-banana-3:official"])
     @respx.mock
     def test_nano_banana_rejects_unpublished_official_variant(self, runner, command, model):
@@ -421,6 +497,75 @@ class TestImageCommands:
 class TestTaskCommands:
     """Tests for task management commands."""
 
+    @pytest.mark.parametrize("output_json", [False, True])
+    @respx.mock
+    def test_layer_submission_and_wait(self, runner, monkeypatch, output_json):
+        monkeypatch.setattr("nanobanana_cli.commands.task.time.sleep", lambda _: None)
+        submission = {"task_id": "layers42", "trace_id": "trace42"}
+        generation = respx.post("https://api.acedata.cloud/nano-banana/images").mock(
+            return_value=Response(200, json=submission)
+        )
+        submitted = runner.invoke(
+            cli,
+            [
+                "--token",
+                "test-token",
+                "generate",
+                "Separate the subject",
+                "-m",
+                "nano-banana-3",
+                "--layers",
+                "--async",
+                "--json",
+            ],
+        )
+        assert submitted.exit_code == 0, submitted.output
+        assert json.loads(submitted.output) == submission
+        assert json.loads(generation.calls.last.request.content)["layers"] is True
+        assert json.loads(generation.calls.last.request.content)["async"] is True
+        pending = {"id": "layers42", "trace_id": "trace42", "finished_at": None, "response": None}
+        completed = {
+            **pending,
+            "finished_at": 1760000001.0,
+            "response": {
+                "success": True,
+                "task_id": "layers42",
+                "trace_id": "trace42",
+                "data": [
+                    {
+                        "prompt": "background",
+                        "image_url": "https://example.com/base.png",
+                        "z_index": 0,
+                    },
+                    {
+                        "prompt": "subject",
+                        "image_url": "https://example.com/subject.png",
+                        "z_index": 1,
+                    },
+                ],
+            },
+        }
+        query = respx.post("https://api.acedata.cloud/nano-banana/tasks").mock(
+            side_effect=[Response(200, json=record) for record in [pending, completed]]
+        )
+        args = ["--json"] if output_json else []
+        waited = runner.invoke(
+            cli, ["--token", "test-token", "wait", "layers42", "--interval", "1", *args]
+        )
+        assert waited.exit_code == 0, waited.output
+        if output_json:
+            assert json.loads(waited.stdout) == completed
+        else:
+            assert "Z Index" in waited.stdout
+            assert "base.png" in waited.stdout
+            assert "subject.png" in waited.stdout
+        assert generation.call_count == 1
+        assert query.call_count == 2
+        assert all(
+            json.loads(call.request.content) == {"action": "retrieve", "id": "layers42"}
+            for call in query.calls
+        )
+
     @respx.mock
     def test_task_json(self, runner, mock_task_response):
         respx.post("https://api.acedata.cloud/nano-banana/tasks").mock(
@@ -540,6 +685,8 @@ class TestInfoCommands:
         assert result.exit_code == 0
         assert "1K" in result.output
         assert "4K" in result.output
+        assert "8K" in result.output
+        assert "nano-banana-3 only" in result.output
 
     def test_config(self, runner):
         result = runner.invoke(cli, ["config"])
