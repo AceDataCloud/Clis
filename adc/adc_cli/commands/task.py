@@ -19,8 +19,6 @@ TASK_SERVICES = (
     "veo",
     "seedance",
     "seedream",
-    "nano-banana",
-    "nanobanana",
 )
 
 

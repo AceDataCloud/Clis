@@ -16,6 +16,17 @@ from nanobanana_cli.core.output import (
 )
 
 
+def validate_output_options(
+    model: str, resolution: str | None, background: str | None, layers: bool, count: int
+) -> None:
+    if (resolution == "8K" or background is not None or layers) and model != "nano-banana-3":
+        raise click.UsageError("8K, --background and --layers require --model nano-banana-3.")
+    if layers and count != 1:
+        raise click.UsageError("--layers requires --count 1.")
+    if layers and background == "transparent":
+        raise click.UsageError("--layers requires background auto or opaque (or omitted).")
+
+
 @click.command()
 @click.argument("prompt")
 @click.option(
@@ -37,7 +48,7 @@ from nanobanana_cli.core.output import (
     "--resolution",
     type=click.Choice(RESOLUTIONS),
     default=None,
-    help="Output resolution (nano-banana-2, 2.1, 3, and pro).",
+    help="Output resolution; 8K requires nano-banana-3.",
 )
 @click.option(
     "-n",
@@ -46,6 +57,13 @@ from nanobanana_cli.core.output import (
     default=1,
     help="Number of images to generate (1-4, default 1).",
 )
+@click.option(
+    "--background",
+    type=click.Choice(["auto", "opaque", "transparent"]),
+    default=None,
+    help="Nano Banana 3 background; transparent returns an alpha-channel PNG.",
+)
+@click.option("--layers", is_flag=True, help="Nano Banana 3 ordered layers (count must be 1).")
 @click.option("--callback-url", default=None, help="Webhook callback URL.")
 @click.option(
     "--async",
@@ -63,6 +81,8 @@ def generate(
     aspect_ratio: str,
     resolution: str | None,
     count: int,
+    background: str | None,
+    layers: bool,
     callback_url: str | None,
     async_mode: bool,
     output_json: bool,
@@ -80,6 +100,7 @@ def generate(
 
       nanobanana generate "Landscape painting" -a 16:9
     """
+    validate_output_options(model, resolution, background, layers, count)
     client = get_client(ctx.obj.get("token"))
     try:
         payload: dict[str, object] = {
@@ -93,6 +114,10 @@ def generate(
         }
         if resolution:
             payload["resolution"] = resolution
+        if background is not None:
+            payload["background"] = background
+        if layers:
+            payload["layers"] = True
 
         result = client.generate_image(**payload)  # type: ignore[arg-type]
         if output_json:
@@ -139,8 +164,15 @@ def generate(
     "--resolution",
     type=click.Choice(RESOLUTIONS),
     default=None,
-    help="Output resolution.",
+    help="Output resolution; 8K requires nano-banana-3.",
 )
+@click.option(
+    "--background",
+    type=click.Choice(["auto", "opaque", "transparent"]),
+    default=None,
+    help="Nano Banana 3 background; transparent returns an alpha-channel PNG.",
+)
+@click.option("--layers", is_flag=True, help="Nano Banana 3 ordered layers (count must be 1).")
 @click.option("--callback-url", default=None, help="Webhook callback URL.")
 @click.option(
     "--async",
@@ -159,6 +191,8 @@ def edit(
     count: int,
     aspect_ratio: str,
     resolution: str | None,
+    background: str | None,
+    layers: bool,
     callback_url: str | None,
     async_mode: bool,
     output_json: bool,
@@ -178,6 +212,7 @@ def edit(
 
       nanobanana edit "Convert to oil painting style" -i photo.jpg
     """
+    validate_output_options(model, resolution, background, layers, count)
     client = get_client(ctx.obj.get("token"))
     try:
         payload: dict[str, object] = {
@@ -192,6 +227,10 @@ def edit(
         }
         if resolution:
             payload["resolution"] = resolution
+        if background is not None:
+            payload["background"] = background
+        if layers:
+            payload["layers"] = True
         result = client.edit_image(
             **payload,  # type: ignore[arg-type]
         )

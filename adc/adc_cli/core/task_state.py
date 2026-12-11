@@ -2,7 +2,15 @@
 
 from typing import Any
 
-MEDIA_TASK_SERVICES = ("gpt-image", "openai", "kling", "happyhorse", "wan")
+MEDIA_TASK_SERVICES = (
+    "gpt-image",
+    "openai",
+    "kling",
+    "happyhorse",
+    "wan",
+    "nano-banana",
+    "nanobanana",
+)
 
 
 def acemusic_task_state(result: dict[str, Any]) -> str:
@@ -48,7 +56,12 @@ def media_task_state(record: dict[str, Any]) -> str:
         isinstance(items, list)
         and any(
             isinstance(item, dict)
-            and (item.get("url") or item.get("b64_json") or item.get("video_url"))
+            and (
+                item.get("url")
+                or item.get("b64_json")
+                or item.get("video_url")
+                or item.get("image_url")
+            )
             for item in items
         )
     ):

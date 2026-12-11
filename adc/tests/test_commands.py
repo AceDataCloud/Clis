@@ -135,7 +135,9 @@ class TestImageCommands:
             return_value=Response(200, json={"task_id": "example"})
         )
         task = respx.post("https://api.acedata.cloud/nano-banana/tasks").mock(
-            return_value=Response(200, json={"status": "succeeded"})
+            return_value=Response(
+                200, json={"id": "example", "finished_at": None, "response": None}
+            )
         )
         source = "https://example.com/image.jpg"
         args = ["--service", alias, "--image-url", source, "--size", "16:9", "--count", "2"]

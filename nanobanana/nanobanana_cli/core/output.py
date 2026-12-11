@@ -51,6 +51,7 @@ RESOLUTIONS = [
     "1K",
     "2K",
     "4K",
+    "8K",
 ]
 
 
@@ -108,6 +109,8 @@ def print_image_result(data: dict[str, Any]) -> None:
             table.add_column("Field", style="bold cyan", width=15)
             table.add_column("Value")
             table.add_row("Image", f"#{i}")
+            if img.get("z_index") is not None:
+                table.add_row("Z Index", str(img["z_index"]))
             if img.get("image_url"):
                 table.add_row("URL", img["image_url"])
             if img.get("state"):
@@ -144,6 +147,9 @@ def print_task_result(data: dict[str, Any]) -> None:
 
         console.print(table)
         console.print()
+        response = task_data.get("response")
+        if isinstance(response, dict) and response.get("data"):
+            print_image_result(response)
 
 
 def print_models() -> None:
@@ -176,7 +182,7 @@ def print_models() -> None:
     table.add_row(
         "nano-banana-3",
         "Image generation and editing",
-        "1K/2K/4K, extended aspect ratios",
+        "1K/2K/4K/8K, extended ratios, transparency and layers",
     )
     table.add_row(
         "nano-banana-pro",
