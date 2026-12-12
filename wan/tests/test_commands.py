@@ -187,8 +187,13 @@ class TestGenerateCommands:
     @respx.mock
     def test_json_preserves_long_urls_and_brackets(self, runner):
         url = "https://example.com/" + "a" * 140 + "?title=[blue]"
-        reply = {"id": "test-task", "response": {"success": True, "data": {"model": "happywan", "video_url": url}}}
-        respx.post("https://api.acedata.cloud/wan/tasks").mock(return_value=Response(200, json=reply))
+        reply = {
+            "id": "test-task",
+            "response": {"success": True, "data": {"model": "happywan", "video_url": url}},
+        }
+        respx.post("https://api.acedata.cloud/wan/tasks").mock(
+            return_value=Response(200, json=reply)
+        )
         result = runner.invoke(cli, ["--token", "test-token", "task", "test-task", "--json"])
         assert result.exit_code == 0
         assert json.loads(result.output) == reply
