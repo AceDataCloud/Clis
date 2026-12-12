@@ -100,6 +100,19 @@ def video(
                     "async": True,
                 },
             )
+        elif service == "wan" and model == "happywan":
+            result = client.request(
+                "/wan/videos",
+                {
+                    "model": model,
+                    "prompt": prompt,
+                    "ratio": aspect_ratio,
+                    "duration": int(duration) if duration is not None else None,
+                    "resolution": resolution,
+                    "media": [{"type": "first_frame", "url": image_url}] if image_url else None,
+                    "async": True,
+                },
+            )
         elif service in VIDEO_VARIANTS:
             text_variant, image_variant = VIDEO_VARIANTS[service]
             action, default_model = image_variant if image_url else text_variant

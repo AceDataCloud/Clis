@@ -445,3 +445,28 @@ def test_native_video_without_a_token_stops_before_transport(monkeypatch, servic
     response = CliRunner().invoke(cli, ["video", "pan left", "--service", service])
     assert response.exit_code == 1 and "API token not configured" in response.output
     assert route.call_count == 0
+
+
+@respx.mock
+def test_happywan_image_url_uses_typed_frame():
+    route = respx.post(BASE + "/wan/videos").mock(
+        return_value=httpx.Response(200, json={"task_id": "job"})
+    )
+    result = run(
+        "video",
+        "a paper boat",
+        "--service",
+        "wan",
+        "--model",
+        "happywan",
+        "--duration",
+        "45",
+        "--image-url",
+        "https://example.com/boat.png",
+        "--json",
+    )
+    assert result.exit_code == 0, result.output
+    body = json.loads(route.calls.last.request.content)
+    assert body["duration"] == 45 and body["model"] == "happywan"
+    assert body["media"] == [{"type": "first_frame", "url": "https://example.com/boat.png"}]
+    assert "image_url" not in body and "action" not in body

@@ -249,3 +249,7 @@ ruff format --check .
 ## License
 
 MIT
+
+### HappyWan Standard
+
+Use `adc video "A paper boat on a pond" --service wan --model happywan --resolution 480P --duration 2 --json`. Add `--image-url` to supply a first frame. The dedicated Wan CLI also exposes editing, extension and last-frame options.
