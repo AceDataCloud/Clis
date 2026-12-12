@@ -201,3 +201,12 @@ WanCli/
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
+## HappyWan Standard
+
+```bash
+wan generate "A paper boat drifting across a lake" --model happywan --resolution 480P --duration 2 --return-last-frame --async --json
+wan task TASK_ID --json
+```
+
+Use a typed `--media reference_video=URL` with `--reference-task-type edit` or `extend`. The output can be MP4 or MOV. HappyWan accepts 2–45 seconds or automatic duration (`-1`).
