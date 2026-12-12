@@ -153,6 +153,38 @@ class TestGenerateCommands:
         assert body["watermark"] is True
 
     @respx.mock
+    def test_happywan_generate(self, runner, mock_video_response):
+        route = respx.post("https://api.acedata.cloud/wan/videos").mock(
+            return_value=Response(200, json=mock_video_response)
+        )
+        result = runner.invoke(
+            cli,
+            [
+                "--token",
+                "test-token",
+                "generate",
+                "boat",
+                "--model",
+                "happywan",
+                "--duration",
+                "45",
+                "--output-format",
+                "mov",
+                "--return-last-frame",
+                "--json",
+            ],
+        )
+        assert result.exit_code == 0, result.output
+        body = json.loads(route.calls.last.request.content)
+        assert (
+            body["model"],
+            body["duration"],
+            body["output_format"],
+            body["return_last_frame"],
+        ) == ("happywan", 45, "mov", True)
+        assert "action" not in body
+
+    @respx.mock
     def test_generate_with_shot_type(self, runner, mock_video_response):
         respx.post("https://api.acedata.cloud/wan/videos").mock(
             return_value=Response(200, json=mock_video_response)

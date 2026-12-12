@@ -16,6 +16,7 @@ WAN_MODELS = [
     "wan2.6-i2v-flash",
     "wan2.6-r2v",
     "wan3.0-video",
+    "happywan",
 ]
 
 DEFAULT_MODEL = "wan2.6-t2v"
@@ -34,7 +35,7 @@ SHOT_TYPES = [
 ]
 
 # Available durations (seconds)
-DURATIONS = [-1, *range(2, 31)]
+DURATIONS = [-1, *range(2, 46)]
 
 
 def print_json(data: Any) -> None:
@@ -72,6 +73,8 @@ def print_video_result(data: dict[str, Any]) -> None:
         console.print("[yellow]No data available yet. Use 'task' to check status.[/yellow]")
         return
 
+    if isinstance(items, dict):
+        items = [items]
     if isinstance(items, list):
         for i, item in enumerate(items, 1):
             table = Table(show_header=False, box=None, padding=(0, 2))
@@ -80,6 +83,8 @@ def print_video_result(data: dict[str, Any]) -> None:
             table.add_row("Video", f"#{i}")
             if item.get("video_url"):
                 table.add_row("URL", item["video_url"])
+            if item.get("last_frame_url"):
+                table.add_row("Last frame", item["last_frame_url"])
             if item.get("state"):
                 table.add_row("State", item["state"])
             if item.get("model_name"):
@@ -153,5 +158,6 @@ def print_models() -> None:
         "Wan 3.0 video generation",
     )
 
+    table.add_row("happywan", "All-in-One", "2–45 seconds, edit and extend")
     console.print(table)
     console.print(f"\n[dim]Default model: {DEFAULT_MODEL}[/dim]")

@@ -27,6 +27,7 @@ MEDIA_TYPES = [
 
 RATIOS = [
     "adaptive",
+    "21:9",
     "16:9",
     "4:3",
     "1:1",
@@ -52,6 +53,36 @@ def parse_media(
         media.append({"type": media_type, "url": url})
 
     return media
+
+
+def model_options(
+    payload: dict[str, object], mode: str | None, output_format: str | None, last_frame: bool
+) -> None:
+    model = payload["model"]
+    if model != "happywan":
+        if (
+            mode
+            or output_format
+            or last_frame
+            or payload.get("ratio") == "21:9"
+            or int(str(payload.get("duration") or 0)) > 30
+        ):
+            raise click.UsageError("These options require --model happywan.")
+        return
+    if payload.get("seed") is not None:
+        raise click.UsageError("HappyWan does not support --seed.")
+    payload.pop("action", None)
+    if first_frame := payload.pop("image_url", None):
+        payload["media"] = [
+            {"type": "first_frame", "url": first_frame},
+            *(payload.get("media") or []),
+        ]  # type: ignore[misc]
+    if mode:
+        payload["reference_task_type"] = mode
+    if output_format:
+        payload["output_format"] = output_format
+    if last_frame:
+        payload["return_last_frame"] = True
 
 
 @click.command()
@@ -80,7 +111,7 @@ def parse_media(
     "--duration",
     type=click.Choice([str(d) for d in DURATIONS]),
     default=None,
-    help="Duration in seconds (2-30, or -1 for auto).",
+    help="Seconds: HappyWan 2–45, Wan 3 2–30, or -1 for automatic duration.",
 )
 @click.option(
     "--negative-prompt",
@@ -144,6 +175,17 @@ def parse_media(
     default=False,
     help="Submit asynchronously; returns a task_id to poll instead of waiting.",
 )
+@click.option(
+    "--reference-task-type",
+    type=click.Choice(["auto", "reference", "edit", "extend"]),
+    help="HappyWan generation mode.",
+)
+@click.option(
+    "--output-format", type=click.Choice(["mp4", "mov"]), help="HappyWan video container."
+)
+@click.option(
+    "--return-last-frame", is_flag=True, default=False, help="Return the last frame for HappyWan."
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def generate(
@@ -165,6 +207,9 @@ def generate(
     watermark: bool | None,
     callback_url: str | None,
     async_mode: bool,
+    reference_task_type: str | None,
+    output_format: str | None,
+    return_last_frame: bool,
     output_json: bool,
 ) -> None:
     """Generate a video from a text prompt.
@@ -202,6 +247,7 @@ def generate(
             "async": async_mode,
         }
 
+        model_options(payload, reference_task_type, output_format, return_last_frame)
         result = client.generate_video(**payload)  # type: ignore[arg-type]
         if output_json:
             print_json(result)
@@ -244,7 +290,7 @@ def generate(
     "--duration",
     type=click.Choice([str(d) for d in DURATIONS]),
     default=None,
-    help="Duration in seconds (2-30, or -1 for auto).",
+    help="Seconds: HappyWan 2–45, Wan 3 2–30, or -1 for automatic duration.",
 )
 @click.option(
     "--negative-prompt",
@@ -308,6 +354,17 @@ def generate(
     default=False,
     help="Submit asynchronously; returns a task_id to poll instead of waiting.",
 )
+@click.option(
+    "--reference-task-type",
+    type=click.Choice(["auto", "reference", "edit", "extend"]),
+    help="HappyWan generation mode.",
+)
+@click.option(
+    "--output-format", type=click.Choice(["mp4", "mov"]), help="HappyWan video container."
+)
+@click.option(
+    "--return-last-frame", is_flag=True, default=False, help="Return the last frame for HappyWan."
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def image_to_video(
@@ -330,6 +387,9 @@ def image_to_video(
     watermark: bool | None,
     callback_url: str | None,
     async_mode: bool,
+    reference_task_type: str | None,
+    output_format: str | None,
+    return_last_frame: bool,
     output_json: bool,
 ) -> None:
     """Generate a video from a reference image.
@@ -366,6 +426,7 @@ def image_to_video(
             "async": async_mode,
         }
 
+        model_options(payload, reference_task_type, output_format, return_last_frame)
         result = client.generate_video(**payload)  # type: ignore[arg-type]
         if output_json:
             print_json(result)
