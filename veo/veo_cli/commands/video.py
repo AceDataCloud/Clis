@@ -40,7 +40,7 @@ UPSCALE_1080P_ACTION = "get1080p"
     "--resolution",
     type=click.Choice(RESOLUTIONS),
     default=None,
-    help="Output resolution (4k, 1080p, gif).",
+    help="Output resolution (720p, 1080p).",
 )
 @click.option(
     "--translation/--no-translation",
@@ -130,7 +130,7 @@ def generate(
     "--resolution",
     type=click.Choice(RESOLUTIONS),
     default=None,
-    help="Output resolution (4k, 1080p, gif).",
+    help="Output resolution (720p, 1080p).",
 )
 @click.option(
     "--translation/--no-translation",
@@ -194,6 +194,12 @@ def image_to_video(
 @click.command("ingredients-to-video")
 @click.argument("prompt")
 @click.option(
+    "-m",
+    "--model",
+    type=click.Choice(["veo31-lite", "veo31-fast-ingredients"]),
+    default="veo31-fast-ingredients",
+)
+@click.option(
     "-i",
     "--image-url",
     "image_urls",
@@ -219,6 +225,7 @@ def image_to_video(
 def ingredients_to_video(
     ctx: click.Context,
     prompt: str,
+    model: str,
     image_urls: tuple[str, ...],
     translation: bool | None,
     callback_url: str | None,
@@ -228,7 +235,7 @@ def ingredients_to_video(
     """Generate a video from 1-3 ingredient images.
 
     PROMPT describes the desired video. Provide 1-3 ingredient image URLs.
-    Uses the veo31-fast-ingredients model (forced by the API).
+    Choose explicit Lite or the legacy ingredients tariff.
 
     Examples:
 
@@ -240,6 +247,7 @@ def ingredients_to_video(
     try:
         result = client.generate_video(
             action="ingredients2video",
+            model=model,
             prompt=prompt,
             image_urls=list(image_urls),
             translation=translation,

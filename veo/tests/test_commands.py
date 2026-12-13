@@ -137,7 +137,7 @@ class TestGenerateCommands:
         )
         result = runner.invoke(
             cli,
-            ["--token", "test-token", "generate", "test", "-r", "4k", "--json"],
+            ["--token", "test-token", "generate", "test", "-r", "1080p", "--json"],
         )
         assert result.exit_code == 0
 

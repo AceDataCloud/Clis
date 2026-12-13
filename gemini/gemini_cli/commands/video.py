@@ -43,6 +43,12 @@ from gemini_cli.core.output import (
     show_default=True,
     help="Resolution of the output video.",
 )
+@click.option(
+    "--duration",
+    type=click.IntRange(3, 15),
+    default=None,
+    help="Omni 1.2 generation seconds; omit for video edits.",
+)
 @click.option("--callback-url", default=None, help="Webhook callback URL.")
 @click.option(
     "--accept",
@@ -66,6 +72,7 @@ def generate(
     model: str,
     aspect_ratio: str,
     resolution: str,
+    duration: int | None,
     callback_url: str | None,
     accept: str,
     async_mode: bool,
@@ -90,6 +97,7 @@ def generate(
             "aspect_ratio": aspect_ratio,
             "resolution": resolution,
             "callback_url": callback_url,
+            **({"duration": duration} if duration is not None else {}),
             **({"async": True} if async_mode else {}),
         }
 
@@ -137,6 +145,12 @@ def generate(
     show_default=True,
     help="Resolution of the output video.",
 )
+@click.option(
+    "--duration",
+    type=click.IntRange(3, 15),
+    default=None,
+    help="Omni 1.2 generation seconds; omit for video edits.",
+)
 @click.option("--callback-url", default=None, help="Webhook callback URL.")
 @click.option(
     "--accept",
@@ -161,6 +175,7 @@ def image_to_video(
     model: str,
     aspect_ratio: str,
     resolution: str,
+    duration: int | None,
     callback_url: str | None,
     accept: str,
     async_mode: bool,
@@ -186,6 +201,7 @@ def image_to_video(
             aspect_ratio=aspect_ratio,
             resolution=resolution,
             callback_url=callback_url,
+            **({"duration": duration} if duration is not None else {}),
             **({"async": True} if async_mode else {}),
         )
         if output_json:
@@ -199,6 +215,12 @@ def image_to_video(
 
 @click.command("video-to-video")
 @click.argument("prompt")
+@click.option(
+    "--mode",
+    type=click.Choice(["edit", "extend"]),
+    default="edit",
+    help="Omni 1.2 video operation.",
+)
 @click.option(
     "-v",
     "--video-url",
@@ -230,6 +252,12 @@ def image_to_video(
     show_default=True,
     help="Resolution of the output video.",
 )
+@click.option(
+    "--duration",
+    type=click.IntRange(3, 15),
+    default=None,
+    help="Omni 1.2 generation seconds; omit for video edits.",
+)
 @click.option("--callback-url", default=None, help="Webhook callback URL.")
 @click.option(
     "--accept",
@@ -250,10 +278,12 @@ def image_to_video(
 def video_to_video(
     ctx: click.Context,
     prompt: str,
+    mode: str,
     video_url: str,
     model: str,
     aspect_ratio: str,
     resolution: str,
+    duration: int | None,
     callback_url: str | None,
     accept: str,
     async_mode: bool,
@@ -274,10 +304,12 @@ def video_to_video(
             accept=accept,
             prompt=prompt,
             video_urls=[video_url],
+            **({"generation_type": mode} if model == "omni-1.2-flash" else {}),
             model=model,
             aspect_ratio=aspect_ratio,
             resolution=resolution,
             callback_url=callback_url,
+            **({"duration": duration} if duration is not None else {}),
             **({"async": True} if async_mode else {}),
         )
         if output_json:

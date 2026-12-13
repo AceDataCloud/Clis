@@ -11,6 +11,7 @@ console = Console()
 
 # Available models
 VEO_MODELS = [
+    "veo31-lite",
     "veo3",
     "veo3-fast",
     "veo31",
@@ -28,9 +29,8 @@ ASPECT_RATIOS = [
 
 # Available resolutions
 RESOLUTIONS = [
-    "4k",
+    "720p",
     "1080p",
-    "gif",
 ]
 
 DEFAULT_ASPECT_RATIO = "16:9"
@@ -145,31 +145,9 @@ def print_models() -> None:
     table.add_column("Version", style="bold")
     table.add_column("Notes")
 
-    table.add_row(
-        "veo3",
-        "V3",
-        "Latest model, best quality (default)",
-    )
-    table.add_row(
-        "veo3-fast",
-        "V3 Fast",
-        "Fast generation",
-    )
-    table.add_row(
-        "veo31",
-        "V3.1",
-        "Next generation model",
-    )
-    table.add_row(
-        "veo31-fast",
-        "V3.1 Fast",
-        "Fast next-gen model",
-    )
-    table.add_row(
-        "veo31-fast-ingredients",
-        "V3.1 Fast Ingredient",
-        "Ingredient-based fast next-gen model",
-    )
+    table.add_row("veo31-lite", "Veo 3.1 Lite", "0.90 Credits per generation")
+    for model in VEO_MODELS[1:]:
+        table.add_row(model, "Veo 3.1 Lite", "Compatibility ID; existing tariff")
 
     console.print(table)
     console.print(f"\n[dim]Default model: {DEFAULT_MODEL}[/dim]")
