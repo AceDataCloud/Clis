@@ -153,7 +153,8 @@ class TestGenerateCommands:
         assert body["watermark"] is True
 
     @respx.mock
-    def test_happywan_generate(self, runner, mock_video_response):
+    @pytest.mark.parametrize("model", ["happywan", "happywan-prime"])
+    def test_happywan_generate(self, runner, mock_video_response, model):
         route = respx.post("https://api.acedata.cloud/wan/videos").mock(
             return_value=Response(200, json=mock_video_response)
         )
@@ -165,7 +166,7 @@ class TestGenerateCommands:
                 "generate",
                 "boat",
                 "--model",
-                "happywan",
+                model,
                 "--duration",
                 "45",
                 "--output-format",
@@ -181,7 +182,7 @@ class TestGenerateCommands:
             body["duration"],
             body["output_format"],
             body["return_last_frame"],
-        ) == ("happywan", 45, "mov", True)
+        ) == (model, 45, "mov", True)
         assert "action" not in body
 
     @respx.mock

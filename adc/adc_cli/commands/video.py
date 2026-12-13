@@ -100,7 +100,7 @@ def video(
                     "async": True,
                 },
             )
-        elif service == "wan" and model == "happywan":
+        elif service == "wan" and model in ("happywan", "happywan-prime", "wan3.0-video-prime"):
             result = client.request(
                 "/wan/videos",
                 {

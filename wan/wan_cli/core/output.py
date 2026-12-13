@@ -18,6 +18,8 @@ WAN_MODELS = [
     "wan2.6-r2v",
     "wan3.0-video",
     "happywan",
+    "happywan-prime",
+    "wan3.0-video-prime",
 ]
 
 DEFAULT_MODEL = "wan2.6-t2v"
@@ -160,5 +162,7 @@ def print_models() -> None:
     )
 
     table.add_row("happywan", "All-in-One", "2–45 seconds, edit and extend")
+    table.add_row("happywan-prime", "All-in-One", "2–45 seconds, accelerated HappyWan")
+    table.add_row("wan3.0-video-prime", "All-in-One", "2–30 seconds, actual serving rate billed")
     console.print(table)
     console.print(f"\n[dim]Default model: {DEFAULT_MODEL}[/dim]")

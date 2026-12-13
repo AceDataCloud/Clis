@@ -210,3 +210,5 @@ wan task TASK_ID --json
 ```
 
 Use a typed `--media reference_video=URL` with `--reference-task-type edit` or `extend`. The output can be MP4 or MOV. HappyWan accepts 2–45 seconds or automatic duration (`-1`).
+
+Choose `happywan-prime` for accelerated HappyWan or `wan3.0-video-prime` for accelerated Wan 3. Prime retains the input contract of its family; task results include actual usage and cost.
