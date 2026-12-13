@@ -54,6 +54,7 @@ DEFAULT_CHAT_MODEL = "gemini-2.5-flash"
 
 # Available Gemini video models
 GEMINI_VIDEO_MODELS = [
+    "omni-1.2-flash",
     "omni-flash",
 ]
 
@@ -64,7 +65,7 @@ ASPECT_RATIOS = ["16:9", "9:16"]
 DEFAULT_ASPECT_RATIO = "16:9"
 
 # Available resolutions for video
-VIDEO_RESOLUTIONS = ["720p", "1080p"]
+VIDEO_RESOLUTIONS = ["360p", "720p", "1080p", "4K"]
 DEFAULT_VIDEO_RESOLUTION = "720p"
 
 
@@ -190,5 +191,8 @@ def print_models() -> None:
 
     video_table.add_row("omni-flash", "Gemini video generation model (default)")
 
+    video_table.add_row(
+        "omni-1.2-flash", "0.40, 0.65 or 1.30 Credits/second depending on resolution"
+    )
     console.print(video_table)
     console.print(f"\n[dim]Default video model: {DEFAULT_VIDEO_MODEL}[/dim]")

@@ -2,6 +2,11 @@
 
 A command-line tool for Gemini AI via [AceDataCloud](https://platform.acedata.cloud).
 
+## Omni 1.2 Flash video
+
+Generate a three-second clip with `gemini generate "A blue paper boat" --model omni-1.2-flash --resolution 720p --duration 3`. Use `video-to-video --mode edit` with a source video to edit it or `--mode extend --duration 3` to append three seconds. The 360p, 720p/1080p and 4K rates are 0.40, 0.65 and 1.30 Credits per second.
+
+
 ## Installation
 
 ```bash

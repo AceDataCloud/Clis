@@ -18,7 +18,7 @@ class TestConstants:
     """Tests for output constants."""
 
     def test_models_count(self):
-        assert len(VEO_MODELS) == 5
+        assert len(VEO_MODELS) == 6
 
     def test_default_model_in_models(self):
         assert DEFAULT_MODEL in VEO_MODELS
@@ -39,9 +39,9 @@ class TestConstants:
         assert "9:16" in ASPECT_RATIOS
 
     def test_resolutions(self):
-        assert "4k" in RESOLUTIONS
+        assert "720p" in RESOLUTIONS
         assert "1080p" in RESOLUTIONS
-        assert "gif" in RESOLUTIONS
+        assert "gif" not in RESOLUTIONS
 
 
 class TestPrintJson:
