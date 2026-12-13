@@ -94,6 +94,7 @@ class TestGlobalCommands:
             "gpt-6.1-terra",
             "glm-5.3",
             "gemini-3.6-flash",
+            "gpt-6.3-astra",
             "gpt-6.2-astra",
             "gpt-6.2-sol",
         ],

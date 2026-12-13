@@ -1,11 +1,12 @@
 """Tests for MiniMax HTTP client."""
 
+import httpx
 import pytest
 import respx
 from httpx import Response
 
 from minimax_cli.core.client import MiniMaxClient, get_client
-from minimax_cli.core.exceptions import MiniMaxAuthError
+from minimax_cli.core.exceptions import MiniMaxAPIError, MiniMaxAuthError, MiniMaxTimeoutError
 
 
 class TestMiniMaxClient:
@@ -67,6 +68,34 @@ class TestMiniMaxClient:
 
         sent = json.loads(route.calls[0].request.content)
         assert "callback_url" not in sent
+
+    @pytest.mark.parametrize("status", [401, 403, 429, 503])
+    @respx.mock
+    def test_chat_stream_http_errors(self, status):
+        respx.post("https://api.acedata.cloud/minimax/chat/completions").mock(
+            return_value=Response(status, text="request failed")
+        )
+        client = MiniMaxClient(api_token="test-token")
+        expected = MiniMaxAuthError if status in (401, 403) else MiniMaxAPIError
+        with pytest.raises(expected) as caught:
+            list(client.stream_chat_completions(model="MiniMax-M4", messages=[]))
+        if isinstance(caught.value, MiniMaxAPIError):
+            assert caught.value.status_code == status
+            assert caught.value.message == "request failed"
+
+    @pytest.mark.parametrize("error_type", [httpx.ReadTimeout, httpx.ConnectError])
+    @respx.mock
+    def test_chat_stream_transport_errors(self, error_type):
+        respx.post("https://api.acedata.cloud/minimax/chat/completions").mock(
+            side_effect=error_type("connection failed")
+        )
+        expected = MiniMaxTimeoutError if error_type is httpx.ReadTimeout else MiniMaxAPIError
+        with pytest.raises(expected):
+            list(MiniMaxClient(api_token="test-token").stream_chat_completions(model="MiniMax-M4"))
+
+    def test_chat_stream_requires_token(self):
+        with pytest.raises(MiniMaxAuthError):
+            list(MiniMaxClient(api_token="").stream_chat_completions(model="MiniMax-M4"))
 
     def test_get_client(self):
         client = get_client("my-token")

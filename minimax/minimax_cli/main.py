@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
-MiniMax CLI - AI Video Generation via AceDataCloud API.
+MiniMax CLI - AI Chat and Video Generation via AceDataCloud API.
 
-A command-line tool for generating AI videos using MiniMax
-through the AceDataCloud platform.
+Chat with MiniMax M4 or generate videos with MiniMax H3.
 """
 
 from importlib import metadata
@@ -11,6 +10,7 @@ from importlib import metadata
 import click
 from dotenv import load_dotenv
 
+from minimax_cli.commands.chat import chat
 from minimax_cli.commands.info import config, models
 from minimax_cli.commands.task import delete, task, tasks_batch, wait
 from minimax_cli.commands.video import generate, image_to_video
@@ -35,9 +35,9 @@ def get_version() -> str:
 )
 @click.pass_context
 def cli(ctx: click.Context, token: str | None) -> None:
-    """MiniMax CLI - AI Video Generation powered by AceDataCloud.
+    """MiniMax CLI - AI Chat and Video Generation powered by AceDataCloud.
 
-    Generate AI videos from the command line using MiniMax models.
+    Chat with MiniMax M4 or generate videos with MiniMax H3.
 
     Get your API token at https://platform.acedata.cloud
 
@@ -56,6 +56,7 @@ def cli(ctx: click.Context, token: str | None) -> None:
 
 
 # Register commands
+cli.add_command(chat)
 cli.add_command(generate)
 cli.add_command(image_to_video)
 cli.add_command(task)

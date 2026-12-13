@@ -73,6 +73,10 @@ Documented successful response, showing the delivery fields (IDs and generated t
 
 Read `output[].content[]` entries of type `output_text`. This is a synchronous request; no task lookup is needed. The [Responses guide (English)](https://platform.acedata.cloud/documents/openai-responses?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) contains the full documented response and usage fields.
 
+## GPT-6.3 Astra
+
+Use the public ID `gpt-6.3-astra` with `chat` or `response`; existing model IDs and defaults are unchanged. Both retain their respective Chat Completions or Responses format. For `chat`, set effort with `--reasoning-effort low`; for `response`, use `--reasoning '{"effort":"low"}'`. Supported efforts are `low`, `medium`, `high`, `xhigh` and `max`, not `none` or `minimal`. Check [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and the [Responses guide (English)](https://platform.acedata.cloud/documents/openai-responses?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) before switching models.
+
 ## More examples
 
 ```bash

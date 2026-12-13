@@ -354,7 +354,9 @@ class TestChatCommands:
         body = json.loads(route.calls.last.request.content)
         assert body["model"] == "gpt-5.4-pro"
 
-    @pytest.mark.parametrize("model", ["gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-sol"])
+    @pytest.mark.parametrize(
+        "model", ["gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"]
+    )
     @respx.mock
     def test_chat_gpt6_model(self, runner, mock_chat_response, model):
         route = respx.post("https://api.acedata.cloud/openai/chat/completions").mock(
@@ -937,7 +939,9 @@ class TestResponseCommands:
         body = json.loads(route.calls.last.request.content)
         assert body["model"] == "gpt-5.4-nano"
 
-    @pytest.mark.parametrize("model", ["gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-sol"])
+    @pytest.mark.parametrize(
+        "model", ["gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"]
+    )
     @respx.mock
     def test_response_gpt6_model(self, runner, mock_response_api_response, model):
         route = respx.post("https://api.acedata.cloud/openai/responses").mock(
