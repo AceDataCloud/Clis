@@ -59,7 +59,14 @@ def model_options(
     payload: dict[str, object], mode: str | None, output_format: str | None, last_frame: bool
 ) -> None:
     model = payload["model"]
-    if model != "happywan":
+    if model in ("wan3.0-video-prime", "happywan", "happywan-prime"):
+        payload.pop("action", None)
+        if frame := payload.pop("image_url", None):
+            payload["media"] = [
+                {"type": "first_frame", "url": frame},
+                *(payload.get("media") or []),
+            ]  # type: ignore[misc]
+    if model not in ("happywan", "happywan-prime"):
         if (
             mode
             or output_format
@@ -67,16 +74,10 @@ def model_options(
             or payload.get("ratio") == "21:9"
             or int(str(payload.get("duration") or 0)) > 30
         ):
-            raise click.UsageError("These options require --model happywan.")
+            raise click.UsageError("These options require happywan or happywan-prime.")
         return
     if payload.get("seed") is not None:
         raise click.UsageError("HappyWan does not support --seed.")
-    payload.pop("action", None)
-    if first_frame := payload.pop("image_url", None):
-        payload["media"] = [
-            {"type": "first_frame", "url": first_frame},
-            *(payload.get("media") or []),
-        ]  # type: ignore[misc]
     if mode:
         payload["reference_task_type"] = mode
     if output_format:

@@ -448,7 +448,8 @@ def test_native_video_without_a_token_stops_before_transport(monkeypatch, servic
 
 
 @respx.mock
-def test_happywan_image_url_uses_typed_frame():
+@pytest.mark.parametrize("model", ["happywan", "happywan-prime", "wan3.0-video-prime"])
+def test_happywan_image_url_uses_typed_frame(model):
     route = respx.post(BASE + "/wan/videos").mock(
         return_value=httpx.Response(200, json={"task_id": "job"})
     )
@@ -458,15 +459,15 @@ def test_happywan_image_url_uses_typed_frame():
         "--service",
         "wan",
         "--model",
-        "happywan",
+        model,
         "--duration",
-        "45",
+        "30",
         "--image-url",
         "https://example.com/boat.png",
         "--json",
     )
     assert result.exit_code == 0, result.output
     body = json.loads(route.calls.last.request.content)
-    assert body["duration"] == 45 and body["model"] == "happywan"
+    assert body["duration"] == 30 and body["model"] == model
     assert body["media"] == [{"type": "first_frame", "url": "https://example.com/boat.png"}]
     assert "image_url" not in body and "action" not in body

@@ -253,3 +253,5 @@ MIT
 ### HappyWan Standard
 
 Use `adc video "A paper boat on a pond" --service wan --model happywan --resolution 480P --duration 2 --json`. Add `--image-url` to supply a first frame. The dedicated Wan CLI also exposes editing, extension and last-frame options.
+
+Choose `happywan-prime` for accelerated HappyWan or `wan3.0-video-prime` for accelerated Wan 3. Prime retains the input contract of its family; task results include actual usage and cost.
