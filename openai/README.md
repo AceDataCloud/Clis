@@ -142,7 +142,6 @@ and terminal/usage events, even with `--json`; it does not assemble one JSON
 object. Check the terminal event rather than treating a disconnected stream as
 success. See the [Responses guide (English)](https://platform.acedata.cloud/documents/openai-responses?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
-Both `chat` and `response` also preserve the public `gpt-5-all` alias unchanged.
 Model defaults and the existing `mcp-openai-pro` package name are unchanged.
 
 ## Recent chat model options
@@ -197,7 +196,7 @@ openai-cli response "Hello" -m gpt-4o-mini --json | jq '.usage'
 
 ## Embedding models
 
-`embed` supports `text-embedding-3-small` (the default) and `text-embedding-3-large`. The legacy `text-embedding-ada-002` model is retired. When migrating an existing index, regenerate its vectors and rebuild the index; do not mix vectors from the old and new models.
+`embed` supports `text-embedding-3-small` (the default) and `text-embedding-3-large`. When migrating an existing index, regenerate its vectors and rebuild the index; do not mix vectors from the old and new models.
 
 ## GPT Image quality
 
