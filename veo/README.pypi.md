@@ -15,7 +15,7 @@ Generate AI videos directly from your terminal — no MCP client required.
 - **Video Generation** — Generate videos from text prompts with multiple models
 - **Image-to-Video** — Create videos from reference images
 - **Video Upscale** — Get 1080p versions of generated videos
-- **Multiple Models** — veo3, veo3-fast, veo31, veo31-fast, veo31-fast-ingredients
+- **Veo 3.1 Lite** — select `veo31-lite` explicitly or use a legacy model ID
 - **Task Management** — Query tasks, batch query, wait with polling
 - **Rich Output** — Beautiful terminal tables and panels via Rich
 - **JSON Mode** — Machine-readable output with `--json` for piping
@@ -116,7 +116,7 @@ Most commands support:
 ```
 --json                        Output raw JSON (for piping/scripting)
 --model TEXT                  Veo model version (default: veo3)
---resolution TEXT             Output resolution: 4k, 1080p, gif (generate and image-to-video)
+--resolution TEXT             Output resolution: 720p, 1080p (generate and image-to-video)
 --translation/--no-translation  Enable automatic prompt translation (generate and image-to-video)
 ```
 
@@ -124,11 +124,9 @@ Most commands support:
 
 | Model | Version | Notes |
 |-------|---------|-------|
-| `veo3` | V3 | Latest model, best quality (default) |
-| `veo3-fast` | V3 Fast | Fast generation |
-| `veo31` | V3.1 | Next generation model |
-| `veo31-fast` | V3.1 Fast | Fast next-gen model |
-| `veo31-fast-ingredients` | V3.1 Fast Ingredient | Ingredient-based fast next-gen model |
+| `veo31-lite` | V3.1 Lite | 0.90 Credits per generation |
+| `veo3`, `veo31` | Lite compatibility | Original standard price (7.64 Credits for text or frames) |
+| `veo3-fast`, `veo31-fast`, `veo31-fast-ingredients` | Lite compatibility | Original 0.72-Credit price |
 
 
 ## Configuration
