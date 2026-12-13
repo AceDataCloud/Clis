@@ -1,5 +1,6 @@
 """HTTP client for MiniMax API."""
 
+from collections.abc import Iterator
 from typing import Any
 
 import httpx
@@ -89,6 +90,47 @@ class MiniMaxClient:
                 if isinstance(e, MiniMaxAPIError | MiniMaxTimeoutError):
                     raise
                 raise MiniMaxAPIError(message=str(e)) from e
+
+    def chat_completions(self, **kwargs: Any) -> dict[str, Any]:
+        return self.request("/minimax/chat/completions", kwargs)
+
+    def stream_chat_completions(self, **kwargs: Any) -> Iterator[str]:
+        endpoint = "/minimax/chat/completions"
+        payload = {key: value for key, value in kwargs.items() if value is not None}
+        payload["stream"] = True
+        headers = self._get_headers()
+        headers["accept"] = "text/event-stream"
+        try:
+            with (
+                httpx.Client() as http_client,
+                http_client.stream(
+                    "POST",
+                    f"{self.base_url}{endpoint}",
+                    json=payload,
+                    headers=headers,
+                    timeout=self.timeout,
+                ) as response,
+            ):
+                if response.status_code == 401:
+                    raise MiniMaxAuthError("Invalid API token")
+                if response.status_code == 403:
+                    raise MiniMaxAuthError("Access denied. Check your API permissions.")
+                if not response.is_success:
+                    response.read()
+                response.raise_for_status()
+                yield from response.iter_lines()
+        except httpx.TimeoutException as error:
+            raise MiniMaxTimeoutError(
+                f"Request to {endpoint} timed out after {self.timeout}s"
+            ) from error
+        except httpx.HTTPStatusError as error:
+            raise MiniMaxAPIError(
+                message=error.response.text,
+                code=f"http_{error.response.status_code}",
+                status_code=error.response.status_code,
+            ) from error
+        except httpx.RequestError as error:
+            raise MiniMaxAPIError(message=str(error)) from error
 
     # Convenience methods
     def generate_video(self, **kwargs: Any) -> dict[str, Any]:

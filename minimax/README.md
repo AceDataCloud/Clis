@@ -1,6 +1,15 @@
 # MiniMax CLI
 
-A command-line tool for generating AI videos using [MiniMax](https://platform.acedata.cloud) through the AceDataCloud platform.
+Chat with MiniMax M4 or generate videos with MiniMax H3 through the AceDataCloud platform.
+
+## Get your API key
+
+1. Open [Applications](https://platform.acedata.cloud/console/applications), sign in and open **General application**. Choose **Initialize General Application** if needed.
+2. In **General application → API KEY**, click the copy button marked **1** below. Use the raw token without quotes, spaces or `Bearer `; a `platform-...` management token cannot replace it.
+
+![Copy the General application API KEY using button 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+Check MiniMax service access, allowed APIs and balance. See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) and [current pricing](https://platform.acedata.cloud/services/minimax?tab=pricing). Store the key securely; never put it in a prompt or commit.
 
 ## Installation
 
@@ -19,6 +28,24 @@ Or copy `.env.example` to `.env` and fill in your token.
 Generation waits for the completed video by default. Pass `--async` to return a task ID immediately, then use `minimax task` / `minimax wait` to retrieve the result. Providing `--callback-url` also enables asynchronous generation.
 
 ## Commands
+
+### Chat Completions
+
+`minimax chat` sends a conversation to `/minimax/chat/completions` using the case-sensitive public model ID `MiniMax-M4`:
+
+```bash
+minimax chat "Reply with just the word OK." --model MiniMax-M4 --max-completion-tokens 120 --json > completion.json
+```
+
+This saves the actual response JSON to `completion.json`; read the answer with `jq -r '.choices[0].message.content' completion.json`, and inspect `.usage` for token accounting. Without `--json`, the CLI prints the answer as plain text; tool-only or reasoning-only replies retain the full JSON instead.
+
+Use `--system` with a prompt, or replace both with `--messages` containing the complete JSON message array. This preserves multimodal `image_url`/`video_url` content, assistant `reasoning_content`, `tool_calls` and tool results. Define functions with `--tools` (a JSON array); the CLI does not execute them. Preserve assistant reasoning and tool call IDs when continuing a tool conversation.
+
+`--reasoning-effort` accepts `low`, `medium`, `high`, `xhigh` or `max`. Set `--max-completion-tokens` (1–262144) to budget reasoning plus final text; `--max-tokens` is an alternative, not an additional limit. No token limit is sent unless specified.
+
+`--stream --include-usage` prints raw SSE lines, including deltas, returned usage events and `[DONE]`, not one JSON object. Read text from `choices[0].delta.content`. Non-streaming `usage.prompt_tokens` includes cache hits (`prompt_tokens_details.cached_tokens`); completion tokens already include reasoning. Chat is synchronous or streamed, not a video task: do not use `minimax task` to retrieve a chat completion.
+
+See the [MiniMax chat integration guide (English)](https://platform.acedata.cloud/documents/minimax-chat-completions-integration?lang=en) for protocol details. `/v1/chat/completions` is the compatible API alias with the same MiniMax service permissions; this CLI uses the dedicated route.
 
 ### Video Generation
 

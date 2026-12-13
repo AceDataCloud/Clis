@@ -45,6 +45,10 @@ aichat chat2 "Hi!" --model gpt-4o --max-turns 1 --json
 
 This is the Backend API's documented response example; actual text and IDs vary. Read `answer` and save your returned `id` for follow-up operations. See the [conversation v2 guide (English)](https://platform.acedata.cloud/documents/aichat2-conversations-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen). The legacy `chat` protocol and the newer `chat2` model catalog are separate.
 
+## GPT-6.3 Astra
+
+`chat` and `chat2` now accept the public ID `gpt-6.3-astra`; their defaults and existing aliases are unchanged. `completions` also passes this ID unchanged to the unified Chat Completions API. Keep using each command's own response format (`answer` for conversation APIs, `choices[].message` for Chat Completions) and check [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) before switching models.
+
 ## More examples
 
 ```bash

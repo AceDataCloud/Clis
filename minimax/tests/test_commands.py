@@ -2,6 +2,7 @@
 
 import json
 
+import pytest
 import respx
 from click.testing import CliRunner
 from httpx import Response
@@ -46,6 +47,176 @@ class TestGlobalCommands:
         assert result.exit_code == 0
         assert "PROMPT" in result.output
         assert "--model" in result.output
+
+
+class TestChatCommands:
+    @pytest.mark.parametrize("output_json", [False, True])
+    @respx.mock
+    def test_chat(self, output_json):
+        content = "[bold]literal[/bold] " + "a" * 240 + "\nOK"
+        response = {
+            "model": "MiniMax-M4",
+            "choices": [{"message": {"role": "assistant", "content": content}}],
+            "usage": {"prompt_tokens": 9, "completion_tokens": 2, "total_tokens": 11},
+        }
+        route = respx.post("https://api.acedata.cloud/minimax/chat/completions").mock(
+            return_value=Response(200, json=response)
+        )
+        result = CliRunner().invoke(
+            cli,
+            ["--token", "test-token", "chat", "Hello", *(["--json"] if output_json else [])],
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content) == {
+            "model": "MiniMax-M4",
+            "messages": [{"role": "user", "content": "Hello"}],
+        }
+        assert route.calls.last.request.headers["authorization"] == "Bearer test-token"
+        if output_json:
+            assert json.loads(result.output) == response
+        else:
+            assert result.output == content + "\n"
+
+    @respx.mock
+    def test_chat_options(self):
+        route = respx.post("https://api.acedata.cloud/minimax/chat/completions").mock(
+            return_value=Response(200, json={"choices": []})
+        )
+        result = CliRunner().invoke(
+            cli,
+            [
+                "--token",
+                "test-token",
+                "chat",
+                "Hello",
+                "--system",
+                "Be concise",
+                "--max-completion-tokens",
+                "262144",
+                "--reasoning-effort",
+                "max",
+                "--json",
+            ],
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content) == {
+            "model": "MiniMax-M4",
+            "messages": [
+                {"role": "system", "content": "Be concise"},
+                {"role": "user", "content": "Hello"},
+            ],
+            "max_completion_tokens": 262144,
+            "reasoning_effort": "max",
+        }
+
+    @respx.mock
+    def test_chat_preserves_messages_and_tools(self):
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": "https://example.com/image.jpg"}}
+                ],
+            },
+            {
+                "role": "assistant",
+                "content": None,
+                "reasoning_content": "reasoning",
+                "tool_calls": [
+                    {
+                        "id": "call-1",
+                        "type": "function",
+                        "function": {"name": "lookup", "arguments": "{}"},
+                    }
+                ],
+            },
+            {"role": "tool", "tool_call_id": "call-1", "content": "result"},
+        ]
+        tools = [
+            {"type": "function", "function": {"name": "lookup", "parameters": {"type": "object"}}}
+        ]
+        response = {
+            "choices": [{"message": {"content": None, "tool_calls": messages[1]["tool_calls"]}}]
+        }
+        route = respx.post("https://api.acedata.cloud/minimax/chat/completions").mock(
+            return_value=Response(200, json=response)
+        )
+        result = CliRunner().invoke(
+            cli,
+            [
+                "--token",
+                "test-token",
+                "chat",
+                "--messages",
+                json.dumps(messages),
+                "--tools",
+                json.dumps(tools),
+                "--max-tokens",
+                "120",
+            ],
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(result.output) == response
+        assert json.loads(route.calls.last.request.content) == {
+            "model": "MiniMax-M4",
+            "messages": messages,
+            "tools": tools,
+            "max_tokens": 120,
+        }
+
+    @respx.mock
+    def test_chat_stream(self):
+        events = 'data: {"choices":[{"delta":{"content":"OK"}}]}\n\ndata: {"usage":{"total_tokens":11}}\n\ndata: [DONE]\n\n'
+        route = respx.post("https://api.acedata.cloud/minimax/chat/completions").mock(
+            return_value=Response(200, text=events, headers={"content-type": "text/event-stream"})
+        )
+        result = CliRunner().invoke(
+            cli, ["--token", "test-token", "chat", "Hello", "--stream", "--include-usage"]
+        )
+        assert result.exit_code == 0, result.output
+        assert result.output == events
+        sent = json.loads(route.calls.last.request.content)
+        assert sent["stream"] is True
+        assert sent["stream_options"] == {"include_usage": True}
+        assert route.calls.last.request.headers["accept"] == "text/event-stream"
+
+    @pytest.mark.parametrize(
+        "arguments",
+        [
+            [],
+            ["--messages", "[]"],
+            ["--messages", "{}"],
+            ["--messages", "[1]"],
+            ["--messages", "not-json"],
+            ["Hello", "--messages", '[{"role":"user","content":"Hi"}]'],
+            ["--system", "system", "--messages", '[{"role":"user","content":"Hi"}]'],
+            ["Hello", "--tools", "{}"],
+            ["Hello", "--tools", "invalid"],
+            ["Hello", "--max-tokens", "0"],
+            ["Hello", "--max-completion-tokens", "262145"],
+            ["Hello", "--max-tokens", "10", "--max-completion-tokens", "10"],
+            ["Hello", "--reasoning-effort", "minimal"],
+            ["Hello", "--include-usage"],
+            ["Hello", "--model", "MiniMax-H3"],
+        ],
+    )
+    @respx.mock
+    def test_chat_invalid_options_do_not_submit(self, arguments):
+        result = CliRunner().invoke(cli, ["--token", "test-token", "chat", *arguments])
+        assert result.exit_code == 2, result.output
+        assert not respx.calls
+
+    @pytest.mark.parametrize("stream", [False, True])
+    @respx.mock
+    def test_chat_auth_error(self, stream):
+        respx.post("https://api.acedata.cloud/minimax/chat/completions").mock(
+            return_value=Response(401, json={"error": {"message": "Unauthorized"}})
+        )
+        result = CliRunner().invoke(
+            cli, ["--token", "bad-token", "chat", "Hello", *(["--stream"] if stream else [])]
+        )
+        assert result.exit_code == 1
+        assert "Invalid API token" in result.output
 
 
 class TestGenerateCommands:
@@ -450,6 +621,7 @@ class TestInfoCommands:
         result = runner.invoke(cli, ["models"])
         assert result.exit_code == 0
         assert "MiniMax-H3" in result.output
+        assert "MiniMax-M4" in result.output
 
     def test_config(self):
         runner = CliRunner()

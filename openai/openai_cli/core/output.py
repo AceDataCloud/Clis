@@ -12,6 +12,7 @@ console = Console()
 
 # Chat completion models
 CHAT_MODELS = [
+    "gpt-6.3-astra",
     "gpt-6.2-astra",
     "gpt-6.2-sol",
     "gpt-6.1-sol",
@@ -95,6 +96,7 @@ IMAGE_MODELS = [
 
 # Response API models
 RESPONSE_MODELS = [
+    "gpt-6.3-astra",
     "gpt-6.2-astra",
     "gpt-6.2-sol",
     "gpt-6.1-sol",

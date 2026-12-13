@@ -128,7 +128,8 @@ claude messages "Explain the tradeoffs" --model gpt-5.6-sol-fast --max-tokens 10
 
 ## Messages model selection and structured output
 
-`messages` and `count-tokens` also accept the published GPT-6.1 Sol/Terra,
+`messages` and `count-tokens` also accept `gpt-6.3-astra`, `gpt-6.2-astra`
+and `gpt-6.2-sol`, as well as the published GPT-6.1 Sol/Terra,
 GPT-6 Sol/Luna/Astra, GPT-5.6 Sol, GLM-5/5-turbo/5.1/5.2/5.3 and Gemini-3.6
 Flash IDs. Keep the same model for token counting and generation. These additions
 do not change `chat` model choices or defaults, and MiMo is not a Messages model.

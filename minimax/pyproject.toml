@@ -1,7 +1,7 @@
 [project]
 name = "minimax-cli"
 version = "0.1.0"
-description = "CLI tool for MiniMax AI Video Generation via AceDataCloud API"
+description = "CLI tool for MiniMax AI Chat and Video Generation via AceDataCloud API"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"

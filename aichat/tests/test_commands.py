@@ -166,7 +166,9 @@ class TestChatCommands:
         assert result.exit_code == 0
         assert "highly intelligent" in result.output
 
-    @pytest.mark.parametrize("model", ["deepseek-v4-pro", "gpt-6.2-astra", "gpt-6.2-sol"])
+    @pytest.mark.parametrize(
+        "model", ["deepseek-v4-pro", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"]
+    )
     @respx.mock
     def test_chat_with_model(self, runner, mock_chat_response, model):
         route = respx.post("https://api.acedata.cloud/aichat/conversations").mock(
@@ -325,7 +327,14 @@ class TestChat2Commands:
 
     @pytest.mark.parametrize(
         "model",
-        ["deepseek-v4-pro", "gemini-4-argon", "claude-fable-5-2", "gpt-6.2-astra", "gpt-6.2-sol"],
+        [
+            "deepseek-v4-pro",
+            "gemini-4-argon",
+            "claude-fable-5-2",
+            "gpt-6.2-astra",
+            "gpt-6.2-sol",
+            "gpt-6.3-astra",
+        ],
     )
     @respx.mock
     def test_chat2_with_model(self, runner, mock_chat_response, model):
