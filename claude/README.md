@@ -48,7 +48,7 @@ claude chat "What is the capital of France?"
 claude messages "Tell me a joke" --max-tokens 1024
 
 # Count tokens for a prompt
-claude count-tokens "Hello, how are you?" --model claude-3-5-haiku-20241022
+claude count-tokens "Hello, how are you?" --model claude-haiku-4-5-20251001
 
 # List available models
 claude models
@@ -75,8 +75,8 @@ Accepted compatible-model requests are billed for the selected model's input, ou
 Use `--json` to inspect the full returned usage, including cache details and `usage.cost` when present; the default terminal summary is not a billing breakdown. These commands submit billable requests:
 
 ```bash
-claude chat "Hello" --model claude-3-5-haiku-20241022 --json | jq '.usage'
-claude messages "Hello" --model claude-3-5-haiku-20241022 --max-tokens 1024 --json | jq '.usage'
+claude chat "Hello" --model claude-haiku-4-5-20251001 --json | jq '.usage'
+claude messages "Hello" --model claude-haiku-4-5-20251001 --max-tokens 1024 --json | jq '.usage'
 ```
 
 ### Fable 5.2
@@ -135,7 +135,7 @@ do not change `chat` model choices or defaults, and MiMo is not a Messages model
 Check current account access and prices before switching models.
 
 `messages` additionally accepts `gemini-3.8-flash`, `gemini-4-argon`,
-`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`, `grok-3`, `grok-4`,
+`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`,
 `grok-4.5` and `grok-4.7`. These are **not** published for `count-tokens` or
 this CLI's `chat` endpoint; do not substitute another model's token count.
 See the [Messages guide (English)](https://platform.acedata.cloud/documents/claude-messages?lang=en).

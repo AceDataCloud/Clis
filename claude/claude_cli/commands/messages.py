@@ -5,10 +5,9 @@ import click
 from claude_cli.commands._json import parse_json_array, parse_json_object
 from claude_cli.core.client import get_client
 from claude_cli.core.exceptions import ClaudeError
+from claude_cli.core.model_choices import COUNT_TOKENS_MODELS_CHOICE, MESSAGES_MODELS_CHOICE
 from claude_cli.core.output import (
-    COUNT_TOKENS_MODELS,
     DEFAULT_MESSAGES_MODEL,
-    MESSAGES_MODELS,
     print_count_tokens_result,
     print_error,
     print_json,
@@ -21,9 +20,9 @@ from claude_cli.core.output import (
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(MESSAGES_MODELS),
+    type=MESSAGES_MODELS_CHOICE,
     default=DEFAULT_MESSAGES_MODEL,
-    show_default=True,
+    show_default=False,
     help="Model to use.",
 )
 @click.option(
@@ -125,7 +124,7 @@ def messages(
     \b
     Examples:
       claude messages "What is the capital of France?"
-      claude messages "Tell me a joke" -m claude-3-5-sonnet-20241022
+      claude messages "Tell me a joke" -m claude-haiku-4-5-20251001
       claude messages "Explain AI" --max-tokens 2048
       claude messages "Summarize this" -s "You are a concise summarizer"
       claude messages "Think deeply" --thinking-type enabled --thinking-budget-tokens 2048
@@ -188,9 +187,9 @@ def messages(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(COUNT_TOKENS_MODELS),
+    type=COUNT_TOKENS_MODELS_CHOICE,
     default=DEFAULT_MESSAGES_MODEL,
-    show_default=True,
+    show_default=False,
     help="Model to use for token counting.",
 )
 @click.option(
@@ -250,7 +249,7 @@ def count_tokens(
     \b
     Examples:
       claude count-tokens "What is the capital of France?"
-      claude count-tokens "Hello" -m claude-3-5-sonnet-20241022
+      claude count-tokens "Hello" -m claude-haiku-4-5-20251001
       claude count-tokens "Summarize this" -s "You are a summarizer"
     """
     client = get_client(ctx.obj.get("token"))

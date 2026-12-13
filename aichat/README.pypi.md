@@ -21,7 +21,7 @@ Save the key in the client's credential store or the environment variable shown 
 - **Stateful Sessions** — Enable multi-turn context with `--stateful`
 - **References** — Inject context documents into prompts with `--ref`
 - **Rich Output** — Beautiful terminal formatting with `--json` for scripting
-- **Many Models** — GPT-5, GPT-4o, o3, o4-mini, DeepSeek, Grok, GLM, and more
+- **Many Models** — GPT-5, GPT-4o, DeepSeek, Grok, GLM, and more
 
 ## Installation
 

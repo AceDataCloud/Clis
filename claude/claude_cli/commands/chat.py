@@ -9,8 +9,8 @@ from claude_cli.commands._json import (
 )
 from claude_cli.core.client import get_client
 from claude_cli.core.exceptions import ClaudeError
+from claude_cli.core.model_choices import CHAT_MODELS_CHOICE
 from claude_cli.core.output import (
-    CHAT_MODELS,
     DEFAULT_CHAT_MODEL,
     print_chat_result,
     print_error,
@@ -23,9 +23,9 @@ from claude_cli.core.output import (
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(CHAT_MODELS),
+    type=CHAT_MODELS_CHOICE,
     default=DEFAULT_CHAT_MODEL,
-    show_default=True,
+    show_default=False,
     help="Model to use for chat completion.",
 )
 @click.option(
@@ -209,7 +209,7 @@ def chat(
     \b
     Examples:
       claude chat "What is the capital of France?"
-      claude chat "Explain quantum computing" -m claude-3-5-sonnet-20241022
+      claude chat "Explain quantum computing" -m claude-haiku-4-5-20251001
       claude chat "Write a poem" --temperature 0.9
       claude chat "Summarize this" -s "You are a concise summarizer"
     """

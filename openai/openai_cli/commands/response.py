@@ -5,9 +5,9 @@ import click
 from openai_cli.commands._json import parse_json_array, parse_json_object, parse_json_or_string
 from openai_cli.core.client import get_client
 from openai_cli.core.exceptions import OpenAIError
+from openai_cli.core.model_choices import RESPONSE_MODELS_CHOICE
 from openai_cli.core.output import (
     DEFAULT_RESPONSE_MODEL,
-    RESPONSE_MODELS,
     print_error,
     print_json,
     print_response_result,
@@ -19,7 +19,7 @@ from openai_cli.core.output import (
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(RESPONSE_MODELS),
+    type=RESPONSE_MODELS_CHOICE,
     default=DEFAULT_RESPONSE_MODEL,
     show_default=True,
     help="Model to use for the response.",

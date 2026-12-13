@@ -8,9 +8,9 @@ import click
 
 from openai_cli.core.client import get_client
 from openai_cli.core.exceptions import OpenAIError
+from openai_cli.core.model_choices import IMAGE_MODELS_CHOICE
 from openai_cli.core.output import (
     DEFAULT_IMAGE_MODEL,
-    IMAGE_MODELS,
     print_error,
     print_image_result,
     print_json,
@@ -76,9 +76,9 @@ def _validate_gif_options(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(IMAGE_MODELS),
+    type=IMAGE_MODELS_CHOICE,
     default=DEFAULT_IMAGE_MODEL,
-    show_default=True,
+    show_default=False,
     help="Image generation model to use; :official GPT Image variants use actual-token billing.",
 )
 @click.option(
@@ -120,7 +120,7 @@ def _validate_gif_options(
     "--style",
     type=click.Choice(["vivid", "natural"]),
     default=None,
-    help="Style for dall-e-3: vivid or natural.",
+    help="Style for legacy DALL·E requests.",
 )
 @click.option(
     "--output-format",
@@ -212,7 +212,7 @@ def image(
     \b
     Examples:
       openai-cli image "A futuristic city skyline at night"
-      openai-cli image "Portrait of a cat" -m gpt-image-1 --quality high
+      openai-cli image "Portrait of a cat" -m gpt-image-2 --quality high
       openai-cli image "Abstract art" --size 1792x1024 --style vivid
     """
     _validate_quality(model, quality)
@@ -286,9 +286,9 @@ def image(
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(IMAGE_MODELS),
+    type=IMAGE_MODELS_CHOICE,
     default=DEFAULT_IMAGE_MODEL,
-    show_default=True,
+    show_default=False,
     help="Image editing model to use; :official GPT Image variants use actual-token billing.",
 )
 @click.option(
@@ -420,7 +420,7 @@ def edit(
     \b
     Examples:
       openai-cli edit "Add a rainbow" --image-url https://example.com/photo.jpg
-      openai-cli edit "Change background to forest" --image-url https://example.com/pic.jpg -m gpt-image-1
+      openai-cli edit "Change background to forest" --image-url https://example.com/pic.jpg -m gpt-image-2
       openai-cli edit "Remove background" --image-file photo.png --mask-file mask.png
     """
     _validate_quality(model, quality)

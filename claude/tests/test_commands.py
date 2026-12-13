@@ -45,8 +45,6 @@ class TestGlobalCommands:
             "gemini-4-carbon",
             "gemini-4-hydrogen",
             "gemini-4-neon",
-            "grok-3",
-            "grok-4",
             "grok-4.5",
             "grok-4.7",
         }
@@ -971,3 +969,13 @@ class TestMessagesThinking:
         assert result.exit_code == 0
         request_body = json.loads(route.calls[0].request.content)
         assert request_body.get("thinking") is None
+
+
+def test_delisted_model_is_hidden_but_accepted():
+    from claude_cli.core.model_choices import MESSAGES_MODELS_CHOICE
+
+    assert "claude-3-7-sonnet-20250219" not in MESSAGES_MODELS_CHOICE.choices
+    assert (
+        MESSAGES_MODELS_CHOICE.convert("claude-3-7-sonnet-20250219", None, None)
+        == "claude-3-7-sonnet-20250219"
+    )

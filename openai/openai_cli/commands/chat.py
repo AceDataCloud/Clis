@@ -9,8 +9,8 @@ from openai_cli.commands._json import (
 )
 from openai_cli.core.client import get_client
 from openai_cli.core.exceptions import OpenAIError
+from openai_cli.core.model_choices import CHAT_MODELS_CHOICE
 from openai_cli.core.output import (
-    CHAT_MODELS,
     DEFAULT_CHAT_MODEL,
     print_chat_result,
     print_error,
@@ -23,7 +23,7 @@ from openai_cli.core.output import (
 @click.option(
     "-m",
     "--model",
-    type=click.Choice(CHAT_MODELS),
+    type=CHAT_MODELS_CHOICE,
     default=DEFAULT_CHAT_MODEL,
     show_default=True,
     help="Model to use for chat completion.",

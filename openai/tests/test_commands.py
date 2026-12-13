@@ -2031,3 +2031,10 @@ def test_complexity_and_markup_reach_edit_transport(
             assert b'name="markup"; filename="markup.png"' in content
             assert b"Content-Type: image/png" in content
             assert b"annotation-fixture" in content
+
+
+def test_delisted_model_is_hidden_but_accepted():
+    from openai_cli.core.model_choices import IMAGE_MODELS_CHOICE
+
+    assert "gpt-image-1" not in IMAGE_MODELS_CHOICE.choices
+    assert IMAGE_MODELS_CHOICE.convert("gpt-image-1", None, None) == "gpt-image-1"
