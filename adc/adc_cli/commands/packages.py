@@ -52,7 +52,8 @@ def packages(query: str, output_json: bool) -> None:
                 "  CLI (source only): python -m pip install "
                 f'"git+https://github.com/AceDataCloud/Clis.git#subdirectory={entry["cli_directory"]}"'
             )
-        click.echo(f"  MCP package: https://pypi.org/project/{entry['mcp_package']}/")
+        if entry.get("mcp_published", True):
+            click.echo(f"  MCP package: https://pypi.org/project/{entry['mcp_package']}/")
         click.echo(f"  MCP launch: {shlex.join([entry['mcp_command'], *entry['mcp_arguments']])}")
         if entry.get("mcp_registry_url"):
             click.echo(f"  Service Registry entry: {entry['mcp_registry_url']}")

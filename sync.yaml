@@ -100,3 +100,8 @@ mappings:
     repo: AceDataCloud/AceMusicCli
     exclude:
       - .gitbooks
+  magi:
+    repo: AceDataCloud/MagiCli
+    create_missing: true
+    exclude:
+      - .gitbooks
