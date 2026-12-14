@@ -548,11 +548,11 @@ class TestImageCommands:
         )
         result = runner.invoke(
             cli,
-            ["--token", "test-token", "image", "A cat", "-m", "gpt-image-1", "--json"],
+            ["--token", "test-token", "image", "A cat", "-m", "gpt-image-2.5-flare", "--json"],
         )
         assert result.exit_code == 0
         body = json.loads(route.calls.last.request.content)
-        assert body["model"] == "gpt-image-1"
+        assert body["model"] == "gpt-image-2.5-flare"
 
     @pytest.mark.parametrize(
         ("command", "endpoint", "image_args"),
@@ -648,7 +648,6 @@ class TestImageCommands:
             "gpt-image-2:reverse",
             "gpt-image-2:official",
             "nano-banana-2.1",
-            "dall-e-3",
         ],
     )
     @pytest.mark.parametrize("command", ["image", "edit"])
@@ -671,9 +670,6 @@ class TestImageCommands:
             ("edit", "gpt-image-2", "auto"),
             ("image", "gpt-image-2:reverse", "high"),
             ("edit", "gpt-image-2:reverse", "auto"),
-            ("image", "dall-e-3", "hd"),
-            ("image", "dall-e-2", "standard"),
-            ("edit", "dall-e-2", "standard"),
         ],
     )
     @respx.mock

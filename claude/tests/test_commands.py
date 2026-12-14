@@ -254,7 +254,7 @@ class TestChatCommands:
         assert "tool_choice" not in request_body
 
     @pytest.mark.parametrize(
-        "model", ["claude-3-5-haiku-20241022", "claude-opus-5-5", "claude-sonnet-5-5"]
+        "model", ["claude-haiku-4-5-20251001", "claude-opus-5-5", "claude-sonnet-5-5"]
     )
     @respx.mock
     def test_chat_streams_server_sent_events(self, runner, model):
@@ -624,12 +624,12 @@ class TestCountTokensCommands:
                 "count-tokens",
                 "Hello",
                 "-m",
-                "claude-3-5-sonnet-20241022",
+                "claude-sonnet-4-6",
             ],
         )
         assert result.exit_code == 0
         request_body = json.loads(route.calls[0].request.content)
-        assert request_body["model"] == "claude-3-5-sonnet-20241022"
+        assert request_body["model"] == "claude-sonnet-4-6"
 
     @respx.mock
     def test_count_tokens_rejects_fable_52_without_request(self, runner):

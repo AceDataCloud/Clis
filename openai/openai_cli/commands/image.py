@@ -212,7 +212,7 @@ def image(
     \b
     Examples:
       openai-cli image "A futuristic city skyline at night"
-      openai-cli image "Portrait of a cat" -m gpt-image-1 --quality high
+      openai-cli image "Portrait of a cat" -m gpt-image-2 --quality high
       openai-cli image "Abstract art" --size 1792x1024 --style vivid
     """
     _validate_quality(model, quality)
@@ -420,7 +420,7 @@ def edit(
     \b
     Examples:
       openai-cli edit "Add a rainbow" --image-url https://example.com/photo.jpg
-      openai-cli edit "Change background to forest" --image-url https://example.com/pic.jpg -m gpt-image-1
+      openai-cli edit "Change background to forest" --image-url https://example.com/pic.jpg -m gpt-image-2
       openai-cli edit "Remove background" --image-file photo.png --mask-file mask.png
     """
     _validate_quality(model, quality)

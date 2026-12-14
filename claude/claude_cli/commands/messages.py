@@ -125,7 +125,7 @@ def messages(
     \b
     Examples:
       claude messages "What is the capital of France?"
-      claude messages "Tell me a joke" -m claude-3-5-sonnet-20241022
+      claude messages "Tell me a joke" -m claude-haiku-4-5-20251001
       claude messages "Explain AI" --max-tokens 2048
       claude messages "Summarize this" -s "You are a concise summarizer"
       claude messages "Think deeply" --thinking-type enabled --thinking-budget-tokens 2048
@@ -250,7 +250,7 @@ def count_tokens(
     \b
     Examples:
       claude count-tokens "What is the capital of France?"
-      claude count-tokens "Hello" -m claude-3-5-sonnet-20241022
+      claude count-tokens "Hello" -m claude-haiku-4-5-20251001
       claude count-tokens "Summarize this" -s "You are a summarizer"
     """
     client = get_client(ctx.obj.get("token"))

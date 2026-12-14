@@ -48,7 +48,7 @@ claude chat "What is the capital of France?"
 claude messages "Tell me a joke" --max-tokens 1024
 
 # Count tokens for a prompt
-claude count-tokens "Hello, how are you?" --model claude-3-5-haiku-20241022
+claude count-tokens "Hello, how are you?" --model claude-haiku-4-5-20251001
 
 # List available models
 claude models
@@ -75,8 +75,8 @@ Accepted compatible-model requests are billed for the selected model's input, ou
 Use `--json` to inspect the full returned usage, including cache details and `usage.cost` when present; the default terminal summary is not a billing breakdown. These commands submit billable requests:
 
 ```bash
-claude chat "Hello" --model claude-3-5-haiku-20241022 --json | jq '.usage'
-claude messages "Hello" --model claude-3-5-haiku-20241022 --max-tokens 1024 --json | jq '.usage'
+claude chat "Hello" --model claude-haiku-4-5-20251001 --json | jq '.usage'
+claude messages "Hello" --model claude-haiku-4-5-20251001 --max-tokens 1024 --json | jq '.usage'
 ```
 
 ### Fable 5.2
