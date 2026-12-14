@@ -546,6 +546,37 @@
       "mcp_arguments": [
         "mcp-wan"
       ]
+    },
+    {
+      "slug": "magi",
+      "label": "MAGI-2 Video",
+      "brand": "MAGI Video by Ace Data Cloud",
+      "search_terms": [
+        "magi",
+        "magi-2",
+        "magi video"
+      ],
+      "cli_directory": "magi",
+      "cli_package": "magi-video-cli",
+      "cli_command": "magi",
+      "cli_published": false,
+      "cli_repo": null,
+      "mcp_package": "mcp-magi",
+      "mcp_published": false,
+      "mcp_repo": null,
+      "documentation": "magi",
+      "safe_command": "magi models",
+      "task_commands": [
+        "magi task <task-id>",
+        "magi wait <task-id>"
+      ],
+      "note": "Generation costs 0.88 Credits per output second. Task queries are free.",
+      "mcp_command": "uvx",
+      "mcp_arguments": [
+        "--from",
+        "git+https://github.com/AceDataCloud/MCPs.git#subdirectory=magi",
+        "mcp-magi"
+      ]
     }
   ]
 }
