@@ -45,6 +45,8 @@ class TestGlobalCommands:
             "gemini-4-carbon",
             "gemini-4-hydrogen",
             "gemini-4-neon",
+            "grok-3",
+            "grok-4",
             "grok-4.5",
             "grok-4.7",
         }
@@ -251,7 +253,7 @@ class TestChatCommands:
         assert "tool_choice" not in request_body
 
     @pytest.mark.parametrize(
-        "model", ["claude-3-5-haiku-20241022", "claude-opus-5-5", "claude-sonnet-5-5"]
+        "model", ["claude-haiku-4-5-20251001", "claude-opus-5-5", "claude-sonnet-5-5"]
     )
     @respx.mock
     def test_chat_streams_server_sent_events(self, runner, model):
@@ -621,12 +623,12 @@ class TestCountTokensCommands:
                 "count-tokens",
                 "Hello",
                 "-m",
-                "claude-3-5-sonnet-20241022",
+                "claude-sonnet-4-6",
             ],
         )
         assert result.exit_code == 0
         request_body = json.loads(route.calls[0].request.content)
-        assert request_body["model"] == "claude-3-5-sonnet-20241022"
+        assert request_body["model"] == "claude-sonnet-4-6"
 
     @respx.mock
     def test_count_tokens_rejects_fable_52_without_request(self, runner):
@@ -969,13 +971,3 @@ class TestMessagesThinking:
         assert result.exit_code == 0
         request_body = json.loads(route.calls[0].request.content)
         assert request_body.get("thinking") is None
-
-
-def test_delisted_model_is_hidden_but_accepted():
-    from claude_cli.core.model_choices import MESSAGES_MODELS_CHOICE
-
-    assert "claude-3-7-sonnet-20250219" not in MESSAGES_MODELS_CHOICE.choices
-    assert (
-        MESSAGES_MODELS_CHOICE.convert("claude-3-7-sonnet-20250219", None, None)
-        == "claude-3-7-sonnet-20250219"
-    )

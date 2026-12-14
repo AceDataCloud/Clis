@@ -6,13 +6,14 @@ import click
 
 from aichat_cli.core.client import get_client
 from aichat_cli.core.exceptions import AichatError
-from aichat_cli.core.model_choices import MODELS2_CHOICE, MODELS_CHOICE
 from aichat_cli.core.output import (
     ACTIONS,
     ACTIONS2,
     DEFAULT_MODEL,
     DEFAULT_MODEL2,
     MODEL_GROUPS,
+    MODELS,
+    MODELS2,
     print_answer,
     print_error,
     print_json,
@@ -64,7 +65,7 @@ def _parse_tool_results(value: str | None) -> object | None:
     "-m",
     "--model",
     default=None,
-    type=MODELS_CHOICE,
+    type=click.Choice(MODELS, case_sensitive=True),
     help=f"Model for chat (default: {DEFAULT_MODEL}); omitted for management actions.",
 )
 @click.option(
@@ -172,7 +173,7 @@ def chat(
     "-m",
     "--model",
     default=None,
-    type=MODELS2_CHOICE,
+    type=click.Choice(MODELS2, case_sensitive=True),
     help=f"Model for chat (default: {DEFAULT_MODEL2}); optional filter for retrieve_batch.",
 )
 @click.option(

@@ -546,11 +546,11 @@ class TestImageCommands:
         )
         result = runner.invoke(
             cli,
-            ["--token", "test-token", "image", "A cat", "-m", "gpt-image-1", "--json"],
+            ["--token", "test-token", "image", "A cat", "-m", "gpt-image-2.5-flare", "--json"],
         )
         assert result.exit_code == 0
         body = json.loads(route.calls.last.request.content)
-        assert body["model"] == "gpt-image-1"
+        assert body["model"] == "gpt-image-2.5-flare"
 
     @pytest.mark.parametrize(
         ("command", "endpoint", "image_args"),
@@ -646,7 +646,6 @@ class TestImageCommands:
             "gpt-image-2:reverse",
             "gpt-image-2:official",
             "nano-banana-2.1",
-            "dall-e-3",
         ],
     )
     @pytest.mark.parametrize("command", ["image", "edit"])
@@ -669,9 +668,6 @@ class TestImageCommands:
             ("edit", "gpt-image-2", "auto"),
             ("image", "gpt-image-2:reverse", "high"),
             ("edit", "gpt-image-2:reverse", "auto"),
-            ("image", "dall-e-3", "hd"),
-            ("image", "dall-e-2", "standard"),
-            ("edit", "dall-e-2", "standard"),
         ],
     )
     @respx.mock
@@ -2031,10 +2027,3 @@ def test_complexity_and_markup_reach_edit_transport(
             assert b'name="markup"; filename="markup.png"' in content
             assert b"Content-Type: image/png" in content
             assert b"annotation-fixture" in content
-
-
-def test_delisted_model_is_hidden_but_accepted():
-    from openai_cli.core.model_choices import IMAGE_MODELS_CHOICE
-
-    assert "gpt-image-1" not in IMAGE_MODELS_CHOICE.choices
-    assert IMAGE_MODELS_CHOICE.convert("gpt-image-1", None, None) == "gpt-image-1"

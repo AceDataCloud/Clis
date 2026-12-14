@@ -77,9 +77,9 @@ class TestGlobalCommands:
         assert MODELS2.count("gemini-4-neon") == 1
         assert MODELS2.count("gemini-4-hydrogen") == 1
         assert "gemini-4-argon" not in MODELS
-        assert "gemini-3.7-flash" not in MODELS2
+        assert "gemini-3.7-flash" in MODELS2
         assert "gemini-3.5-flash-lite" in MODELS2
-        assert "gemini-2.5-pro" not in MODELS2
+        assert "gemini-2.5-pro" in MODELS2
         assert "gemini-3.1-flash-lite" in MODELS2
         assert "gemini-3.1-flash-lite-preview" not in MODELS2
         assert "gemini-3.1-pro" not in MODELS2
@@ -912,10 +912,3 @@ class TestConversationManagement:
             "question": "Hello",
             "model": "gpt-4o",
         }
-
-
-def test_delisted_model_is_hidden_but_accepted():
-    from aichat_cli.core.model_choices import MODELS2_CHOICE
-
-    assert "gemini-2.5-pro" not in MODELS2_CHOICE.choices
-    assert MODELS2_CHOICE.convert("gemini-2.5-pro", None, None) == "gemini-2.5-pro"

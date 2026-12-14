@@ -21,6 +21,7 @@ CHAT_MODELS = [
     "gpt-6-astra",
     "gpt-oss:free",
     "gpt-5.5:free",
+    "gpt-5:free",
     "gpt-4.1:free",
     "gpt-4o:free",
     "gpt-4o-mini:free",
@@ -40,6 +41,7 @@ CHAT_MODELS = [
     "gpt-4.1-mini",
     "gpt-4o",
     "gpt-4o-mini",
+    "gpt-35-turbo-16k",
     "mimo-v2.6-pro",
     "mimo-v2.6-flash",
 ]
@@ -95,6 +97,7 @@ RESPONSE_MODELS = [
     "gpt-5.4-pro",
     "gpt-5.1",
     "gpt-5.2",
+    "gpt-4-all",
     "gpt-4.1",
     "gpt-4.1-2025-04-14",
     "gpt-4.1-mini",
@@ -104,6 +107,22 @@ RESPONSE_MODELS = [
     "gpt-4o-2024-11-20",
     "gpt-4o-mini",
     "gpt-4o-mini-2024-07-18",
+    "gpt-35-turbo-16k",
+    "o1-all",
+    "o1-mini-all",
+    "o1-preview-all",
+    "o1-pro-all",
+    "o3-all",
+    "o3-mini-2025-01-31-high",
+    "o3-mini-2025-01-31-low",
+    "o3-mini-2025-01-31-medium",
+    "o3-mini-all",
+    "o3-mini-high",
+    "o3-mini-high-all",
+    "o3-mini-low",
+    "o3-mini-medium",
+    "o4-mini-all",
+    "o4-mini-high-all",
     "gemini-3.8-flash",
     "gemini-4-argon",
     "gemini-4-carbon",
@@ -113,7 +132,7 @@ RESPONSE_MODELS = [
 
 DEFAULT_CHAT_MODEL = "gpt-4o-mini"
 DEFAULT_EMBEDDING_MODEL = "text-embedding-3-small"
-DEFAULT_IMAGE_MODEL = "dall-e-3"
+DEFAULT_IMAGE_MODEL = "gpt-image-2"
 DEFAULT_RESPONSE_MODEL = "gpt-4o-mini"
 
 

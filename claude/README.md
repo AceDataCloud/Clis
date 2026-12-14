@@ -135,7 +135,7 @@ do not change `chat` model choices or defaults, and MiMo is not a Messages model
 Check current account access and prices before switching models.
 
 `messages` additionally accepts `gemini-3.8-flash`, `gemini-4-argon`,
-`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`,
+`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`, `grok-3`, `grok-4`,
 `grok-4.5` and `grok-4.7`. These are **not** published for `count-tokens` or
 this CLI's `chat` endpoint; do not substitute another model's token count.
 See the [Messages guide (English)](https://platform.acedata.cloud/documents/claude-messages?lang=en).

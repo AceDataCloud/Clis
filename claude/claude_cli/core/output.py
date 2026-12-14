@@ -55,12 +55,14 @@ MESSAGES_MODELS += [
     "gemini-4-carbon",
     "gemini-4-hydrogen",
     "gemini-4-neon",
+    "grok-3",
+    "grok-4",
     "grok-4.5",
     "grok-4.7",
 ]
 
-DEFAULT_CHAT_MODEL = "claude-3-5-haiku-20241022"
-DEFAULT_MESSAGES_MODEL = "claude-3-5-haiku-20241022"
+DEFAULT_CHAT_MODEL = "claude-haiku-4-5-20251001"
+DEFAULT_MESSAGES_MODEL = "claude-haiku-4-5-20251001"
 
 
 def print_json(data: Any) -> None:

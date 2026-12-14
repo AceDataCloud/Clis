@@ -5,9 +5,10 @@ import click
 from claude_cli.commands._json import parse_json_array, parse_json_object
 from claude_cli.core.client import get_client
 from claude_cli.core.exceptions import ClaudeError
-from claude_cli.core.model_choices import COUNT_TOKENS_MODELS_CHOICE, MESSAGES_MODELS_CHOICE
 from claude_cli.core.output import (
+    COUNT_TOKENS_MODELS,
     DEFAULT_MESSAGES_MODEL,
+    MESSAGES_MODELS,
     print_count_tokens_result,
     print_error,
     print_json,
@@ -20,9 +21,9 @@ from claude_cli.core.output import (
 @click.option(
     "-m",
     "--model",
-    type=MESSAGES_MODELS_CHOICE,
+    type=click.Choice(MESSAGES_MODELS),
     default=DEFAULT_MESSAGES_MODEL,
-    show_default=False,
+    show_default=True,
     help="Model to use.",
 )
 @click.option(
@@ -187,9 +188,9 @@ def messages(
 @click.option(
     "-m",
     "--model",
-    type=COUNT_TOKENS_MODELS_CHOICE,
+    type=click.Choice(COUNT_TOKENS_MODELS),
     default=DEFAULT_MESSAGES_MODEL,
-    show_default=False,
+    show_default=True,
     help="Model to use for token counting.",
 )
 @click.option(

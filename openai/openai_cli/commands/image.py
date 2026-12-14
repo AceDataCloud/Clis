@@ -8,9 +8,9 @@ import click
 
 from openai_cli.core.client import get_client
 from openai_cli.core.exceptions import OpenAIError
-from openai_cli.core.model_choices import IMAGE_MODELS_CHOICE
 from openai_cli.core.output import (
     DEFAULT_IMAGE_MODEL,
+    IMAGE_MODELS,
     print_error,
     print_image_result,
     print_json,
@@ -76,9 +76,9 @@ def _validate_gif_options(
 @click.option(
     "-m",
     "--model",
-    type=IMAGE_MODELS_CHOICE,
+    type=click.Choice(IMAGE_MODELS),
     default=DEFAULT_IMAGE_MODEL,
-    show_default=False,
+    show_default=True,
     help="Image generation model to use; :official GPT Image variants use actual-token billing.",
 )
 @click.option(
@@ -120,7 +120,7 @@ def _validate_gif_options(
     "--style",
     type=click.Choice(["vivid", "natural"]),
     default=None,
-    help="Style for legacy DALL·E requests.",
+    help="Style for dall-e-3: vivid or natural.",
 )
 @click.option(
     "--output-format",
@@ -286,9 +286,9 @@ def image(
 @click.option(
     "-m",
     "--model",
-    type=IMAGE_MODELS_CHOICE,
+    type=click.Choice(IMAGE_MODELS),
     default=DEFAULT_IMAGE_MODEL,
-    show_default=False,
+    show_default=True,
     help="Image editing model to use; :official GPT Image variants use actual-token billing.",
 )
 @click.option(
