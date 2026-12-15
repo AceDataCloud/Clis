@@ -1,5 +1,5 @@
 [project]
-name = "magi-cli"
+name = "magi-pro-cli"
 version = "0.1.0"
 description = "Generate MAGI-2 videos and retrieve existing tasks through Ace Data Cloud"
 requires-python = ">=3.10"
@@ -12,6 +12,7 @@ dev = ["ruff"]
 test = ["pytest", "pytest-cov"]
 
 [project.scripts]
+magi-cli = "magi_cli.main:cli"
 magi = "magi_cli.main:cli"
 
 [build-system]

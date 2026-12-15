@@ -557,7 +557,7 @@
         "magi video"
       ],
       "cli_directory": "magi",
-      "cli_package": "magi-cli",
+      "cli_package": "magi-pro-cli",
       "cli_command": "magi",
       "cli_published": false,
       "cli_repo": "https://github.com/AceDataCloud/MagiCli",
