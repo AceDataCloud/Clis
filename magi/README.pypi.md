@@ -2,7 +2,7 @@
 
 Generate a MAGI-2 video from text, frames or reference media, then retrieve the MP4 by its original task ID. A four-second video costs 3.52 Credits at list price. Queries are free.
 
-Install the MAGI CLI from its public repository with `python -m pip install "git+https://github.com/AceDataCloud/MagiCli.git"`. Both `magi-cli` and `magi` run the same commands. Copy your key from [Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and set `ACEDATACLOUD_API_TOKEN`.
+Install with `python -m pip install magi-pro-cli`. Both `magi-cli` and `magi` run the same commands. Copy your key from [Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and set `ACEDATACLOUD_API_TOKEN`.
 
 ```bash
 magi-cli models
