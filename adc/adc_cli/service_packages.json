@@ -559,7 +559,7 @@
       "cli_directory": "magi",
       "cli_package": "magi-pro-cli",
       "cli_command": "magi",
-      "cli_published": false,
+      "cli_published": true,
       "cli_repo": "https://github.com/AceDataCloud/MagiCli",
       "mcp_package": "mcp-magi",
       "mcp_published": false,
@@ -576,7 +576,34 @@
         "--from",
         "git+https://github.com/AceDataCloud/MCPs.git#subdirectory=magi",
         "mcp-magi"
-      ]
+      ],
+      "publication_receipt": {
+        "verified_at": "2026-12-15T04:23:35.309825+00:00",
+        "version": "2026.12.15.4",
+        "official_url": "https://pypi.org/project/magi-pro-cli/2026.12.15.4/",
+        "official_metadata_url": "https://pypi.org/pypi/magi-pro-cli/2026.12.15.4/json",
+        "workflow_url": "https://github.com/AceDataCloud/MagiCli/actions/runs/49462359302",
+        "source_sha": "e0a32d87e2afc2735df8eb130b36c35dc6421414",
+        "artifacts": [
+          {
+            "filename": "magi_pro_cli-2026.12.15.4-py3-none-any.whl",
+            "sha256": "f6ff1f119e61712c1c06dca31f36978c919ab0fbb5501fa482f50eeff16655b3"
+          },
+          {
+            "filename": "magi_pro_cli-2026.12.15.4.tar.gz",
+            "sha256": "722ab6164847cf375a2edca5042d7df1b5dfe466cdcebad21054feef6ce61fcd"
+          }
+        ],
+        "readme_matches_source": true,
+        "clean_install_verified": true,
+        "free_commands": [
+          "magi models",
+          "magi-cli models",
+          "magi-cli task <task-id>",
+          "magi wait <task-id>"
+        ],
+        "generation_verified": false
+      }
     }
   ]
 }
