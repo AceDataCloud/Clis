@@ -25,6 +25,11 @@ from acemusic_cli.core.output import print_json
     help="UTF-8 custom lyrics file.",
 )
 @click.option("--style", help="Required with custom lyrics.")
+@click.option(
+    "--style-influence",
+    type=click.IntRange(1, 100),
+    help="Written style influence for v1.1 custom lyrics (default 80).",
+)
 @click.option("--title", default="", help="Required with custom lyrics.")
 @click.option("--asset-id", help="Available platform asset ID for idea generation.")
 @click.option(
@@ -42,6 +47,7 @@ def generate(
     model: str,
     lyric_file: Path | None,
     style: str | None,
+    style_influence: int | None,
     title: str,
     asset_id: str | None,
     asset_type: str | None,
@@ -61,6 +67,10 @@ def generate(
         "custom": lyric_file is not None,
         "async": True,
     }
+    if style_influence is not None:
+        if not lyric_file or model != "acemusic-v1.1":
+            raise click.UsageError("--style-influence requires custom lyrics and acemusic-v1.1.")
+        payload["style_influence"] = style_influence
     if (asset_id is None) != (asset_type is None):
         raise click.UsageError("Provide --asset-id and --asset-type together.")
     if asset_id is not None:
@@ -155,6 +165,11 @@ def _reference_options(function: Any) -> Any:
             required=True,
         ),
         click.option("--style", required=True),
+        click.option(
+            "--style-influence",
+            type=click.IntRange(1, 100),
+            help="Written style influence (default 80).",
+        ),
         click.option("--title", help="Optional title for the new songs."),
         click.option(
             "--audio-influence", type=click.FloatRange(1, 100), default=60, show_default=True
@@ -171,6 +186,7 @@ def _reference_payload(
     lyric_file: Path,
     style: str,
     title: str | None,
+    style_influence: int | None,
     audio_influence: float,
     callback_url: str | None,
 ) -> dict[str, Any]:
@@ -187,6 +203,8 @@ def _reference_payload(
         "audio_influence": audio_influence,
         "async": True,
     }
+    if style_influence is not None:
+        payload["style_influence"] = style_influence
     if title:
         payload["title"] = title
     if callback_url:
@@ -204,31 +222,37 @@ def cover_audio(
     lyric_file: Path,
     style: str,
     title: str | None,
+    style_influence: int | None,
     audio_influence: float,
     callback_url: str | None,
 ) -> None:
     """Submit ONE paid cover from a successful caller-owned platform audio ID."""
-    payload = _reference_payload("cover", lyric_file, style, title, audio_influence, callback_url)
+    payload = _reference_payload(
+        "cover", lyric_file, style, title, style_influence, audio_influence, callback_url
+    )
     payload["audio_id"] = audio_id
     _submit_reference(ctx, payload)
 
 
 @click.command("mashup")
-@click.argument("audio_ids", nargs=2)
+@click.argument("audio_ids", nargs=-1, required=True)
 @_reference_options
 @click.pass_context
 def mashup_audio(
     ctx: click.Context,
-    audio_ids: tuple[str, str],
+    audio_ids: tuple[str, ...],
     lyric_file: Path,
     style: str,
     title: str | None,
+    style_influence: int | None,
     audio_influence: float,
     callback_url: str | None,
 ) -> None:
-    """Submit ONE paid mashup from two compatible owned platform audio IDs."""
-    if len(set(audio_ids)) != 2:
-        raise click.UsageError("Two distinct platform audio IDs are required.")
-    payload = _reference_payload("mashup", lyric_file, style, title, audio_influence, callback_url)
+    """Submit ONE paid mashup from two or three compatible owned platform audio IDs."""
+    if not 2 <= len(audio_ids) <= 3 or len(set(audio_ids)) != len(audio_ids):
+        raise click.UsageError("Two or three distinct platform audio IDs are required.")
+    payload = _reference_payload(
+        "mashup", lyric_file, style, title, style_influence, audio_influence, callback_url
+    )
     payload["mashup_audio_ids"] = list(audio_ids)
     _submit_reference(ctx, payload)

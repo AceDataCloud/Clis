@@ -168,7 +168,25 @@ def test_reference_commands_send_once_with_public_ids(tmp_path):
         )
         assert result.exit_code == 0, result.output
         assert client.generate_audio.call_args.kwargs["mashup_audio_ids"] == ["audio-a", "audio-b"]
-        assert client.generate_audio.call_count == 3
+        triple = runner.invoke(
+            cli,
+            [
+                "mashup",
+                "a",
+                "b",
+                "c",
+                "--lyric-file",
+                str(lyric_file),
+                "--style",
+                "folk",
+                "--style-influence",
+                "47",
+            ],
+        )
+        assert triple.exit_code == 0, triple.output
+        assert client.generate_audio.call_args.kwargs["mashup_audio_ids"] == ["a", "b", "c"]
+        assert client.generate_audio.call_args.kwargs["style_influence"] == 47
+        assert client.generate_audio.call_count == 4
 
 
 def test_invalid_reference_commands_never_contact_api(tmp_path):
