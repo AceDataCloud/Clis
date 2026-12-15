@@ -129,4 +129,13 @@ Models: `acemusic-v1.1` (default), `acemusic-v1`. Generation, cover and mashup t
 
 `download` accepts final Ace Data Cloud CDN audio URLs and preserves existing files. Tests mock HTTP and do not spend account credit. Run `ruff check .`, `ruff format --check .`, `pytest` and `python -m build`.
 
-Asset imports use the assets API permission and are priced separately. After a successful import, use the asset ID and type from the original task’s `response.data`. Asset details and history are free. MIDI, image and video references require an enabled type and v1.1 idea generation.
+Asset imports use the assets API permission and are priced separately. After a successful import, use the asset ID and type from the original task’s `response.data`. Asset details and history are free. MIDI, image and video references are for `acemusic-v1.1` idea generation. For an image, import a PNG, JPEG or WebP (up to 32 MiB), then query that import to completion before using its asset ID:
+
+```bash
+acemusic assets upload https://example.com/owned-artwork.webp --type image --idempotency-key artwork-import-01
+acemusic wait "$IMPORT_TASK_ID"
+acemusic generate "Write a warm folk song inspired by this image" --model acemusic-v1.1 \
+  --asset-id "$IMAGE_ASSET_ID" --asset-type image --idempotency-key artwork-song-01
+```
+
+Use the returned import `task_id` as `IMPORT_TASK_ID` and `response.data.id` as `IMAGE_ASSET_ID`. Reuse the asset ID for future songs without importing it again. See the [asset guide (English)](https://platform.acedata.cloud/documents/acemusic-assets-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).

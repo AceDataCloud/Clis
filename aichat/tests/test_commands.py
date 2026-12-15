@@ -55,6 +55,11 @@ class TestGlobalCommands:
         assert "claude-opus-5-5" not in MODELS2
         assert {"glm-5.3", "glm-4.5", "glm-4.5v"} <= set(MODELS)
         assert "glm-5.3" in MODELS2
+        for model in ("glm-5.4", "glm-5.3-flash", "glm-5.3-flashx"):
+            assert model in MODELS and model in MODELS2
+        for model in ("gpt-4", "gpt-4.1-nano", "o1", "o3-mini"):
+            assert model not in MODELS and model not in MODELS2
+        assert {"gpt-4-all", "o3-mini-high"} <= set(MODELS)
 
     def test_deepseek_models_match_in_both_model_lists(self):
         expected = [

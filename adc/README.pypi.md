@@ -82,6 +82,8 @@ adc image "Add a blue scarf" --service gpt-image --model gpt-image-2 --image-url
 adc task TASK_ID --service gpt-image --json
 ```
 
+For Wan 2.7, use `--model wan2.7-t2v` for text or `--model wan2.7-i2v --image-url URL` for a first frame. Use the dedicated Wan CLI for typed references, clip continuation and video editing.
+
 Kling returns a task ID for video generation. Use `--image-url` for an opening reference frame, or omit it for text-to-video. Model, mode, duration and aspect ratio are passed through to the Kling API.
 
 ```bash
@@ -147,6 +149,7 @@ adc image "Add sunglasses" --image-url https://...         # Edit with Flux
 adc image "A landscape" -m flux-pro-1.1-ultra -s 16:9     # Custom model & size
 ```
 
+When editing with Nano Banana, omit `--size` to let the model use reference-guided framing.
 For Nano Banana, `--size auto` selects prompt-inferred aspect ratio (not
 resolution); explicit ratios such as `16:9` and resolutions such as `2K`
 retain their meanings. Both service aliases work for generation and editing:

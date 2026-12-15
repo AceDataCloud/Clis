@@ -12,6 +12,9 @@ console = Console()
 
 # Available GLM chat models
 GLM_MODELS = [
+    "glm-5.4",
+    "glm-5.3-flash",
+    "glm-5.3-flashx",
     "glm-5.3",
     "glm-5.2",
     "glm-5",
@@ -91,7 +94,10 @@ def print_models() -> None:
     table.add_column("Model", style="bold cyan")
     table.add_column("Notes")
 
-    table.add_row("glm-5.3", "Latest GLM release")
+    table.add_row("glm-5.4", "Flagship for reasoning and coding")
+    table.add_row("glm-5.3-flash", "Low-cost text and image chat")
+    table.add_row("glm-5.3-flashx", "FlashX text and image chat")
+    table.add_row("glm-5.3", "GLM-5 reasoning model")
     table.add_row("glm-5.2", "GLM-5 series")
     table.add_row("glm-5", "GLM-5 base model")
     table.add_row("glm-5-turbo", "GLM-5 Turbo")

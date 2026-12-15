@@ -548,11 +548,11 @@ class TestImageCommands:
         )
         result = runner.invoke(
             cli,
-            ["--token", "test-token", "image", "A cat", "-m", "gpt-image-1", "--json"],
+            ["--token", "test-token", "image", "A cat", "-m", "gpt-image-2", "--json"],
         )
         assert result.exit_code == 0
         body = json.loads(route.calls.last.request.content)
-        assert body["model"] == "gpt-image-1"
+        assert body["model"] == "gpt-image-2"
 
     @pytest.mark.parametrize(
         ("command", "endpoint", "image_args"),
@@ -648,7 +648,6 @@ class TestImageCommands:
             "gpt-image-2:reverse",
             "gpt-image-2:official",
             "nano-banana-2.1",
-            "dall-e-3",
         ],
     )
     @pytest.mark.parametrize("command", ["image", "edit"])
@@ -671,9 +670,6 @@ class TestImageCommands:
             ("edit", "gpt-image-2", "auto"),
             ("image", "gpt-image-2:reverse", "high"),
             ("edit", "gpt-image-2:reverse", "auto"),
-            ("image", "dall-e-3", "hd"),
-            ("image", "dall-e-2", "standard"),
-            ("edit", "dall-e-2", "standard"),
         ],
     )
     @respx.mock
@@ -703,10 +699,14 @@ class TestImageCommands:
 
     @pytest.mark.parametrize("command", ["image", "edit"])
     @respx.mock
-    def test_nano_banana_2_1_rejects_official_variant(self, runner, command):
+    @pytest.mark.parametrize(
+        "model",
+        ["nano-banana-2.1:official", "dall-e-2", "dall-e-3", "gpt-image-1", "gpt-image-1.5"],
+    )
+    def test_rejects_unavailable_image_models(self, runner, command, model):
         result = runner.invoke(
             cli,
-            ["--token", "test-token", command, "test", "-m", "nano-banana-2.1:official"],
+            ["--token", "test-token", command, "test", "-m", model],
         )
         assert result.exit_code == 2
         assert "Invalid value for" in result.output

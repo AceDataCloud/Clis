@@ -97,8 +97,6 @@ def _validate_gif_options(
     help=(
         "Size of the generated image as WIDTHxHEIGHT or 'auto'. "
         "Static GPT Image 2/2.5/2.6 accepts WIDTHxHEIGHT with multiples of 16, max side 3840, 655360–8294400 pixels, and aspect ratio up to 3:1. GIF uses separate limits; omitted/auto size defaults to 512x512. "
-        "dall-e-3: 1024x1024, 1792x1024, 1024x1792. "
-        "dall-e-2: 256x256, 512x512, 1024x1024."
     ),
 )
 @click.option(
@@ -120,7 +118,7 @@ def _validate_gif_options(
     "--style",
     type=click.Choice(["vivid", "natural"]),
     default=None,
-    help="Style for dall-e-3: vivid or natural.",
+    help="Rendering style, where supported.",
 )
 @click.option(
     "--output-format",
@@ -168,7 +166,7 @@ def _validate_gif_options(
     "--response-format",
     type=click.Choice(["url", "b64_json"]),
     default=None,
-    help="Format for dall-e image responses.",
+    help="Image result format.",
 )
 @click.option(
     "--callback-url",
@@ -212,8 +210,8 @@ def image(
     \b
     Examples:
       openai-cli image "A futuristic city skyline at night"
-      openai-cli image "Portrait of a cat" -m gpt-image-1 --quality high
-      openai-cli image "Abstract art" --size 1792x1024 --style vivid
+      openai-cli image "Portrait of a cat" -m gpt-image-2 --quality high
+      openai-cli image "Abstract art" --size 1792x1024
     """
     _validate_quality(model, quality)
     if complexity is not None and model not in _GIF_MODELS:
@@ -307,8 +305,6 @@ def image(
     help=(
         "Size of the output image as WIDTHxHEIGHT or 'auto'. "
         "Static GPT Image 2/2.5/2.6 accepts WIDTHxHEIGHT with multiples of 16, max side 3840, 655360–8294400 pixels, and aspect ratio up to 3:1. GIF uses separate limits; omitted/auto size defaults to 512x512. "
-        "dall-e-3: 1024x1024, 1792x1024, 1024x1792. "
-        "dall-e-2: 256x256, 512x512, 1024x1024."
     ),
 )
 @click.option(
@@ -354,7 +350,7 @@ def image(
     "--input-fidelity",
     type=click.Choice(["high", "low"]),
     default=None,
-    help="How strongly to match input style/features (GPT Image 1/1.5 only; omit for GPT Image 2.6).",
+    help="Input fidelity, where supported. Omit for GPT Image 2.6.",
 )
 @click.option(
     "--output-compression",
@@ -420,7 +416,7 @@ def edit(
     \b
     Examples:
       openai-cli edit "Add a rainbow" --image-url https://example.com/photo.jpg
-      openai-cli edit "Change background to forest" --image-url https://example.com/pic.jpg -m gpt-image-1
+      openai-cli edit "Change background to forest" --image-url https://example.com/pic.jpg -m gpt-image-2
       openai-cli edit "Remove background" --image-file photo.png --mask-file mask.png
     """
     _validate_quality(model, quality)

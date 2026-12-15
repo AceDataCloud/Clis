@@ -48,7 +48,7 @@ claude chat "What is the capital of France?"
 claude messages "Tell me a joke" --max-tokens 1024
 
 # Count tokens for a prompt
-claude count-tokens "Hello, how are you?" --model claude-3-5-haiku-20241022
+claude count-tokens "Hello, how are you?" --model claude-haiku-4-5-20251001
 
 # List available models
 claude models
@@ -75,13 +75,13 @@ Accepted compatible-model requests are billed for the selected model's input, ou
 Use `--json` to inspect the full returned usage, including cache details and `usage.cost` when present; the default terminal summary is not a billing breakdown. These commands submit billable requests:
 
 ```bash
-claude chat "Hello" --model claude-3-5-haiku-20241022 --json | jq '.usage'
-claude messages "Hello" --model claude-3-5-haiku-20241022 --max-tokens 1024 --json | jq '.usage'
+claude chat "Hello" --model claude-haiku-4-5-20251001 --json | jq '.usage'
+claude messages "Hello" --model claude-haiku-4-5-20251001 --max-tokens 1024 --json | jq '.usage'
 ```
 
 ### Fable 5.2
 
-Use the full model ID `claude-fable-5-2` with `chat` or `messages`; Fable 5.1 and Fable 5 remain separate choices and defaults are unchanged. Fable 5.2 currently has no Responses or Count Tokens support. Inspect generation `usage` rather than substituting another model's token count.
+Use the full model ID `claude-fable-5-2` with `chat` or `messages`; Fable 5.1 and Fable 5 remain separate choices. Fable 5.2 currently has no Responses or Count Tokens support. Inspect generation `usage` rather than substituting another model's token count.
 
 Adaptive thinking is always on for this model. Omit `--temperature`, `--top-p` and `--top-k`; do not try to disable thinking or force a tool call. Use Chat's `--tool-choice auto` or Messages' `--tool-choice '{"type":"auto"}'`. Prefer Messages for native thinking blocks and tool semantics, and adjust effort with `--output-config`. The output budget covers both thinking and final text:
 
@@ -130,7 +130,7 @@ claude messages "Explain the tradeoffs" --model gpt-5.6-sol-fast --max-tokens 10
 
 `messages` and `count-tokens` also accept `gpt-6.3-astra`, `gpt-6.2-astra`
 and `gpt-6.2-sol`, as well as the published GPT-6.1 Sol/Terra,
-GPT-6 Sol/Luna/Astra, GPT-5.6 Sol, GLM-5/5-turbo/5.1/5.2/5.3 and Gemini-3.6
+GPT-6 Sol/Luna/Astra, GPT-5.6 Sol, GLM-5/5-turbo/5.1/5.2/5.3/5.3 Flash/5.3 FlashX/5.4 and Gemini-3.6
 Flash IDs. Keep the same model for token counting and generation. These additions
 do not change `chat` model choices or defaults, and MiMo is not a Messages model.
 Check current account access and prices before switching models.

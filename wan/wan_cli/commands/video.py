@@ -1,5 +1,7 @@
 """Video generation commands."""
 
+from typing import Any
+
 import click
 
 from wan_cli.core.client import get_client
@@ -23,7 +25,18 @@ MEDIA_TYPES = [
     "reference_audio",
     "file",
     "link",
+    "first_clip",
+    "driving_audio",
+    "video",
 ]
+
+WAN_MEDIA_TYPES = {
+    "wan2.6-r2v-flash": {"reference_image", "reference_video"},
+    "wan2.7-t2v": set(),
+    "wan2.7-i2v": {"first_frame", "last_frame", "first_clip", "driving_audio"},
+    "wan2.7-r2v": {"first_frame", "reference_image", "reference_video"},
+    "wan2.7-videoedit": {"video", "reference_image"},
+}
 
 RATIOS = [
     "adaptive",
@@ -55,17 +68,100 @@ def parse_media(
     return media
 
 
+def modern_wan_options(payload: dict[str, Any], reference_voices: tuple[str, ...]) -> None:
+    model = payload["model"]
+    editing = model == "wan2.7-videoedit"
+    media = payload.get("media") or []
+    kinds = [item["type"] for item in media]
+    if set(kinds) - WAN_MEDIA_TYPES[model]:
+        raise click.UsageError(f"Unsupported --media type for {model}.")
+    if payload.get("resolution") == "480P":
+        raise click.UsageError(f"{model} supports 720P and 1080P.")
+    if payload.get("reference_video_urls"):
+        raise click.UsageError("Use --media reference_video=URL instead of --reference-video-urls.")
+    if payload.get("audio_setting") and not editing:
+        raise click.UsageError("--audio-setting requires wan2.7-videoedit.")
+    if model == "wan2.7-i2v":
+        if kinds.count("first_frame") + kinds.count("first_clip") != 1 or len(kinds) != len(
+            set(kinds)
+        ):
+            raise click.UsageError(
+                "Provide one first_frame or first_clip and at most one of each other media type."
+            )
+        if "first_clip" in kinds and "driving_audio" in kinds:
+            raise click.UsageError("driving_audio requires first_frame, not first_clip.")
+    elif editing:
+        if kinds.count("video") != 1 or kinds.count("reference_image") > 4:
+            raise click.UsageError("Provide one video and up to four reference images.")
+    else:
+        if not (payload.get("prompt") or "").strip():
+            raise click.UsageError(f"PROMPT is required for {model}.")
+        if model != "wan2.7-t2v":
+            clips = kinds.count("reference_video")
+            if (
+                not 1 <= clips + kinds.count("reference_image") <= 5
+                or kinds.count("first_frame") > 1
+            ):
+                raise click.UsageError(
+                    "Provide one to five references (images or videos) and at most one first frame."
+                )
+            if model == "wan2.6-r2v-flash" and clips > 3:
+                raise click.UsageError(
+                    "Provide at most three reference videos for wan2.6-r2v-flash."
+                )
+    cap = 10 if editing or model == "wan2.6-r2v-flash" or "reference_video" in kinds else 15
+    duration = payload.get("duration")
+    if duration is not None and not (2 <= duration <= cap or editing and duration == 0):
+        raise click.UsageError(
+            f"--duration must be 2–{cap} seconds"
+            + (" or 0 to keep the source length." if editing else ".")
+        )
+    for value in reference_voices:
+        number, _, url = value.partition("=")
+        try:
+            index = int(number) - 1
+        except ValueError:
+            index = -1
+        if (
+            model != "wan2.7-r2v"
+            or not url
+            or not 0 <= index < len(media)
+            or kinds[index] not in {"reference_image", "reference_video"}
+            or "reference_voice" in media[index]
+        ):
+            raise click.UsageError(
+                "Use --reference-voice INDEX=URL once per reference image/video in wan2.7-r2v (1-based media index)."
+            )
+        media[index]["reference_voice"] = url
+
+
 def model_options(
-    payload: dict[str, object], mode: str | None, output_format: str | None, last_frame: bool
+    payload: dict[str, Any],
+    mode: str | None,
+    output_format: str | None,
+    last_frame: bool,
+    reference_voices: tuple[str, ...],
 ) -> None:
     model = payload["model"]
-    if model in ("wan3.0-video-prime", "happywan", "happywan-prime"):
+    if model in WAN_MEDIA_TYPES or model in ("wan3.0-video-prime", "happywan", "happywan-prime"):
         payload.pop("action", None)
         if frame := payload.pop("image_url", None):
             payload["media"] = [
                 {"type": "first_frame", "url": frame},
                 *(payload.get("media") or []),
-            ]  # type: ignore[misc]
+            ]
+    if model in WAN_MEDIA_TYPES:
+        modern_wan_options(payload, reference_voices)
+    elif (
+        payload.get("duration") == 0
+        or payload.get("audio_setting")
+        or reference_voices
+        or any(
+            item["type"] in {"first_clip", "driving_audio", "video"}
+            for item in payload.get("media") or []
+        )
+    ):
+        raise click.UsageError("These media, audio or duration options require a Wan 2.7 model.")
     if model not in ("happywan", "happywan-prime"):
         if (
             mode
@@ -87,7 +183,7 @@ def model_options(
 
 
 @click.command()
-@click.argument("prompt")
+@click.argument("prompt", required=False)
 @click.option(
     "-m",
     "--model",
@@ -112,7 +208,7 @@ def model_options(
     "--duration",
     type=click.Choice([str(d) for d in DURATIONS]),
     default=None,
-    help="Seconds: HappyWan 2–45, Wan 3 2–30, or -1 for automatic duration.",
+    help="Seconds; 0 retains source length for Wan 2.7 editing, -1 is auto for Wan 3/HappyWan.",
 )
 @click.option(
     "--negative-prompt",
@@ -149,7 +245,19 @@ def model_options(
     multiple=True,
     callback=parse_media,
     metavar="TYPE=URL",
-    help="Media item for the video request (repeatable). TYPE: first_frame, last_frame, reference_image, reference_video, reference_audio, file, link.",
+    help=f"Media item (repeatable). TYPE: {', '.join(MEDIA_TYPES)}.",
+)
+@click.option(
+    "--audio-setting",
+    type=click.Choice(["auto", "origin"]),
+    help="Wan 2.7 editing audio; origin retains source audio.",
+)
+@click.option(
+    "--reference-voice",
+    "reference_voices",
+    multiple=True,
+    metavar="INDEX=URL",
+    help="Voice URL for a Wan 2.7 R2V reference image/video; use its 1-based media index.",
 )
 @click.option(
     "--ratio",
@@ -191,7 +299,7 @@ def model_options(
 @click.pass_context
 def generate(
     ctx: click.Context,
-    prompt: str,
+    prompt: str | None,
     model: str,
     resolution: str | None,
     shot_type: str | None,
@@ -203,6 +311,8 @@ def generate(
     audio_url: str | None,
     reference_video_urls: tuple[str, ...],
     media: list[dict[str, str]] | None,
+    audio_setting: str | None,
+    reference_voices: tuple[str, ...],
     ratio: str | None,
     seed: int | None,
     watermark: bool | None,
@@ -213,9 +323,9 @@ def generate(
     return_last_frame: bool,
     output_json: bool,
 ) -> None:
-    """Generate a video from a text prompt.
+    """Generate or edit a video.
 
-    PROMPT is a detailed description of what to generate.
+    PROMPT describes the desired result. It is optional for Wan 2.7 I2V and editing.
 
     Examples:
 
@@ -225,9 +335,11 @@ def generate(
 
       wan generate "Transform this scene" -m wan2.6-r2v --reference-video-urls https://example.com/ref.mp4
     """
+    if prompt is None and model not in {"wan2.7-i2v", "wan2.7-videoedit"}:
+        raise click.UsageError("PROMPT is required for the selected model.")
     client = get_client(ctx.obj.get("token"))
     try:
-        payload: dict[str, object] = {
+        payload: dict[str, Any] = {
             "action": "text2video",
             "prompt": prompt,
             "model": model,
@@ -241,6 +353,7 @@ def generate(
             "audio_url": audio_url,
             "reference_video_urls": list(reference_video_urls) if reference_video_urls else None,
             "media": media,
+            "audio_setting": audio_setting,
             "ratio": ratio,
             "seed": seed,
             "watermark": watermark,
@@ -248,8 +361,10 @@ def generate(
             "async": async_mode,
         }
 
-        model_options(payload, reference_task_type, output_format, return_last_frame)
-        result = client.generate_video(**payload)  # type: ignore[arg-type]
+        model_options(
+            payload, reference_task_type, output_format, return_last_frame, reference_voices
+        )
+        result = client.generate_video(**payload)
         if output_json:
             print_json(result)
         else:
@@ -291,7 +406,7 @@ def generate(
     "--duration",
     type=click.Choice([str(d) for d in DURATIONS]),
     default=None,
-    help="Seconds: HappyWan 2–45, Wan 3 2–30, or -1 for automatic duration.",
+    help="Seconds; 0 retains source length for Wan 2.7 editing, -1 is auto for Wan 3/HappyWan.",
 )
 @click.option(
     "--negative-prompt",
@@ -328,7 +443,14 @@ def generate(
     multiple=True,
     callback=parse_media,
     metavar="TYPE=URL",
-    help="Media item for the video request (repeatable). TYPE: first_frame, last_frame, reference_image, reference_video, reference_audio, file, link.",
+    help=f"Media item (repeatable). TYPE: {', '.join(MEDIA_TYPES)}.",
+)
+@click.option(
+    "--reference-voice",
+    "reference_voices",
+    multiple=True,
+    metavar="INDEX=URL",
+    help="Voice URL for a Wan 2.7 R2V reference image/video; use its 1-based media index.",
 )
 @click.option(
     "--ratio",
@@ -383,6 +505,7 @@ def image_to_video(
     audio_url: str | None,
     reference_video_urls: tuple[str, ...],
     media: list[dict[str, str]] | None,
+    reference_voices: tuple[str, ...],
     ratio: str | None,
     seed: int | None,
     watermark: bool | None,
@@ -405,7 +528,7 @@ def image_to_video(
     """
     client = get_client(ctx.obj.get("token"))
     try:
-        payload: dict[str, object] = {
+        payload: dict[str, Any] = {
             "action": "image2video",
             "prompt": prompt,
             "model": model,
@@ -427,8 +550,10 @@ def image_to_video(
             "async": async_mode,
         }
 
-        model_options(payload, reference_task_type, output_format, return_last_frame)
-        result = client.generate_video(**payload)  # type: ignore[arg-type]
+        model_options(
+            payload, reference_task_type, output_format, return_last_frame, reference_voices
+        )
+        result = client.generate_video(**payload)
         if output_json:
             print_json(result)
         else:

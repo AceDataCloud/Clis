@@ -432,3 +432,164 @@ class TestInfoCommands:
         result = runner.invoke(cli, ["config"])
         assert result.exit_code == 0
         assert "api.acedata.cloud" in result.output
+
+
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        (
+            ["generate", "waves", "-m", "wan2.7-t2v", "--duration", "15"],
+            {"prompt": "waves", "duration": 15},
+        ),
+        (
+            [
+                "image-to-video",
+                "pan left",
+                "-m",
+                "wan2.7-i2v",
+                "-i",
+                "https://example.com/frame.png",
+                "--media",
+                "driving_audio=https://example.com/audio.wav",
+            ],
+            {
+                "prompt": "pan left",
+                "media": [
+                    {"type": "first_frame", "url": "https://example.com/frame.png"},
+                    {"type": "driving_audio", "url": "https://example.com/audio.wav"},
+                ],
+            },
+        ),
+        (
+            ["generate", "-m", "wan2.7-i2v", "--media", "first_clip=https://example.com/intro.mp4"],
+            {"media": [{"type": "first_clip", "url": "https://example.com/intro.mp4"}]},
+        ),
+        (
+            [
+                "generate",
+                "a walk",
+                "-m",
+                "wan2.7-r2v",
+                "--media",
+                "reference_video=https://example.com/ref.mp4",
+                "--reference-voice",
+                "1=https://example.com/voice.wav",
+            ],
+            {
+                "prompt": "a walk",
+                "media": [
+                    {
+                        "type": "reference_video",
+                        "url": "https://example.com/ref.mp4",
+                        "reference_voice": "https://example.com/voice.wav",
+                    }
+                ],
+            },
+        ),
+        (
+            [
+                "generate",
+                "-m",
+                "wan2.7-videoedit",
+                "--media",
+                "video=https://example.com/source.mp4",
+                "--duration",
+                "0",
+                "--audio-setting",
+                "origin",
+            ],
+            {
+                "media": [{"type": "video", "url": "https://example.com/source.mp4"}],
+                "duration": 0,
+                "audio_setting": "origin",
+            },
+        ),
+        (
+            [
+                "generate",
+                "riding a bike",
+                "-m",
+                "wan2.6-r2v-flash",
+                "--media",
+                "reference_image=https://example.com/hero.png",
+                "--no-audio",
+            ],
+            {
+                "prompt": "riding a bike",
+                "media": [{"type": "reference_image", "url": "https://example.com/hero.png"}],
+                "audio": False,
+            },
+        ),
+    ],
+)
+@respx.mock
+def test_new_model_payload(runner, args, expected):
+    route = respx.post("https://api.acedata.cloud/wan/videos").mock(
+        return_value=Response(200, json={"task_id": "wan-job"})
+    )
+    result = runner.invoke(cli, ["--token", "test-token", *args, "--async", "--json"])
+    assert result.exit_code == 0, result.output
+    assert json.loads(route.calls.last.request.content) == {
+        "model": args[args.index("-m") + 1],
+        "async": True,
+        **expected,
+    }
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["-m", "wan2.7-t2v"],
+        ["waves", "-m", "wan2.7-t2v", "--resolution", "480P"],
+        ["waves", "-m", "wan2.7-t2v", "--media", "first_frame=https://example.com/a.png"],
+        ["-m", "wan2.7-i2v", "--media", "last_frame=https://example.com/a.png"],
+        ["-m", "wan2.7-videoedit", "--media", "reference_image=https://example.com/a.png"],
+        [
+            "walk",
+            "-m",
+            "wan2.7-r2v",
+            "--media",
+            "reference_video=https://example.com/ref.mp4",
+            "--duration",
+            "11",
+        ],
+        [
+            "walk",
+            "-m",
+            "wan2.7-r2v",
+            "--media",
+            "reference_image=https://example.com/a.png",
+            "--reference-voice",
+            "2=https://example.com/a.wav",
+        ],
+        ["waves", "--duration", "0"],
+    ],
+)
+@respx.mock
+def test_invalid_new_model_options_do_not_submit(runner, args):
+    result = runner.invoke(cli, ["--token", "test-token", "generate", *args])
+    assert result.exit_code == 2, result.output
+    assert not respx.calls
+
+
+@pytest.mark.parametrize("success", [False, True])
+@respx.mock
+def test_wait_polls_same_task_until_nested_result(runner, monkeypatch, success):
+    monkeypatch.setattr("wan_cli.commands.task.time.sleep", lambda _: None)
+    pending = {"id": "wan-job", "finished_at": None}
+    response = {"success": success}
+    if success:
+        response["data"] = {"video_url": "https://cdn.acedata.cloud/result.mp4"}
+    else:
+        response["error"] = {"code": "api_error"}
+    complete = {"id": "wan-job", "finished_at": 100.0, "response": response}
+    route = respx.post("https://api.acedata.cloud/wan/tasks").mock(
+        side_effect=[Response(200, json=pending), Response(200, json=complete)]
+    )
+    result = runner.invoke(cli, ["--token", "test-token", "wait", "wan-job", "--json"])
+    assert result.exit_code == (0 if success else 1), result.output
+    assert json.loads(result.output) == complete
+    assert [json.loads(c.request.content) for c in route.calls] == [
+        {"action": "retrieve", "id": "wan-job"},
+        {"action": "retrieve", "id": "wan-job"},
+    ]

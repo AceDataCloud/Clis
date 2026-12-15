@@ -44,7 +44,7 @@ class TestGlobalCommands:
         assert "--model" in result.output
 
     def test_model_inventory_includes_latest_glm_model(self):
-        assert GLM_MODELS[0] == "glm-5.3"
+        assert GLM_MODELS[:3] == ["glm-5.4", "glm-5.3-flash", "glm-5.3-flashx"]
         assert {"glm-4.5", "glm-4.5v"} <= set(GLM_MODELS)
 
 
@@ -72,17 +72,18 @@ class TestChatCommand:
         assert result.exit_code == 0
         assert "Paris" in result.output
 
+    @pytest.mark.parametrize("model", ["glm-5.4", "glm-5.3-flash", "glm-5.3-flashx", "glm-5-turbo"])
     @respx.mock
-    def test_chat_with_model(self, runner, mock_chat_response):
+    def test_chat_with_model(self, runner, mock_chat_response, model):
         route = respx.post("https://api.acedata.cloud/glm/chat/completions").mock(
             return_value=Response(200, json=mock_chat_response)
         )
         result = runner.invoke(
-            cli, ["--token", "test-token", "chat", "Hello", "-m", "glm-5-turbo", "--json"]
+            cli, ["--token", "test-token", "chat", "Hello", "-m", model, "--json"]
         )
         assert result.exit_code == 0
         body = json.loads(route.calls.last.request.content)
-        assert body["model"] == "glm-5-turbo"
+        assert body["model"] == model
 
     @respx.mock
     def test_chat_with_system_prompt(self, runner, mock_chat_response):
@@ -253,7 +254,7 @@ class TestInfoCommands:
     def test_models(self, runner):
         result = runner.invoke(cli, ["models"])
         assert result.exit_code == 0
-        assert "glm-5.3" in result.output
+        assert all(model in result.output for model in GLM_MODELS)
         assert "glm-5.2" in result.output
         assert "glm-5" in result.output
         assert "glm-5-turbo" in result.output

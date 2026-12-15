@@ -223,12 +223,15 @@ def test_invalid_reference_commands_never_contact_api(tmp_path):
 
 
 @respx.mock
-def test_assets_and_reference_generation():
-    url = "https://example.com/owned.mid"
+@pytest.mark.parametrize("asset_type, filename", [("midi", "owned.mid"), ("image", "owned.webp")])
+def test_assets_and_reference_generation(asset_type, filename):
+    url = f"https://example.com/{filename}"
     route = respx.post("https://api.acedata.cloud/acemusic/assets").mock(
         side_effect=[
             httpx.Response(202, json={"task_id": "job"}),
-            httpx.Response(200, json={"success": True, "data": {"id": "asset", "type": "midi"}}),
+            httpx.Response(
+                200, json={"success": True, "data": {"id": "asset", "type": asset_type}}
+            ),
             httpx.Response(200, json={"items": [], "count": 0}),
         ]
     )
@@ -237,7 +240,7 @@ def test_assets_and_reference_generation():
     )
     runner = CliRunner()
     for args in [
-        ["assets", "upload", url, "--type", "midi", "--idempotency-key", "upload"],
+        ["assets", "upload", url, "--type", asset_type, "--idempotency-key", "upload"],
         ["assets", "get", "asset"],
         ["assets", "list", "--type", "image", "--page", "2"],
         [
@@ -246,7 +249,7 @@ def test_assets_and_reference_generation():
             "--asset-id",
             "asset",
             "--asset-type",
-            "midi",
+            asset_type,
             "--idempotency-key",
             "song",
         ],
@@ -254,13 +257,21 @@ def test_assets_and_reference_generation():
         result = runner.invoke(cli, ["--token", "offline", *args])
         assert result.exit_code == 0, (result.output, result.exception)
     assert [json.loads(c.request.content) for c in route.calls] == [
-        {"action": "upload", "type": "midi", "url": url, "async": True},
+        {"action": "upload", "type": asset_type, "url": url, "async": True},
         {"action": "retrieve", "id": "asset"},
         {"action": "retrieve", "page": 2, "page_size": 20, "type": "image"},
     ]
     assert route.calls[0].request.headers["Idempotency-Key"] == "upload"
     assert song.calls[0].request.headers["Idempotency-Key"] == "song"
-    assert json.loads(song.calls[0].request.content)["asset_id"] == "asset"
+    assert json.loads(song.calls[0].request.content) == {
+        "action": "generate",
+        "model": "acemusic-v1.1",
+        "prompt": "folk",
+        "custom": False,
+        "asset_id": "asset",
+        "asset_type": asset_type,
+        "async": True,
+    }
     assert runner.invoke(cli, ["generate", "folk", "--asset-id", "asset"]).exit_code == 2
     assert (
         runner.invoke(
@@ -271,7 +282,7 @@ def test_assets_and_reference_generation():
                 "--asset-id",
                 "asset",
                 "--asset-type",
-                "midi",
+                asset_type,
                 "--model",
                 "acemusic-v1",
             ],

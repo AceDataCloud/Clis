@@ -119,6 +119,9 @@ def wait(
                 item = {}
 
             state = item.get("state", item.get("status", ""))
+            response = item.get("response") or {}
+            if item.get("finished_at") is not None and isinstance(response.get("success"), bool):
+                state = "completed" if response["success"] else "failed"
             if state in ("succeeded", "completed", "complete", "failed", "error"):
                 if output_json:
                     print_json(result)
@@ -128,6 +131,8 @@ def wait(
                     else:
                         print_success(f"Task {task_id} completed!")
                     print_task_result(result)
+                if state in ("failed", "error"):
+                    raise SystemExit(1)
                 return
 
             if not output_json:

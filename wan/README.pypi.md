@@ -9,79 +9,69 @@ A command-line tool for AI video generation using [Tongyi Wansiang](https://plat
 
 Generate AI videos directly from your terminal — no MCP client required.
 
-## Features
+## Quickstart
 
-- **Video Generation** — Generate videos from text prompts with multiple models
-- **Image-to-Video** — Create videos from reference images
-- **Multiple Models** — wan2.6-t2v, wan2.6-i2v, wan2.6-i2v-flash, wan2.6-r2v, wan3.0-video
-- **Task Management** — Query tasks, batch query, wait with polling
-- **Rich Output** — Beautiful terminal tables and panels via Rich
-- **JSON Mode** — Machine-readable output with `--json` for piping
+1. Sign in at [Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+2. Open **General application**, choosing **Initialize General Application** if needed.
+3. Click the **API KEY** copy button marked **1** below. Save the raw value in `ACEDATACLOUD_API_TOKEN` without `Bearer `.
 
-## Quick Start
+![Copy the General application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-### 1. Get API Token
-
-1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
-2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
-
-![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
-
-Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
-
-### 2. Install
+See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 
 ```bash
-# Install with pip
 pip install wan-cli
-
-# Or with uv (recommended)
-uv pip install wan-cli
-
-# Or from source
-git clone https://github.com/AceDataCloud/WanCli.git
-cd WanCli
-pip install -e .
+export ACEDATACLOUD_API_TOKEN='YOUR_API_KEY'
+wan generate "Astronauts shuttle from space to volcano" --model wan2.6-t2v --json
 ```
 
-### 3. Configure
+```json
+{
+  "state": "completed",
+  "prompt": "Astronauts shuttle from space to volcano",
+  "success": true,
+  "task_id": "5636d6ba-957f-475e-a98a-718a07ee89a6",
+  "video_id": "b4ef4c5e-9680-41c8-a678-0ce2ce6194de",
+  "video_url": "https://cdn.acedata.cloud/43a57990c0.mp4",
+  "video_width": 1552,
+  "video_height": 656,
+  "thumbnail_url": "https://cdn.acedata.cloud/4hfydw.jpg",
+  "thumbnail_width": 1552,
+  "thumbnail_height": 656
+}
+```
+
+Open the `video_url` in the documented synchronous result above. See the [video API reference (English)](https://platform.acedata.cloud/documents/wan-videos?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+
+## Wan 2.7 and Wan 2.6 Reference Flash
+
+These five models support `720P` (default) and `1080P`. Choose the exact public model ID:
+
+| Model | Input | Output duration |
+|---|---|---|
+| `wan2.7-t2v` | Prompt; optional `--audio-url` | 2–15 seconds |
+| `wan2.7-i2v` | `first_frame` or `first_clip`, optionally `last_frame`; `driving_audio` with first-frame input | 2–15 seconds |
+| `wan2.7-r2v` | Prompt and one to five `reference_image` or `reference_video` items; optional `first_frame` | 2–15 seconds, capped at 10 with video references |
+| `wan2.7-videoedit` | One `video` and up to four `reference_image` items | Omit or set `0` to keep the source length; use 2–10 seconds to trim |
+| `wan2.6-r2v-flash` | Prompt and one to five `reference_image` or `reference_video` items (up to three videos); use `--audio` or `--no-audio` to choose the audio tier | 2–10 seconds |
 
 ```bash
-# Set your API token
-export ACEDATACLOUD_API_TOKEN=your_token_here
-
-# Or use .env file
-cp .env.example .env
-# Edit .env with your token
+wan generate 'Sunlight on the ocean' -m wan2.7-t2v --duration 5 --resolution 720P
+wan image-to-video 'Pan left' -m wan2.7-i2v -i https://example.com/frame.png
+wan generate 'A slow walk through the park' -m wan2.7-r2v \
+  --media reference_image=https://example.com/character.png \
+  --reference-voice 1=https://example.com/voice.wav
+wan generate -m wan2.7-videoedit --media video=https://example.com/source.mp4 \
+  --duration 0 --audio-setting origin
 ```
 
-### 4. Use
-
-```bash
-# Generate a video from text
-wan generate "Astronauts shuttle from space to volcano"
-
-# Generate from reference image
-wan image-to-video "Animate this scene" -i https://example.com/photo.jpg
-
-# Check task status
-wan task <task-id>
-
-# Wait for completion
-wan wait <task-id> --interval 5
-
-# List available models
-wan models
-```
+`--reference-voice INDEX=URL` attaches an optional voice to the specified reference image or video in `wan2.7-r2v` (1-based media order). `--audio-setting origin` retains the source audio for video editing. For async submission, add `--async --json`, save the returned `task_id`, then use `wan wait "$TASK_ID" --json` to poll that same ID. Read the completed URL from `response.data.video_url` on the task record. Check pricing before submitting; reference and editing models can bill for input video seconds as well as output.
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `wan generate <prompt>` | Generate a video from a text prompt |
+| `wan generate [prompt]` | Generate or edit video; prompt optional for Wan 2.7 I2V and editing |
 | `wan image-to-video <prompt> -i <url>` | Generate a video from a reference image |
 | `wan task <task_id>` | Query a single task status |
 | `wan tasks <id1> <id2>...` | Query multiple tasks at once |
@@ -105,7 +95,7 @@ Most commands support:
 --json                        Output raw JSON (for piping/scripting)
 --model TEXT                  Wan model version (default: wan2.6-t2v)
 --resolution TEXT             Output resolution: 480P, 720P, 1080P
---duration TEXT               Duration in seconds: 2-30, or -1 for auto
+--duration TEXT               Model-specific duration; see wan generate --help
 --shot-type TEXT              Shot type: single, multi
 --audio/--no-audio            Whether the video has sound
 --prompt-extend/--no-prompt-extend  Enable prompt intelligent rewriting

@@ -156,8 +156,8 @@ def generate(
     "-a",
     "--aspect-ratio",
     type=click.Choice(ASPECT_RATIOS),
-    default=DEFAULT_ASPECT_RATIO,
-    help="Aspect ratio; auto infers a preset from the prompt, then the reference image.",
+    default=None,
+    help="Aspect ratio; omit for reference-guided framing. Use auto to infer a preset from the prompt.",
 )
 @click.option(
     "-r",
@@ -189,7 +189,7 @@ def edit(
     image_urls: tuple[str, ...],
     model: str,
     count: int,
-    aspect_ratio: str,
+    aspect_ratio: str | None,
     resolution: str | None,
     background: str | None,
     layers: bool,

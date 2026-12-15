@@ -222,8 +222,6 @@ openai-cli edit "Make the vase green" --image-url https://example.com/photo.jpg 
 openai-cli edit "Make the vase green" --image-file photo.png -m gpt-image-2.6-flare:official --quality max --output-format jpeg
 ```
 
-Legacy DALL-E quality options are unchanged: `dall-e-3` generation accepts `hd` or `standard`, and `dall-e-2` accepts `standard`.
-
 ## Nano Banana 2.1 images
 
 Use the public `nano-banana-2.1` model ID for generation or editing. There is no `nano-banana-2.1:official` variant; specify the model explicitly to use it instead of the existing default.
