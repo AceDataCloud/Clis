@@ -1,5 +1,5 @@
 [project]
-name = "magi-video-cli"
+name = "magi-cli"
 version = "0.1.0"
 description = "Generate MAGI-2 videos and retrieve existing tasks through Ace Data Cloud"
 requires-python = ">=3.10"
