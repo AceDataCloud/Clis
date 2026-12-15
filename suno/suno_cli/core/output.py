@@ -20,7 +20,14 @@ LEGACY_MODELS = [
     "chirp-v3-5",
     "chirp-v3-0",
 ]
-SUNO_MODELS = ["chirp-v6", "chirp-v6-wild", "chirp-v6-mini", "chirp-v6.1", "chirp-v6.1-wild", *LEGACY_MODELS]
+SUNO_MODELS = [
+    "chirp-v6",
+    "chirp-v6-wild",
+    "chirp-v6-mini",
+    "chirp-v6.1",
+    "chirp-v6.1-wild",
+    *LEGACY_MODELS,
+]
 
 DEFAULT_MODEL = "chirp-v6"
 
