@@ -239,9 +239,10 @@ Available ratios depend on the model. Nano Banana 3 also supports `1:4`, `4:1`, 
 
 `--aspect-ratio auto` works with both `generate` and `edit`. The API chooses
 the nearest supported preset from the prompt's ratio, orientation or layout.
-When no size can be inferred, generation uses its default frame and editing
-uses the nearest supported ratio to the first reference image. An explicit
-ratio takes precedence; the CLI's existing default remains `1:1`.
+When no ratio can be inferred, generation uses its default frame and editing
+uses reference-guided framing. Omitting the ratio on `edit` also lets every
+Nano Banana model choose framing from the input images. An explicit ratio
+such as `16:9` takes precedence. The CLI still defaults to `1:1` for `generate`.
 `--resolution` still controls 1K/2K/4K (or 8K with Nano Banana 3) independently.
 See the [image API guide (English)](https://platform.acedata.cloud/documents/nano-banana-images?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 

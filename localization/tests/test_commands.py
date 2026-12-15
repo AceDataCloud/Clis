@@ -101,17 +101,22 @@ class TestTranslateCommand:
                 "--locale",
                 "zh-CN",
                 "--model",
-                "gpt-4",
+                "gpt-4o-mini",
                 "--json",
             ],
         )
         assert result.exit_code == 0
         sent = json.loads(route.calls[0].request.content)
-        assert sent["input"] == {
-            "message.clickButton": {"message": "Please click button to apply"}
-        }
+        assert sent["input"] == {"message.clickButton": {"message": "Please click button to apply"}}
         assert sent["extension"] == "json"
-        assert sent["model"] == "gpt-4"
+        assert sent["model"] == "gpt-4o-mini"
+
+    @pytest.mark.parametrize("model", ["gpt-3.5", "gpt-4"])
+    @respx.mock
+    def test_translate_rejects_retired_model(self, runner, model):
+        result = runner.invoke(cli, ["translate", "Hello", "--locale", "zh-CN", "--model", model])
+        assert result.exit_code == 2
+        assert not respx.calls
 
     def test_translate_json_rejects_non_object_input(self, runner):
         result = runner.invoke(

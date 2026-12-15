@@ -49,7 +49,9 @@ def parse_input(value: str, extension: str) -> str | dict[str, Any]:
 
 @click.command()
 @click.argument("input_text", metavar="INPUT")
-@click.option("--locale", required=True, type=click.Choice(LOCALES), help="Localization Translate Locale.")
+@click.option(
+    "--locale", required=True, type=click.Choice(LOCALES), help="Localization Translate Locale."
+)
 @click.option(
     "--extension",
     default="md",
@@ -59,8 +61,8 @@ def parse_input(value: str, extension: str) -> str | dict[str, Any]:
 )
 @click.option(
     "--model",
-    type=click.Choice(("gpt-3.5", "gpt-4")),
-    help="Localization Translate Model.",
+    type=click.Choice(("gpt-4o-mini",)),
+    help="Translation model (API default: gpt-4o-mini).",
 )
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context

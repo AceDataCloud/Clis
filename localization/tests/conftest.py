@@ -34,6 +34,6 @@ def mock_translation_response():
                 "description": "Localization Translate Response 200 Example Data Message Clickbutton",
             }
         },
-        "model": "gpt-4",
+        "model": "gpt-4o-mini",
         "locale": "zh-CN",
     }

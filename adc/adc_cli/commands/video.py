@@ -73,6 +73,17 @@ def video(
         raise click.UsageError("--resolution is available for HappyHorse and Wan.")
     if service == "happyhorse" and resolution == "480P":
         raise click.UsageError("HappyHorse accepts 720P or 1080P for --resolution.")
+    if service == "wan" and model in {"wan2.7-t2v", "wan2.7-i2v"}:
+        if (model == "wan2.7-i2v") != bool(image_url):
+            raise click.UsageError("Supply --image-url for wan2.7-i2v, or omit it for wan2.7-t2v.")
+        if resolution == "480P" or duration is not None and not 2 <= duration <= 15:
+            raise click.UsageError(
+                "Wan 2.7 text/frame generation supports 720P or 1080P and 2–15 seconds."
+            )
+    if service == "wan" and model in {"wan2.6-r2v-flash", "wan2.7-r2v", "wan2.7-videoedit"}:
+        raise click.UsageError(
+            "Use wan generate with --media for Wan reference or video editing models."
+        )
     if service in NATIVE_VIDEO_SERVICES and loop:
         raise click.UsageError(f"--loop is unavailable with --service {service}.")
     if service in VIDEO_VARIANTS and duration is not None and not duration.is_integer():
@@ -100,7 +111,13 @@ def video(
                     "async": True,
                 },
             )
-        elif service == "wan" and model in ("happywan", "happywan-prime", "wan3.0-video-prime"):
+        elif service == "wan" and model in (
+            "happywan",
+            "happywan-prime",
+            "wan3.0-video-prime",
+            "wan2.7-t2v",
+            "wan2.7-i2v",
+        ):
             result = client.request(
                 "/wan/videos",
                 {

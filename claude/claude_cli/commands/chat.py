@@ -209,7 +209,7 @@ def chat(
     \b
     Examples:
       claude chat "What is the capital of France?"
-      claude chat "Explain quantum computing" -m claude-3-5-sonnet-20241022
+      claude chat "Explain quantum computing" -m claude-sonnet-4-6
       claude chat "Write a poem" --temperature 0.9
       claude chat "Summarize this" -s "You are a concise summarizer"
     """

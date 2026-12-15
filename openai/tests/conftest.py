@@ -136,7 +136,7 @@ def mock_task_response():
         "finished_at": 1763142637.404,
         "elapsed": 29.437,
         "request": {
-            "model": "gpt-image-1",
+            "model": "gpt-image-2",
             "prompt": "A cat sitting on a table",
             "callback_url": "https://your.server/callback",
         },

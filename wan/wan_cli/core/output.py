@@ -16,6 +16,11 @@ WAN_MODELS = [
     "wan2.6-i2v",
     "wan2.6-i2v-flash",
     "wan2.6-r2v",
+    "wan2.6-r2v-flash",
+    "wan2.7-t2v",
+    "wan2.7-i2v",
+    "wan2.7-r2v",
+    "wan2.7-videoedit",
     "wan3.0-video",
     "happywan",
     "happywan-prime",
@@ -38,7 +43,7 @@ SHOT_TYPES = [
 ]
 
 # Available durations (seconds)
-DURATIONS = [-1, *range(2, 46)]
+DURATIONS = [-1, 0, *range(2, 46)]
 
 
 def print_json(data: Any) -> None:
@@ -124,6 +129,12 @@ def print_task_result(data: dict[str, Any]) -> None:
         for key in ["id", "status", "state", "video_url", "model_name", "created_at"]:
             if tasks.get(key):
                 table.add_row(key.replace("_", " ").title(), str(tasks[key]))
+        response = tasks.get("response") or {}
+        media = response.get("data") or {}
+        if isinstance(media, dict) and media.get("video_url"):
+            table.add_row("Video URL", media["video_url"])
+        if response.get("error"):
+            table.add_row("Error", str(response["error"]))
 
         console.print(table)
 
@@ -155,6 +166,11 @@ def print_models() -> None:
         "Reference-to-Video",
         "Reference video-to-video generation",
     )
+    table.add_row("wan2.6-r2v-flash", "Reference-to-Video", "2–10 seconds")
+    table.add_row("wan2.7-t2v", "Text-to-Video", "2–15 seconds")
+    table.add_row("wan2.7-i2v", "Image-to-Video", "First frame or clip; 2–15 seconds")
+    table.add_row("wan2.7-r2v", "Reference-to-Video", "Up to 10 seconds with reference video")
+    table.add_row("wan2.7-videoedit", "Video Edit", "Trim or retain source duration")
     table.add_row(
         "wan3.0-video",
         "Video Generation",

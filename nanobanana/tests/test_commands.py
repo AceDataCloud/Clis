@@ -169,7 +169,7 @@ class TestImageCommands:
             "prompt": "Separate the subject",
             "model": "nano-banana-3",
             "resolution": "8K",
-            "aspect_ratio": "1:1",
+            **({"aspect_ratio": "1:1"} if command == "generate" else {}),
             "count": 1,
             "async": False,
             **({"image_urls": ["https://example.com/ref.png"]} if command == "edit" else {}),
@@ -257,7 +257,10 @@ class TestImageCommands:
         assert result.exit_code == 0, result.output
         body = json.loads(route.calls.last.request.content)
         assert body["action"] == command
-        assert body["aspect_ratio"] == (ratio or "1:1")
+        if command == "edit" and ratio is None:
+            assert "aspect_ratio" not in body
+        else:
+            assert body["aspect_ratio"] == (ratio or "1:1")
         if command == "edit":
             assert body["image_urls"] == ["https://example.com/photo.jpg"]
 

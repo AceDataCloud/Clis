@@ -471,3 +471,21 @@ def test_happywan_image_url_uses_typed_frame(model):
     assert body["duration"] == 30 and body["model"] == model
     assert body["media"] == [{"type": "first_frame", "url": "https://example.com/boat.png"}]
     assert "image_url" not in body and "action" not in body
+
+
+@pytest.mark.parametrize("image", [None, "https://example.com/frame.png"])
+@respx.mock
+def test_wan27_uses_public_model_and_typed_first_frame(image):
+    route = respx.post(BASE + "/wan/videos").mock(
+        return_value=httpx.Response(200, json={"task_id": "wan-job"})
+    )
+    model = "wan2.7-i2v" if image else "wan2.7-t2v"
+    args = ["--image-url", image] if image else []
+    result = run("video", "pan left", "--service", "wan", "--model", model, *args)
+    assert result.exit_code == 0, result.output
+    assert json.loads(route.calls.last.request.content) == {
+        "model": model,
+        "prompt": "pan left",
+        "async": True,
+        **({"media": [{"type": "first_frame", "url": image}]} if image else {}),
+    }

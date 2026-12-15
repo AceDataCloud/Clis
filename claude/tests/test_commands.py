@@ -57,6 +57,9 @@ class TestGlobalCommands:
             "gpt-6-sol",
             "gpt-6-luna",
             "gpt-6-astra",
+            "glm-5.4",
+            "glm-5.3-flash",
+            "glm-5.3-flashx",
             "glm-5.3",
             "glm-5.2",
             "glm-5.1",
@@ -92,6 +95,9 @@ class TestGlobalCommands:
             "gpt-5.6-sol-fast",
             "claude-sonnet-5-5",
             "gpt-6.1-terra",
+            "glm-5.4",
+            "glm-5.3-flash",
+            "glm-5.3-flashx",
             "glm-5.3",
             "gemini-3.6-flash",
             "gpt-6.3-astra",
@@ -188,10 +194,11 @@ class TestGlobalCommands:
         assert result.exit_code == 0
 
     @pytest.mark.parametrize("command", ["chat", "messages", "count-tokens"])
-    def test_commands_reject_removed_model(self, runner, command):
+    @pytest.mark.parametrize("model", ["claude-3-opus-20240229", "claude-3-5-haiku-20241022"])
+    def test_commands_reject_removed_model(self, runner, command, model):
         result = runner.invoke(
             cli,
-            [command, "Hello", "--model", "claude-3-opus-20240229"],
+            [command, "Hello", "--model", model],
         )
         assert result.exit_code != 0
 
@@ -254,7 +261,7 @@ class TestChatCommands:
         assert "tool_choice" not in request_body
 
     @pytest.mark.parametrize(
-        "model", ["claude-3-5-haiku-20241022", "claude-opus-5-5", "claude-sonnet-5-5"]
+        "model", ["claude-haiku-4-5-20251001", "claude-opus-5-5", "claude-sonnet-5-5"]
     )
     @respx.mock
     def test_chat_streams_server_sent_events(self, runner, model):
@@ -624,12 +631,12 @@ class TestCountTokensCommands:
                 "count-tokens",
                 "Hello",
                 "-m",
-                "claude-3-5-sonnet-20241022",
+                "claude-sonnet-4-6",
             ],
         )
         assert result.exit_code == 0
         request_body = json.loads(route.calls[0].request.content)
-        assert request_body["model"] == "claude-3-5-sonnet-20241022"
+        assert request_body["model"] == "claude-sonnet-4-6"
 
     @respx.mock
     def test_count_tokens_rejects_fable_52_without_request(self, runner):

@@ -2,33 +2,47 @@
 
 A command-line tool for GLM chat completions via [AceDataCloud](https://platform.acedata.cloud?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 
-## Get your Ace Data Cloud API key
+## Quickstart
 
-1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
-2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+1. Sign in at [Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+2. Open **General application**, choosing **Initialize General Application** if needed.
+3. Click the **API KEY** copy button marked **1** below and save the raw value in `ACEDATACLOUD_API_TOKEN` without `Bearer `.
 
-![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Copy the General application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
-
-## Installation
+See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 
 ```bash
 pip install glm-pro-cli
+export ACEDATACLOUD_API_TOKEN='YOUR_API_KEY'
+glm chat "hello" --model glm-5.2 --json
 ```
 
-## Quick Start
-
-```bash
-export ACEDATACLOUD_API_TOKEN=your_token
-
-glm chat "What is the capital of France?"
-glm chat "Explain AI" -m glm-5.3
-glm models
+```json
+{
+  "id": "msg_202604262252030313862701a04e33",
+  "model": "glm-5.2",
+  "object": "chat.completion",
+  "created": 1777215124,
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Hello! 👋 How can I assist you today?"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10,
+    "completion_tokens": 23,
+    "total_tokens": 33
+  }
+}
 ```
+
+Read `choices[0].message.content` for the reply. See the [GLM API documentation (English)](https://platform.acedata.cloud/documents/glm-chat-completions?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 
 ## Commands
 
@@ -50,7 +64,10 @@ glm models
 
 | Model | Notes |
 |-------|-------|
-| `glm-5.3` | Latest GLM release |
+| `glm-5.4` | Flagship for reasoning and coding |
+| `glm-5.3-flash` | Low-cost text and image chat |
+| `glm-5.3-flashx` | FlashX text and image chat |
+| `glm-5.3` | GLM-5 reasoning model |
 | `glm-5.2` | GLM-5 series |
 | `glm-5` | GLM-5 base model |
 | `glm-5-turbo` | GLM-5 Turbo |
