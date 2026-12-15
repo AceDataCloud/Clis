@@ -255,3 +255,11 @@ MIT
 Use `adc video "A paper boat on a pond" --service wan --model happywan --resolution 480P --duration 2 --json`. Add `--image-url` to supply a first frame. The dedicated Wan CLI also exposes editing, extension and last-frame options.
 
 Choose `happywan-prime` for accelerated HappyWan or `wan3.0-video-prime` for accelerated Wan 3. Prime retains the input contract of its family; task results include actual usage and cost.
+
+### Wan 2.7 and reference Flash
+
+Use `wan2.7-t2v`, `wan2.7-i2v`, `wan2.7-r2v`, `wan2.7-videoedit`, or `wan2.6-r2v-flash` at 720P or 1080P. Supply typed media for frames, references, or editing.
+
+```bash
+adc video "Keep the camera angle" --service wan -m wan2.7-videoedit --media video=https://example.com/input.mp4
+```

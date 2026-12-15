@@ -471,3 +471,28 @@ def test_happywan_image_url_uses_typed_frame(model):
     assert body["duration"] == 30 and body["model"] == model
     assert body["media"] == [{"type": "first_frame", "url": "https://example.com/boat.png"}]
     assert "image_url" not in body and "action" not in body
+
+
+@respx.mock
+def test_wan_videoedit_preserves_source_media_and_auto_duration():
+    route = respx.post(BASE + "/wan/videos").mock(
+        return_value=httpx.Response(200, json={"task_id": "test"})
+    )
+    result = run(
+        "video",
+        "Keep the camera angle",
+        "--service",
+        "wan",
+        "-m",
+        "wan2.7-videoedit",
+        "--media",
+        "video=https://media.test/source",
+        "--json",
+    )
+    assert result.exit_code == 0, result.output
+    assert json.loads(route.calls.last.request.content) == {
+        "model": "wan2.7-videoedit",
+        "prompt": "Keep the camera angle",
+        "media": [{"type": "video", "url": "https://media.test/source"}],
+        "async": True,
+    }

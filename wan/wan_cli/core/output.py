@@ -10,8 +10,17 @@ from rich.table import Table
 
 console = Console()
 
+WAN_MEDIA_MODELS = {
+    "wan2.6-r2v-flash": "Optional audio; image and video references",
+    "wan2.7-t2v": "Text to video",
+    "wan2.7-i2v": "Frames and clip continuation",
+    "wan2.7-r2v": "Image and video references",
+    "wan2.7-videoedit": "Edit a source video",
+}
+
 # Available models
 WAN_MODELS = [
+    *WAN_MEDIA_MODELS,
     "wan2.6-t2v",
     "wan2.6-i2v",
     "wan2.6-i2v-flash",
@@ -38,7 +47,7 @@ SHOT_TYPES = [
 ]
 
 # Available durations (seconds)
-DURATIONS = [-1, *range(2, 46)]
+DURATIONS = [-1, 0, *range(2, 46)]
 
 
 def print_json(data: Any) -> None:
@@ -61,7 +70,9 @@ def print_video_result(data: dict[str, Any]) -> None:
     task_id = data.get("task_id", "N/A")
     trace_id = data.get("trace_id", "N/A")
     items = data.get("data")
-    if items is None:
+    if isinstance(items, dict):
+        items = [items]
+    elif items is None:
         items = [data]
 
     console.print(
@@ -164,5 +175,7 @@ def print_models() -> None:
     table.add_row("happywan", "All-in-One", "2–45 seconds, edit and extend")
     table.add_row("happywan-prime", "All-in-One", "2–45 seconds, accelerated HappyWan")
     table.add_row("wan3.0-video-prime", "All-in-One", "2–30 seconds, actual serving rate billed")
+    for model, detail in WAN_MEDIA_MODELS.items():
+        table.add_row(model, "Video", detail)
     console.print(table)
     console.print(f"\n[dim]Default model: {DEFAULT_MODEL}[/dim]")

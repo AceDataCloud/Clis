@@ -9,6 +9,7 @@ from wan_cli.core.output import (
     DURATIONS,
     RESOLUTIONS,
     SHOT_TYPES,
+    WAN_MEDIA_MODELS,
     WAN_MODELS,
     print_error,
     print_json,
@@ -23,6 +24,9 @@ MEDIA_TYPES = [
     "reference_audio",
     "file",
     "link",
+    "first_clip",
+    "driving_audio",
+    "video",
 ]
 
 RATIOS = [
@@ -59,6 +63,24 @@ def model_options(
     payload: dict[str, object], mode: str | None, output_format: str | None, last_frame: bool
 ) -> None:
     model = payload["model"]
+    if model in WAN_MEDIA_MODELS:
+        if mode or output_format or last_frame:
+            raise click.UsageError("These options require HappyWan.")
+        payload.pop("action", None)
+        frame = payload.pop("image_url", None)
+        references = payload.pop("reference_video_urls", None) or []
+        media = list(payload.get("media") or [])  # type: ignore[arg-type]
+        if frame:
+            role = "first_frame" if model == "wan2.7-i2v" else "reference_image"
+            media.insert(0, {"type": role, "url": frame})
+        media.extend({"type": "reference_video", "url": url} for url in references)  # type: ignore[union-attr]
+        if media:
+            payload["media"] = media
+        if payload.get("duration") == 0 and model != "wan2.7-videoedit":
+            raise click.UsageError("Duration 0 keeps the source length for video editing only.")
+        return
+    if payload.get("duration") == 0:
+        raise click.UsageError("Duration 0 is available for Wan 2.7 video editing.")
     if model in ("wan3.0-video-prime", "happywan", "happywan-prime"):
         payload.pop("action", None)
         if frame := payload.pop("image_url", None):
