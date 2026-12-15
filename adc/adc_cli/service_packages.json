@@ -549,18 +549,18 @@
     },
     {
       "slug": "magi",
-      "label": "MAGI-2 Video",
-      "brand": "MAGI Video by Ace Data Cloud",
+      "label": "MAGI",
+      "brand": "MAGI by Ace Data Cloud",
       "search_terms": [
         "magi",
         "magi-2",
         "magi video"
       ],
       "cli_directory": "magi",
-      "cli_package": "magi-video-cli",
+      "cli_package": "magi-cli",
       "cli_command": "magi",
       "cli_published": false,
-      "cli_repo": null,
+      "cli_repo": "https://github.com/AceDataCloud/MagiCli",
       "mcp_package": "mcp-magi",
       "mcp_published": false,
       "mcp_repo": null,
