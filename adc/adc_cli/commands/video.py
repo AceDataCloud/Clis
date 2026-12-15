@@ -10,6 +10,13 @@ VIDEO_VARIANTS = {
     "happyhorse": (("generate", "happyhorse-1.1-t2v"), ("image_to_video", "happyhorse-1.1-i2v")),
     "wan": (("text2video", "wan2.6-t2v"), ("image2video", "wan2.6-i2v")),
 }
+WAN_MEDIA_MODELS = {
+    "wan2.6-r2v-flash",
+    "wan2.7-t2v",
+    "wan2.7-i2v",
+    "wan2.7-r2v",
+    "wan2.7-videoedit",
+}
 NATIVE_VIDEO_SERVICES = ("kling", *VIDEO_VARIANTS)
 
 
@@ -34,6 +41,7 @@ NATIVE_VIDEO_SERVICES = ("kling", *VIDEO_VARIANTS)
     type=click.Choice(["480P", "720P", "1080P"], case_sensitive=False),
     help="HappyHorse or Wan resolution. HappyHorse supports 720P and 1080P.",
 )
+@click.option("--media", multiple=True, help="Wan 2.7 / reference Flash media, repeat TYPE=URL.")
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def video(
@@ -47,6 +55,7 @@ def video(
     duration: float | None,
     image_url: str | None,
     resolution: str | None,
+    media: tuple[str, ...],
     output_json: bool,
 ) -> None:
     """Generate a video using AI.
@@ -77,6 +86,8 @@ def video(
         raise click.UsageError(f"--loop is unavailable with --service {service}.")
     if service in VIDEO_VARIANTS and duration is not None and not duration.is_integer():
         raise click.UsageError("--duration must be a whole number for HappyHorse and Wan.")
+    if media and (service != "wan" or model not in WAN_MEDIA_MODELS):
+        raise click.UsageError("--media requires a Wan 2.7 or reference Flash model.")
     client = get_client(ctx.obj.get("token"))
     try:
         payload: dict[str, object] = {
@@ -99,6 +110,28 @@ def video(
                     "start_image_url": image_url,
                     "async": True,
                 },
+            )
+        elif service == "wan" and model in WAN_MEDIA_MODELS:
+            assets = []
+            if image_url:
+                role = "first_frame" if model == "wan2.7-i2v" else "reference_image"
+                assets.append({"type": role, "url": image_url})
+            for entry in media:
+                role, separator, url = entry.partition("=")
+                if not role or not separator or not url:
+                    raise click.UsageError("Use --media TYPE=URL.")
+                assets.append({"type": role, "url": url})
+            request = {
+                "model": model,
+                "prompt": prompt,
+                "async": True,
+                "resolution": resolution,
+                "duration": int(duration) if duration is not None else None,
+                "ratio": aspect_ratio,
+                "media": assets or None,
+            }
+            result = client.request(
+                "/wan/videos", {k: v for k, v in request.items() if v is not None}
             )
         elif service == "wan" and model in ("happywan", "happywan-prime", "wan3.0-video-prime"):
             result = client.request(
