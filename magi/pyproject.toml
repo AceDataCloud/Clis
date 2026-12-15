@@ -12,6 +12,7 @@ dev = ["ruff"]
 test = ["pytest", "pytest-cov"]
 
 [project.scripts]
+magi-cli = "magi_cli.main:cli"
 magi = "magi_cli.main:cli"
 
 [build-system]
