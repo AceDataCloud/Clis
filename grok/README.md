@@ -8,24 +8,41 @@ A command-line tool for Grok chat completions and video generation through the A
 python -m pip install "git+https://github.com/AceDataCloud/Clis.git#subdirectory=grok"
 ```
 
-## Quick Start
+## Quickstart
+
+1. Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+2. Open **General application**. If it does not exist yet, choose **Initialize General Application**.
+3. Under **API KEY**, click the copy button marked **1** below. Use the raw key, without a `Bearer ` prefix.
+
+![Copy the General application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and [current Grok pricing](https://platform.acedata.cloud/services/grok?tab=pricing&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+
+Generate a six-second video and wait for the result:
 
 ```bash
-# Set your API token
 export ACEDATACLOUD_API_TOKEN=your_token
 
-# Chat with Grok
-grok chat "What is the capital of France?"
-
-# Generate a video
-grok video "A sunset over the ocean"
-
-# Check a task status
-grok task <task_id>
-
-# Wait for a task to complete
-grok wait <task_id>
+grok video "A cinematic shot of a kitten chasing a butterfly in a sunlit garden" \
+  --model grok-imagine-video-1.5-fast:reverse --resolution 480p --duration 6 --json
 ```
+
+```json
+{
+  "success": true,
+  "task_id": "b8976e18-32dc-4718-9ed8-1ea090fcb6ea",
+  "trace_id": "fb751e1e-4705-49ea-9fd4-5024b7865ea2",
+  "data": [
+    {
+      "id": "grok-imagine-video-1.5-fast:reverse:41eb9a5f-3b2d-4d1e-9f5a-6c2f1a0b9e77",
+      "video_url": "https://cdn.acedata.cloud/c8cbf53aa0.mp4",
+      "state": "succeeded"
+    }
+  ]
+}
+```
+
+Open `data[0].video_url` to play the generated video.
 
 ## Commands
 
@@ -77,6 +94,15 @@ Options:
 - `--async`: Submit asynchronously
 - `--json`: Output raw JSON
 
+#### Video pricing
+
+| Model | Billing |
+| --- | --- |
+| `grok-imagine-video-1.5-fast:reverse` (default) | 0.77 Credits per video for 6–10 seconds, 1.97 for 11–20 seconds, and 3.06 for 21–30 seconds, regardless of resolution. |
+| `grok-imagine-video:reverse` | 0.126 Credits per output second (1.26 Credits for 10 seconds). |
+
+See the [Grok Videos API reference (English)](https://platform.acedata.cloud/documents/grok-videos?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) for model limits and other billing details.
+
 ### `task`
 
 Query a single task status.
@@ -117,18 +143,6 @@ Show current configuration.
 grok config
 ```
 
-## Authentication
+## Optional: use a separate API credential
 
-Set your API token via environment variable:
-
-```bash
-export ACEDATACLOUD_API_TOKEN=your_token
-```
-
-Or pass it directly:
-
-```bash
-grok --token your_token chat "Hello"
-```
-
-Get your API token at https://platform.acedata.cloud
+For independent expiration or revocation, create a credential under **General application → Keys / Manage Keys → Create**. Allow video generation and, if you submit jobs asynchronously, task retrieval. Set `ACEDATACLOUD_API_TOKEN` to the new raw key. A separate credential is not required if you use the General application key.
