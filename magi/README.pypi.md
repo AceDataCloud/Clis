@@ -73,6 +73,10 @@ magi task "$TASK_ID"
 
 Open or download `response.data.video_url`. The documented example above points to an archived copy of the sample. If `response.success` is `false`, inspect `response.error` instead.
 
+## Credits and billing
+
+MAGI video generation has a **26.4-Credit reservation** at submission, based on the 30-second maximum. This is not the final charge: completed videos still have a list price of **0.88 Credits per billed second**. Check `response.cost.amount` in the completed task for the actual charge. Task queries remain free.
+
 ## More options
 
 - `magi wait "$TASK_ID"` polls the original task and prints the MP4 URL. If the wait times out, resume it using the same ID. Keep the receipt and trace ID rather than resubmitting after an ambiguous timeout.
