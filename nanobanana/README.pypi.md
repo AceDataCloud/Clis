@@ -203,6 +203,8 @@ Specify `-m nano-banana-2.1` or `-m nano-banana-3` explicitly; the default remai
 
 Nano Banana 3 costs **0.28 Credits per successful image** at 1K or 2K, **0.44 Credits** at 4K and **0.71 Credits** at 8K. Nano Banana 2 costs 0.28 Credits at 1K/2K and 0.33 Credits at 4K. `--count` accepts 1–4 (default 1); partial success returns only successful images in `data` and charges for that successful count, not the requested count. Check [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) before submitting.
 
+When `generate` or `edit` uses the base `nano-banana` model, the platform configures a **0.35-Credit reservation** per request. It is not a per-image price or an extra charge; final billing still depends on successful images.
+
 ## Nano Banana 3 transparency and layers
 
 Select `--model nano-banana-3` explicitly. Add `--background transparent` to `generate` or `edit` for an alpha-channel PNG; `auto` lets the model choose and `opaque` requests an opaque background.
