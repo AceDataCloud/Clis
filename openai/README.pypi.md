@@ -187,7 +187,7 @@ openai-cli chat "Compare these options" --model gpt-6.1-terra --reasoning-effort
 
 ## Chat and Responses billing
 
-Accepted compatible-model requests are billed for the selected model's input, output and cache usage, not a fixed fee per request. Switching between Chat Completions and Responses does not change this to per-request billing. Check current model prices in the console and the returned `usage.cost` for the charge; billing support alone does not establish model availability or account access.
+Accepted compatible-model requests are billed for the selected model's input, output and cache usage, not a fixed fee per request. When Credits reservations are enabled, both `chat` and `response` have a configured initial hold of **0.1 Credits** per request. Check current model prices in the console and the returned `usage.cost` for the final charge; billing support alone does not establish model availability or account access.
 
 For Chat Completions, `usage.prompt_tokens` includes cached tokens. Responses input totals also include reported cached tokens. Reported cache usage is settled at the corresponding cache price, so do not add cached tokens to these input totals again.
 
@@ -212,7 +212,7 @@ For GPT Image 2.6, use `gpt-image-2.6-flare` or `gpt-image-2.6-sunburst`, option
 
 GPT Image 2/2.5 unsuffixed models and their `:reverse` aliases have a base rate of 0.19 Credits per successful image; GPT Image 2.6 unsuffixed models and their `:reverse` aliases have a base rate of 0.22 Credits per successful image. Returned token statistics do not change this per-image billing. Account discounts and final charges follow current pricing and usage records. GPT Image 2/2.5 availability recovery may use GPT Image 2.5 Flare without changing the requested model or per-image billing.
 
-For `edit --model gpt-image-2`, the platform configures a **0.22-Credit reservation** per request. This is separate from the **0.19 Credits per successful image** base rate for that model. The reservation change is for edits, not the `image` generation command.
+When Credits reservations are enabled, the initial hold for `--model gpt-image-2` is **0.5 Credits** per `image` request and **0.22 Credits** per `edit` request. These holds do not change the **0.19 Credits per successful image** base rate for that model.
 
 `:official` requests are billed on actual token usage, not a fixed per-image charge; 2.6 uses the same token rates as 2.5. Generation meters text input and image output; editing also meters reference-image input. Size and quality affect token usage, and pre-request prices are estimates. These models support `-n 1`–`10`; official usage is aggregated across the response, not multiplied by `n` again. Use URL responses for multiple images because `--response-format b64_json` supports only one.
 

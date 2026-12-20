@@ -75,7 +75,7 @@ Open or download `response.data.video_url`. The documented example above points 
 
 ## Credits and billing
 
-MAGI video generation has a **26.4-Credit reservation** at submission, based on the 30-second maximum. This is not the final charge: completed videos still have a list price of **0.88 Credits per billed second**. Check `response.cost.amount` in the completed task for the actual charge. Task queries remain free.
+When Credits reservations are enabled, MAGI video generation holds **6 Credits** at submission. The hold is not a cap on the final charge: the list price remains **0.88 Credits per billed second** (26.4 Credits for 30 seconds). Check `response.cost.amount` in the completed task for the actual charge. Task queries remain free.
 
 ## More options
 
