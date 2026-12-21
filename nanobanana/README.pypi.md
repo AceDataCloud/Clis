@@ -205,6 +205,10 @@ Nano Banana 3 costs **0.28 Credits per successful image** at 1K or 2K, **0.44 Cr
 
 When `generate` or `edit` uses the base `nano-banana` model, the platform configures a **0.35-Credit reservation** per request. It is not a per-image price or an extra charge; final billing still depends on successful images.
 
+## Using the Gemini native API instead
+
+All six Nano Banana models can also generate or edit images using Gemini `generateContent`. Use the Gemini model ID in the request path, not the Nano Banana Images alias: for example, `nano-banana-3` becomes `gemini-nano-banana-3` on that endpoint. Gemini takes text and reference images in `contents[].parts` and returns image bytes in `candidates[].content.parts[].inlineData` instead of `data[].image_url`. See the [Gemini native API guide (English)](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) for model IDs and sizes.
+
 ## Nano Banana 3 transparency and layers
 
 Select `--model nano-banana-3` explicitly. Add `--background transparent` to `generate` or `edit` for an alpha-channel PNG; `auto` lets the model choose and `opaque` requests an opaque background.

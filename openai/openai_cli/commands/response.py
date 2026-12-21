@@ -68,12 +68,6 @@ from openai_cli.core.output import (
     "--stream", is_flag=True, default=False, help="Print raw server-sent response events."
 )
 @click.option(
-    "--background",
-    is_flag=True,
-    default=False,
-    help="Run the response in the background.",
-)
-@click.option(
     "--max-output-tokens",
     default=None,
     type=click.IntRange(min=1),
@@ -134,7 +128,6 @@ def response(
     tool_choice: str | None,
     include_fields: tuple[str, ...],
     stream: bool,
-    background: bool,
     max_output_tokens: int | None,
     parallel_tool_calls: bool | None,
     reasoning: str | None,
@@ -176,7 +169,6 @@ def response(
         "max_output_tokens": max_output_tokens,
         "n": count,
         "response_format": parsed_response_format,
-        "background": background if background else None,
         "parallel_tool_calls": parallel_tool_calls,
         "reasoning": parsed_reasoning,
         "text": parsed_text,

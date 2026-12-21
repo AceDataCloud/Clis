@@ -82,6 +82,15 @@ class TestGlobalCommands:
         result = runner.invoke(cli, ["response", "--help"])
         assert result.exit_code == 0
         assert "PROMPT" in result.output
+        assert "--background" not in result.output
+
+    @respx.mock
+    def test_response_rejects_background_without_sending_request(self, runner):
+        result = runner.invoke(cli, ["--token", "test-token", "response", "Hello", "--background"])
+        assert result.exit_code == 2
+        assert "No such option" in result.output
+        assert "--background" in result.output
+        assert not respx.calls
 
     def test_speech_help(self, runner):
         result = runner.invoke(cli, ["speech", "--help"])

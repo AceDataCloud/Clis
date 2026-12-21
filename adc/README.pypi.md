@@ -105,23 +105,18 @@ adc wait TASK_ID --service wan --json
 
 `adc wait` exits nonzero when the task fails or finishes without a video. Explore advanced reference and editing options in the [HappyHorse CLI](https://github.com/AceDataCloud/HappyHorseCli) and [Wan CLI](https://github.com/AceDataCloud/WanCli).
 
-## Trial accounts and overlapping requests
+## Concurrent requests and balance
 
-If your account has never completed a paid recharge or received an administrator's
-manual credit addition, run only one billable request at a time across all API keys
-and services. Rewards, redemption cards and transferred credits do not remove this
-account-wide limit. The read-only user flag `has_recharged` is managed by the
-platform, not a CLI setting; eligible accounts still follow normal balance and key
-usage checks.
+Trial accounts can submit concurrent requests, subject to balance, API key quota
+and endpoint rate limits. On pay-as-you-go requests that reserve Credits, the
+hold reduces the balance available to other requests until settlement. See the
+[application balance guide (English)](https://platform.acedata.cloud/documents/platform-application-consume-global?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 
-HTTP 429 `too_many_requests` can mean another request is still running. The CLI
-reports the API error and exits nonzero without automatically retrying. Asynchronous
-acceptance does not release the slot: save the original `task_id` and use
-`adc task TASK_ID --service SERVICE` or `adc wait TASK_ID --service SERVICE` until
-its final result before starting another generation. Free task polling remains
-available. A disconnect or proxy timeout does not cancel the task; if it has no
-terminal result for an extended period, retain its `trace_id` and contact support
-instead of blindly resubmitting. Trial access and usage-based billing are unchanged.
+On HTTP 429 `too_many_requests`, reduce the request rate. The CLI exits nonzero
+without automatically retrying. An accepted task can keep running after a
+disconnect or proxy timeout. Use `adc task TASK_ID --service SERVICE` or
+`adc wait TASK_ID --service SERVICE` to check the original task before resubmitting.
+If it remains unsettled, retain its `trace_id` and contact support.
 
 ## Configuration
 
