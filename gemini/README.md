@@ -2,11 +2,6 @@
 
 A command-line tool for Gemini AI via [AceDataCloud](https://platform.acedata.cloud).
 
-## Omni 1.2 Flash video
-
-Generate a three-second clip with `gemini generate "A blue paper boat" --model omni-1.2-flash --resolution 720p --duration 3`. Use `video-to-video --mode edit` with a source video to edit it or `--mode extend --duration 3` to append three seconds. The 360p, 720p/1080p and 4K rates are 0.40, 0.65 and 1.30 Credits per second.
-
-
 ## Installation
 
 ```bash
@@ -93,12 +88,42 @@ This is an excerpt of the Backend's documented response, omitting usage details;
 | `gemini-2.5-flash` | Gemini 2.5 Flash (default) |
 | `gemini-2.5-flash-lite` | Gemini 2.5 Flash Lite |
 
-> Image-generating models (`gemini-*-image`) are not available on the chat
-> endpoint. Use the native `/v1/models/{model}:generateContent` API for
-> image generation.
-
 The native `generate-content` and `stream-generate-content` commands default to the stable
 `v1` API. Add `--api-version v1beta` to either command to use the beta endpoint.
+
+## Native image generation and editing
+
+Use `gemini generate-content` for these models, not `gemini chat` or the video
+commands. Use the exact Gemini model ID, not an alias from Nano Banana Images.
+
+| Model | Gemini model ID | Supported image sizes | SSE streaming |
+|---|---|---|---|
+| Nano Banana | `gemini-2.5-flash-image` | 1K | Yes |
+| Nano Banana 2 | `gemini-3.1-flash-image` | 512px, 1K, 2K, 4K | Yes |
+| Nano Banana Pro | `gemini-3-pro-image` | 1K, 2K, 4K | Yes |
+| Nano Banana 2 Lite | `gemini-3.1-flash-lite-image` | 1K | No |
+| Nano Banana 2.1 | `gemini-nano-banana-2.1` | 1K, 2K, 4K | No |
+| Nano Banana 3 | `gemini-nano-banana-3` | 1K, 2K, 4K, 8K | No |
+
+The server defaults to 1K. Nano Banana 2 also accepts `512` or `0.5K` for
+512px, and 2 Lite accepts `1024px` for 1K. Image requests support only one
+candidate (`candidateCount: 1`). If you set `responseModalities`, include `IMAGE`.
+
+```bash
+gemini generate-content --model gemini-nano-banana-3 \
+  --contents '[{"role":"user","parts":[{"text":"A product photo of a blue ceramic mug"}]}]' \
+  --generation-config '{"responseModalities":["IMAGE"],"imageConfig":{"imageSize":"1K","aspectRatio":"1:1"}}' \
+  --json > response.json
+```
+
+The request is synchronous. Decode `candidates[].content.parts[].inlineData.data`
+from Base64 and use `inlineData.mimeType` to choose the file extension. Skip any
+part marked `thought`. To edit a reference image, include an `inlineData` part
+with its MIME type and Base64 bytes alongside the edit instruction. When reusing
+conversation history, preserve the original part order and `thoughtSignature`.
+For models with SSE support, use `stream-generate-content --alt sse`. See the
+[native API guide (English)](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+for an image-saving example and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) for rates by model and size.
 
 ## Gemini 4 Argon
 
@@ -187,6 +212,10 @@ are supported by every model.
 | Model | Notes |
 |-------|-------|
 | `omni-flash` | Gemini video generation model (default) |
+
+### Omni 1.2 Flash video
+
+Generate a three-second clip with `gemini generate "A blue paper boat" --model omni-1.2-flash --resolution 720p --duration 3`. Use `video-to-video --mode edit` with a source video to edit it or `--mode extend --duration 3` to append three seconds. The 360p, 720p/1080p and 4K rates are 0.40, 0.65 and 1.30 Credits per second.
 
 ## Configuration
 

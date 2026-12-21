@@ -141,7 +141,9 @@ Function execution remains the caller's responsibility.
 openai-cli response "Only reply OK" --model gemini-4-neon --no-store --json
 ```
 
-`response --stream` prints raw SSE lines, including `response.output_text.delta`
+The Responses endpoint does not support background jobs. Use `response --json`
+for a complete JSON response, or `response --stream` for raw SSE lines, including
+`response.output_text.delta`
 and terminal/usage events, even with `--json`; it does not assemble one JSON
 object. Check the terminal event rather than treating a disconnected stream as
 success. See the [Responses guide (English)](https://platform.acedata.cloud/documents/openai-responses?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).

@@ -29,7 +29,7 @@ GEMINI_CHAT_MODELS = [
     "gemini-2.5-flash-lite",
 ]
 
-GEMINI_NATIVE_MODELS = [
+GEMINI_NATIVE_TEXT_MODELS = [
     "gemini-3.8-flash",
     "gemini-4-carbon",
     "gemini-4-argon",
@@ -45,10 +45,21 @@ GEMINI_NATIVE_MODELS = [
     "gemini-2.5-pro",
     "gemini-2.5-flash",
     "gemini-2.5-flash-lite",
+]
+
+GEMINI_STREAMING_IMAGE_MODELS = [
     "gemini-3.1-flash-image",
     "gemini-2.5-flash-image",
     "gemini-3-pro-image",
 ]
+GEMINI_IMAGE_MODELS = [
+    *GEMINI_STREAMING_IMAGE_MODELS,
+    "gemini-3.1-flash-lite-image",
+    "gemini-nano-banana-2.1",
+    "gemini-nano-banana-3",
+]
+GEMINI_NATIVE_MODELS = [*GEMINI_NATIVE_TEXT_MODELS, *GEMINI_IMAGE_MODELS]
+GEMINI_STREAMING_MODELS = [*GEMINI_NATIVE_TEXT_MODELS, *GEMINI_STREAMING_IMAGE_MODELS]
 
 DEFAULT_CHAT_MODEL = "gemini-2.5-flash"
 
@@ -125,6 +136,22 @@ def print_chat_result(data: dict[str, Any]) -> None:
         if usage.get("total_tokens"):
             table.add_row("Total tokens", str(usage["total_tokens"]))
         console.print(table)
+
+
+def print_native_image_result(data: dict[str, Any]) -> None:
+    """Summarize native image output without printing Base64 to the terminal."""
+    image_count = sum(
+        1
+        for candidate in data.get("candidates", [])
+        for part in candidate.get("content", {}).get("parts", [])
+        if not part.get("thought")
+        and part.get("inlineData", {}).get("mimeType", "").startswith("image/")
+        and part["inlineData"].get("data")
+    )
+    if image_count:
+        click.echo(f"Received {image_count} image part(s). Use --json to capture the image data.")
+    else:
+        click.echo("No image data returned. Use --json to inspect the full response.")
 
 
 def print_video_result(data: dict[str, Any]) -> None:

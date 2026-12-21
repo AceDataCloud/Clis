@@ -8,7 +8,7 @@ from click.testing import CliRunner
 from httpx import ReadTimeout, Response
 
 from gemini_cli.core.config import Settings, settings
-from gemini_cli.core.output import GEMINI_CHAT_MODELS, GEMINI_NATIVE_MODELS
+from gemini_cli.core.output import GEMINI_CHAT_MODELS, GEMINI_IMAGE_MODELS, GEMINI_NATIVE_MODELS
 from gemini_cli.main import cli
 
 
@@ -109,6 +109,9 @@ class TestGlobalCommands:
             "gemini-3.1-flash-image",
             "gemini-2.5-flash-image",
             "gemini-3-pro-image",
+            "gemini-3.1-flash-lite-image",
+            "gemini-nano-banana-2.1",
+            "gemini-nano-banana-3",
         ]
 
 
@@ -166,17 +169,14 @@ class TestChatCommand:
             )
             assert result.exit_code == 0, f"Model {model} failed: {result.output}"
 
-    def test_chat_rejects_image_models(self, runner):
-        """Image models are native-only; the chat endpoint can't serve them."""
-        for model in [
-            "gemini-3.1-flash-image",
-            "gemini-2.5-flash-image",
-            "gemini-3-pro-image",
-        ]:
-            result = runner.invoke(
-                cli, ["--token", "test-token", "chat", "Hello", "-m", model, "--json"]
-            )
-            assert result.exit_code != 0, f"Model {model} should be rejected"
+    @pytest.mark.parametrize("model", GEMINI_IMAGE_MODELS)
+    @respx.mock
+    def test_chat_rejects_image_models(self, runner, model):
+        result = runner.invoke(
+            cli, ["--token", "test-token", "chat", "Hello", "-m", model, "--json"]
+        )
+        assert result.exit_code == 2
+        assert not respx.calls
 
     @pytest.mark.parametrize("model", ["gemini-3.6-flash", "gemini-4-argon"])
     @respx.mock
@@ -733,6 +733,85 @@ class TestContentCommands:
         request_body = json.loads(route.calls[0].request.content)
         assert request_body["contents"] == [{"parts": [{"text": "Hello"}]}]
         assert request_body["generationConfig"] == {"temperature": 0.5}
+
+    @pytest.mark.parametrize(
+        ("model", "image_size"),
+        [
+            ("gemini-3.1-flash-lite-image", "1024px"),
+            ("gemini-nano-banana-2.1", "4K"),
+            ("gemini-nano-banana-3", "8K"),
+        ],
+    )
+    @pytest.mark.parametrize("version", ["v1", "v1beta"])
+    @respx.mock
+    def test_native_image_generation_preserves_parts(self, runner, model, image_size, version):
+        image = {"inlineData": {"mimeType": "image/png", "data": "dGVzdA=="}}
+        contents = [{"role": "user", "parts": [{"text": "Change the color"}, image]}]
+        config = {
+            "responseModalities": ["IMAGE"],
+            "candidateCount": 1,
+            "imageConfig": {"imageSize": image_size, "aspectRatio": "1:1"},
+        }
+        response = {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [{**image, "thought": True}, image, {"thoughtSignature": "state"}]
+                    }
+                }
+            ]
+        }
+        route = respx.post(
+            f"https://api.acedata.cloud/{version}/models/{model}:generateContent"
+        ).mock(return_value=Response(200, json=response))
+        args = [
+            "--token",
+            "test-token",
+            "generate-content",
+            "--api-version",
+            version,
+            "--model",
+            model,
+            "--contents",
+            json.dumps(contents),
+            "--generation-config",
+            json.dumps(config),
+        ]
+
+        result = runner.invoke(cli, [*args, "--json"])
+        assert result.exit_code == 0
+        assert json.loads(result.output) == response
+        assert json.loads(route.calls.last.request.content) == {
+            "contents": contents,
+            "generationConfig": config,
+        }
+
+        result = runner.invoke(cli, args)
+        assert result.exit_code == 0
+        assert "Received 1 image part(s)" in result.output
+        assert "Use --json" in result.output
+        assert "dGVzdA==" not in result.output
+
+    @pytest.mark.parametrize(
+        "model", ["gemini-3.1-flash-lite-image", "gemini-nano-banana-2.1", "gemini-nano-banana-3"]
+    )
+    @respx.mock
+    def test_native_image_models_without_streaming_are_rejected(self, runner, model):
+        result = runner.invoke(
+            cli,
+            [
+                "--token",
+                "test-token",
+                "stream-generate-content",
+                "--model",
+                model,
+                "--contents",
+                '[{"parts":[{"text":"Draw a mug"}]}]',
+            ],
+        )
+        assert result.exit_code == 2
+        assert "Invalid value for" in result.output
+        assert not respx.calls
 
     @pytest.mark.parametrize("model", ["gemini-3.1-flash-image", "gemini-4-argon"])
     @pytest.mark.parametrize("version", [None, "v1beta"])

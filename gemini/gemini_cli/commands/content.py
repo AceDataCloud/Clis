@@ -5,7 +5,15 @@ import click
 from gemini_cli.commands._json import parse_json_array, parse_json_object
 from gemini_cli.core.client import NATIVE_API_VERSIONS, get_client
 from gemini_cli.core.exceptions import GeminiError
-from gemini_cli.core.output import GEMINI_NATIVE_MODELS, print_chat_result, print_error, print_json
+from gemini_cli.core.output import (
+    GEMINI_IMAGE_MODELS,
+    GEMINI_NATIVE_MODELS,
+    GEMINI_STREAMING_MODELS,
+    print_chat_result,
+    print_error,
+    print_json,
+    print_native_image_result,
+)
 
 
 def _build_payload(
@@ -35,6 +43,16 @@ def _build_payload(
         "toolConfig": parsed_tool_config,
         "safetySettings": parsed_safety_settings,
     }
+
+
+def _model_option(models: list[str]):
+    return click.option(
+        "-m",
+        "--model",
+        type=click.Choice(models),
+        required=True,
+        help="Gemini model to use.",
+    )
 
 
 def _content_options(command):
@@ -73,18 +91,12 @@ def _content_options(command):
         required=True,
         help="Contents as a JSON array (text, image, video or audio parts).",
     )(command)
-    command = click.option(
-        "-m",
-        "--model",
-        type=click.Choice(GEMINI_NATIVE_MODELS),
-        required=True,
-        help="Gemini model to use.",
-    )(command)
     command = click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")(command)
     return command
 
 
 @click.command("generate-content")
+@_model_option(GEMINI_NATIVE_MODELS)
 @_content_options
 @click.pass_context
 def generate_content(
@@ -114,6 +126,8 @@ def generate_content(
         result = client.generate_content(model, api_version=api_version, **payload)  # type: ignore[arg-type]
         if output_json:
             print_json(result)
+        elif model in GEMINI_IMAGE_MODELS:
+            print_native_image_result(result)
         else:
             print_chat_result(result)
     except GeminiError as e:
@@ -122,6 +136,7 @@ def generate_content(
 
 
 @click.command("stream-generate-content")
+@_model_option(GEMINI_STREAMING_MODELS)
 @_content_options
 @click.option("--alt", type=click.Choice(["sse"]), default=None, help="Alternative stream format.")
 @click.pass_context

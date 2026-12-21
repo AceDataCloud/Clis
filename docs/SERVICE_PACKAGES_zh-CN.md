@@ -64,10 +64,10 @@ uvx --from 'mcp-openai-pro>=2026.10.18.2' mcp-openai-pro --profile gpt-image
 
 | 问题 | 操作 |
 |---|---|
-| 401/403 | 检查完整原始Key、应用/服务权限、有效期及Allowed APIs，不把Key发给支持。 |
+| 401/403 | 检查完整原始 Key、有效期及应用/服务权限。若 Key 设置了[接口或来源 IP 限制](https://platform.acedata.cloud/documents/platform-credential-create)，请确认生成与任务查询均符合限制。不要把 Key 发给支持。 |
 | 400 | 核对该服务当前README的准确命令、模型和参数，不混用不同服务字段。 |
 | pending或无结果URL | 查询原task ID，不重新生成来轮询。 |
-| 429 `too_many_requests` | 等待、降低并发。未成功付费充值、也未被管理员手动加分的账户，所有 Key 和服务共用一个计费请求名额。等待原请求最终结果；免费任务轮询仍可调用，不悄悄增加付费重试。 |
+| 429 `too_many_requests` | 降低请求频率并等待。试用账号仍受接口限流约束，但不再有单请求并发限制。不要自动重试计费请求。 |
 | 5xx/超时 | 先查原任务/trace，再决定是否重新发起收费操作。 |
 
 ## 给集成维护者

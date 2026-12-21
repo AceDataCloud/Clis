@@ -18,22 +18,18 @@ Save the key in the client's credential store or the environment variable shown 
 
 For independent revocation or rotation, open **General application → Keys / Manage Keys → Create**. Name the key and review expiration, usage limits and allowed APIs. Allow generation as well as the task queries you need; task lookup permission alone does not permit generation. Copy the raw token and store it securely. A dedicated application's key is limited to that service. This is optional, not a prerequisite for using the General application key.
 
-## Trial account concurrency
+If you issue a credential through the management API, `allowed_ips` can restrict it to up to 100 IPv4 or IPv6 addresses or CIDR ranges. An empty list or `null` removes the restriction. Requests from an unlisted or unrecognized source IP return HTTP 403, including task queries.
 
-Accounts that have never completed a paid recharge or received an administrator's
-manual credit addition can run only one billable request at a time across all API
-keys and services. Rewards, redemption cards and transferred credits do not remove
-this limit. The read-only user flag `has_recharged` records eligibility; it is not
-a CLI option. Eligible accounts still follow normal balance and key usage checks.
+## Concurrent requests and balance
 
-An overlapping request returns HTTP 429 `too_many_requests`. Free task queries
-remain available: poll the original task until its final result before submitting
-another generation. Asynchronous acceptance, a disconnected client or a proxy
-timeout does not mean the task has finished. If it remains without a terminal
-result, retain its `trace_id` and contact support rather than blindly resubmitting.
-Realtime connection authentication does not occupy this ordinary-request slot.
-This limit does not change trial access or billing; charges still settle after the
-request ends based on actual usage.
+Trial accounts can submit more than one request at a time. Each request still
+has to pass balance, API key quota and endpoint rate-limit checks. For pay-as-you-go
+requests that reserve Credits, the hold reduces available balance until settlement;
+other requests may be rejected for insufficient balance. See the [application balance guide (English)](https://platform.acedata.cloud/documents/platform-application-consume-global?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+
+An accepted async task can keep running after a disconnect or proxy timeout. Query
+the original task ID rather than submitting it again. If it remains unsettled,
+retain its `trace_id` and contact support.
 
 ## Find a service package
 
