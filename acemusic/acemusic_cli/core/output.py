@@ -42,6 +42,15 @@ def print_json(data: Any) -> None:
     click.echo(json.dumps(data, indent=2, ensure_ascii=False))
 
 
+SUBMISSION_UNKNOWN_HELP = "Contact support with the original task ID and trace ID. Do not resubmit."
+
+
+def print_submission_result(data: dict[str, Any]) -> None:
+    print_json(data)
+    if data.get("status") == "submission_unknown":
+        raise click.ClickException(SUBMISSION_UNKNOWN_HELP)
+
+
 def print_error(message: str) -> None:
     """Print an error message."""
     console.print(f"[bold red]Error:[/bold red] {message}")

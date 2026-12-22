@@ -17,13 +17,11 @@ def cli(ctx: click.Context, token: str | None) -> None:
     ctx.obj = token
 
 
-def post(resource: str, body: dict[str, Any], key: str | None = None) -> None:
+def post(resource: str, body: dict[str, Any]) -> None:
     token = click.get_current_context().obj
     if not token:
         raise click.ClickException("Set ACEDATACLOUD_API_TOKEN or supply --token.")
     headers = {"Authorization": f"Bearer {token}"}
-    if key:
-        headers["Idempotency-Key"] = key
     try:
         response = httpx.post(
             f"https://api.acedata.cloud/tripo/{resource}",
@@ -38,9 +36,12 @@ def post(resource: str, body: dict[str, Any], key: str | None = None) -> None:
             f"HTTP {exc.response.status_code}: {exc.response.text}"
         ) from exc
     except (httpx.RequestError, ValueError) as exc:
-        raise click.ClickException(
-            "Response unavailable. Reuse the original task ID or idempotency key before retrying."
-        ) from exc
+        hint = (
+            " Query the original task if you have its ID; do not resubmit the operation."
+            if resource != "tasks"
+            else " Try querying the same task again."
+        )
+        raise click.ClickException("Response unavailable." + hint) from exc
     click.echo(json.dumps(result, indent=2, ensure_ascii=False))
 
 
@@ -63,23 +64,20 @@ def request_body(text: str) -> dict[str, Any]:
     required=True,
     help="Generation inputs such as prompt, image_url or image_urls.",
 )
-@click.option(
-    "--idempotency-key", help="Reuse this value and the same inputs on retry."
-)
-def generate(payload: str, idempotency_key: str | None) -> None:
+def generate(payload: str) -> None:
     """Generate a model from text, an image or multiple views."""
     body = request_body(payload)
     body.setdefault("async", True)
-    post("generations", body, idempotency_key)
+    post("generations", body)
 
 
-def process(resource: str, action: str, payload: str, key: str | None) -> None:
+def process(resource: str, action: str, payload: str) -> None:
     body = request_body(payload)
     if body.get("action", action) != action:
         raise click.BadParameter("The JSON action must match the selected command.")
     body["action"] = action
     body.setdefault("async", True)
-    post(resource, body, key)
+    post(resource, body)
 
 
 @cli.command()
@@ -90,10 +88,9 @@ def process(resource: str, action: str, payload: str, key: str | None) -> None:
     required=True,
     help="Model input and operation-specific options.",
 )
-@click.option("--idempotency-key")
-def models(action: str, payload: str, idempotency_key: str | None) -> None:
+def models(action: str, payload: str) -> None:
     """Import, texture or convert a model."""
-    process("models", action, payload, idempotency_key)
+    process("models", action, payload)
 
 
 @cli.command()
@@ -101,10 +98,9 @@ def models(action: str, payload: str, idempotency_key: str | None) -> None:
 @click.option(
     "--json", "payload", required=True, help="Model input and animation options."
 )
-@click.option("--idempotency-key")
-def animations(action: str, payload: str, idempotency_key: str | None) -> None:
+def animations(action: str, payload: str) -> None:
     """Check riggability, bind a skeleton or retarget animation."""
-    process("animations", action, payload, idempotency_key)
+    process("animations", action, payload)
 
 
 @cli.command()

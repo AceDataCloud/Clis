@@ -5,7 +5,7 @@ import json
 import pytest
 import respx
 from click.testing import CliRunner
-from httpx import Response
+from httpx import ReadTimeout, Response
 
 from discord_bot_cli.main import cli
 
@@ -186,6 +186,7 @@ class TestMessageCommands:
         sent = json.loads(route.calls[0].request.content)
         assert sent["channel_id"] == "1234567890"
         assert sent["content"] == "Hello!"
+        assert "idempotency-key" not in route.calls[0].request.headers
 
     @respx.mock
     def test_send_with_reply_to(self, runner, mock_message_response):
@@ -200,23 +201,18 @@ class TestMessageCommands:
         assert sent["reply_to"] == "9876543210"
 
     @respx.mock
-    def test_send_with_idempotency_key(self, runner, mock_message_response):
-        route = respx.post(f"{BASE_URL}/api/messages").mock(
-            return_value=Response(200, json=mock_message_response)
-        )
-        result = invoke(
-            runner,
-            [
-                "send",
-                "1234567890",
-                "Hello!",
-                "--idempotency-key",
-                "msg-20260816-001",
-                "--json",
-            ],
-        )
-        assert result.exit_code == 0
-        assert route.calls[0].request.headers["idempotency-key"] == "msg-20260816-001"
+    def test_send_refuses_retired_option_before_sending(self, runner):
+        result = invoke(runner, ["send", "1234567890", "Hello!", "--idempotency-key", "old"])
+        assert result.exit_code == 2
+        assert not respx.calls
+
+    @respx.mock
+    def test_send_timeout_checks_history_before_resending(self, runner):
+        route = respx.post(f"{BASE_URL}/api/messages").mock(side_effect=ReadTimeout("lost"))
+        result = invoke(runner, ["send", "1234567890", "Hello!"])
+        assert result.exit_code == 1
+        assert "Check channel history before sending again" in " ".join(result.output.split())
+        assert route.call_count == 1
 
     @respx.mock
     def test_messages_json(self, runner, mock_messages_response):

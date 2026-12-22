@@ -3,7 +3,7 @@
 import click
 
 from discord_bot_cli.core.client import get_client
-from discord_bot_cli.core.exceptions import DiscordBotError
+from discord_bot_cli.core.exceptions import DiscordBotError, DiscordBotTimeoutError
 from discord_bot_cli.core.output import (
     print_error,
     print_json,
@@ -21,11 +21,6 @@ from discord_bot_cli.core.output import (
     default=None,
     help="Message ID to reply to.",
 )
-@click.option(
-    "--idempotency-key",
-    default=None,
-    help="Unique operation ID used for retry-safe message sending.",
-)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def send(
@@ -33,33 +28,30 @@ def send(
     channel_id: str,
     content: str,
     reply_to: str | None,
-    idempotency_key: str | None,
     output_json: bool,
 ) -> None:
     """Send a message to a channel.
 
     CHANNEL_ID is the ID of the Discord channel.
     CONTENT is the message text to send.
+    If the result is uncertain, check channel history before sending again.
 
     \\b
     Examples:
       discord-bot send 1234567890 "Hello!"
       discord-bot send 1234567890 "Got it" --reply-to 9876543210
-      discord-bot send 1234567890 "Hi" --idempotency-key msg-20260816-001
       discord-bot send 1234567890 "Hi" --json
     """
     client = get_client(base_url=ctx.obj.get("base_url"), token=ctx.obj.get("token"))
     try:
-        result = client.send_message(
-            channel_id,
-            content,
-            reply_to=reply_to,
-            idempotency_key=idempotency_key,
-        )
+        result = client.send_message(channel_id, content, reply_to=reply_to)
         if output_json:
             print_json(result)
         else:
             print_message(result)
+    except DiscordBotTimeoutError as e:
+        print_error(f"{e.message}. Check channel history before sending again.")
+        raise SystemExit(1) from e
     except DiscordBotError as e:
         print_error(e.message)
         raise SystemExit(1) from e

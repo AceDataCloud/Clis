@@ -63,7 +63,7 @@ Pending query excerpt from Backend's validated task fixture (identifiers and par
 }
 ```
 
-Wait several seconds and repeat the query for **that same ID**, until `state` is `succeeded`, `partial_failed` or `failed`. A pending `response.success=false` is not a terminal failure.
+Wait several seconds and repeat the query for **that same ID** while the task is processing. `state` determines whether to stop; a pending `response.success=false` is not a terminal failure.
 
 ```bash
 acemusic task "$TASK_ID" --json
@@ -101,9 +101,13 @@ Documented completed query excerpt for the original task:
 }
 ```
 
-Open or save `response.data[].audio_url` to listen to the delivered MP3 candidates. Stop querying on terminal failure and inspect `response.error`; preserve delivered tracks on partial failure. Keep the original task and trace IDs after a timeout rather than submitting a replacement. See the [task guide (English)](https://platform.acedata.cloud/documents/acemusic-tasks-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) for all states and result fields.
+Open or save `response.data[].audio_url` to listen to the delivered MP3 candidates. Stop querying on terminal failure and inspect `response.error`; preserve delivered tracks on partial failure. If you see `submission_unknown`, stop automatic polling, keep the task and trace IDs, and contact support without resubmitting. See the [task guide (English)](https://platform.acedata.cloud/documents/acemusic-tasks-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) for all states and result fields.
 
 ## More examples
+
+For custom generation, cover, and mashup, `--style` accepts up to 1000 Unicode code points after trimming whitespace. This limit does not apply to `acemusic lyrics`.
+
+For audio and asset submissions, `--callback-url` accepts an HTTPS endpoint you control. Deduplicate callback deliveries by `(task_id, status)` so an earlier `submission_unknown` notice does not hide a later final result. Inspect `error.code` and `error.message` in direct responses or callbacks, and `response.error` in task queries. For HTTP 413 or 415, check the size limit and actual media format before trying different input.
 
 ```bash
 acemusic models
@@ -117,13 +121,13 @@ acemusic task ORIGINAL_TASK_ID
 acemusic wait ORIGINAL_TASK_ID --interval 10 --timeout 600
 acemusic download ORIGINAL_TASK_ID --output ./songs
 acemusic history --page 1 --page-size 20
-acemusic assets upload https://example.com/melody.mid --type midi --idempotency-key import-01
+acemusic assets upload https://example.com/melody.mid --type midi
 acemusic assets get PLATFORM_ASSET_ID
 acemusic assets list --type midi --page 1 --page-size 20
-acemusic generate "Acoustic folk using this melody" --asset-id PLATFORM_ASSET_ID --asset-type midi --idempotency-key song-01
+acemusic generate "Acoustic folk using this melody" --asset-id PLATFORM_ASSET_ID --asset-type midi
 ```
 
-Generation submits once with async enabled and prints the task ID. Save it immediately. `wait` polls that same task and exits with an error on terminal failure or partial failure while preserving returned audio URLs. A wait timeout can be resumed with the original ID. A submission timeout has unknown outcome; reconcile it before another paid generation. Task lookup is authenticated and free. Lyrics are a separate priced request. Check [current pricing](https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4?utm_source=github&utm_medium=referral&utm_campaign=evergreen) for the applicable package.
+Save the task ID immediately. `wait` polls the original task and exits nonzero on failure, partial failure, or `submission_unknown` while preserving the JSON result. After a wait timeout, resume with the original ID. If submission times out without an ID, check `acemusic history` or contact support before submitting again. For lyrics, a separate paid request, use the task API if the response is HTTP 202. Check [current pricing](https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4?utm_source=github&utm_medium=referral&utm_campaign=evergreen) for the applicable package.
 
 Models: `acemusic-v1.1` (default), `acemusic-v1`. Generation, cover and mashup target two MP3 candidates. Upload is a separate priced operation importing one track; it never creates a cover implicitly. Cover and mashup require `acemusic-v1.1` (selected automatically), lyrics/style and caller-owned compatible platform audio IDs returned by successful tasks, not task IDs. Mashup takes two or three distinct references. Use `--style-influence` (integer 1–100, default 80) for v1.1 custom generation, cover and mashup. `--audio-influence` is 1–100 (default 60); title is optional for reference actions. An upload may use `--audio-id` to anchor it to an existing owned source for later reference use. Wait for the upload to succeed before using its returned audio ID. The service validates source ownership and compatibility; do not change references or upload again automatically on rejection. Final failed/partial generation groups and failed imports are free under current service rules. Continuation, voices, stems, WAV, MIDI and video export remain unsupported.
 
@@ -132,10 +136,10 @@ Models: `acemusic-v1.1` (default), `acemusic-v1`. Generation, cover and mashup t
 Asset imports use the assets API permission and are priced separately. After a successful import, use the asset ID and type from the original task’s `response.data`. Asset details and history are free. MIDI, image and video references are for `acemusic-v1.1` idea generation. For an image, import a PNG, JPEG or WebP (up to 32 MiB), then query that import to completion before using its asset ID:
 
 ```bash
-acemusic assets upload https://example.com/owned-artwork.webp --type image --idempotency-key artwork-import-01
+acemusic assets upload https://example.com/owned-artwork.webp --type image
 acemusic wait "$IMPORT_TASK_ID"
 acemusic generate "Write a warm folk song inspired by this image" --model acemusic-v1.1 \
-  --asset-id "$IMAGE_ASSET_ID" --asset-type image --idempotency-key artwork-song-01
+  --asset-id "$IMAGE_ASSET_ID" --asset-type image
 ```
 
 Use the returned import `task_id` as `IMPORT_TASK_ID` and `response.data.id` as `IMAGE_ASSET_ID`. Reuse the asset ID for future songs without importing it again. See the [asset guide (English)](https://platform.acedata.cloud/documents/acemusic-assets-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).

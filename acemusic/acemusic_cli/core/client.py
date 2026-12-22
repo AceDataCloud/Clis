@@ -8,6 +8,7 @@ from acemusic_cli.core.config import settings
 from acemusic_cli.core.exceptions import (
     AceMusicAPIError,
     AceMusicAuthError,
+    AceMusicError,
     AceMusicTimeoutError,
 )
 
@@ -35,8 +36,6 @@ class AceMusicClient:
         endpoint: str,
         payload: dict[str, Any],
         timeout: float | None = None,
-        *,
-        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """Make a POST request to the AceMusic API.
 
@@ -55,8 +54,6 @@ class AceMusicClient:
         payload = {k: v for k, v in payload.items() if v is not None}
 
         headers = self._get_headers()
-        if idempotency_key is not None:
-            headers["Idempotency-Key"] = idempotency_key
 
         with httpx.Client() as http_client:
             try:
@@ -70,9 +67,6 @@ class AceMusicClient:
                 if response.status_code == 401:
                     raise AceMusicAuthError("Invalid API token")
 
-                if response.status_code == 403:
-                    raise AceMusicAuthError("Access denied. Check your API permissions.")
-
                 response.raise_for_status()
                 return response.json()  # type: ignore[no-any-return]
 
@@ -85,11 +79,7 @@ class AceMusicClient:
                 raise
 
             except httpx.HTTPStatusError as e:
-                raise AceMusicAPIError(
-                    message=e.response.text,
-                    code=f"http_{e.response.status_code}",
-                    status_code=e.response.status_code,
-                ) from e
+                raise _response_error(e.response) from e
 
             except Exception as e:
                 if isinstance(e, AceMusicAPIError | AceMusicTimeoutError):
@@ -97,12 +87,12 @@ class AceMusicClient:
                 raise AceMusicAPIError(message=str(e)) from e
 
     # Convenience methods
-    def generate_audio(
-        self, *, idempotency_key: str | None = None, **kwargs: Any
-    ) -> dict[str, Any]:
+    def generate_audio(self, **kwargs: Any) -> dict[str, Any]:
         """Generate audio using the audios endpoint."""
+        if "idempotency_key" in kwargs:
+            raise TypeError("ACE Music no longer accepts idempotency_key.")
         kwargs.setdefault("async", True)
-        return self.request("/acemusic/audios", kwargs, idempotency_key=idempotency_key)
+        return self.request("/acemusic/audios", kwargs)
 
     def generate_lyrics(self, **kwargs: Any) -> dict[str, Any]:
         """Generate lyrics using the lyrics endpoint."""
@@ -111,6 +101,24 @@ class AceMusicClient:
     def query_task(self, **kwargs: Any) -> dict[str, Any]:
         """Query task status using the tasks endpoint."""
         return self.request("/acemusic/tasks", kwargs)
+
+
+def _response_error(response: httpx.Response) -> AceMusicError:
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    error = body.get("error") if isinstance(body, dict) else None
+    if isinstance(error, dict) and isinstance(error.get("code"), str):
+        code = error["code"]
+        message = f"{code}: {error['message']}" if error.get("message") else code
+        identifiers = [f"{key}={body[key]}" for key in ("task_id", "trace_id") if body.get(key)]
+        if identifiers:
+            message += f" ({', '.join(identifiers)})"
+        return AceMusicAPIError(message, code, response.status_code)
+    if response.status_code == 403:
+        return AceMusicAuthError("Access denied. Check your API permissions.")
+    return AceMusicAPIError(response.text, f"http_{response.status_code}", response.status_code)
 
 
 def get_client(token: str | None = None) -> AceMusicClient:

@@ -7,7 +7,7 @@ import click
 
 from acemusic_cli.core.client import get_client
 from acemusic_cli.core.exceptions import AceMusicError
-from acemusic_cli.core.output import print_json
+from acemusic_cli.core.output import print_json, print_submission_result
 
 ASSET_TYPES = click.Choice(["midi", "image", "video"])
 
@@ -17,22 +17,26 @@ def assets() -> None:
     """Import, inspect and list your MIDI, image and video references."""
 
 
-def _request(ctx: click.Context, payload: dict[str, Any], key: str | None = None) -> None:
+def _request(ctx: click.Context, payload: dict[str, Any]) -> None:
+    uploading = payload["action"] == "upload"
     try:
-        result = get_client(ctx.obj.get("token")).request(
-            "/acemusic/assets", payload, idempotency_key=key
-        )
+        result = get_client(ctx.obj.get("token")).request("/acemusic/assets", payload)
     except AceMusicError as error:
-        raise click.ClickException(error.message) from error
-    print_json(result)
+        hint = " Check the original task or task history before resubmitting." if uploading else ""
+        raise click.ClickException(error.message + hint) from error
+    if uploading:
+        print_submission_result(result)
+    else:
+        print_json(result)
 
 
 @assets.command()
 @click.argument("url")
 @click.option("--type", "asset_type", type=ASSET_TYPES, required=True)
 @click.option("--name", help="Optional display name.")
-@click.option("--callback-url", help="A real webhook you control.")
-@click.option("--idempotency-key", help="Stable key for this import.")
+@click.option(
+    "--callback-url", help="HTTPS webhook for final results and submission_unknown notices."
+)
 @click.pass_context
 def upload(
     ctx: click.Context,
@@ -40,7 +44,6 @@ def upload(
     asset_type: str,
     name: str | None,
     callback_url: str | None,
-    idempotency_key: str | None,
 ) -> None:
     """Submit one paid asset import where the selected type is enabled."""
     parsed = urlsplit(url)
@@ -57,7 +60,7 @@ def upload(
         payload["name"] = name
     if callback_url is not None:
         payload["callback_url"] = callback_url
-    _request(ctx, payload, idempotency_key)
+    _request(ctx, payload)
 
 
 @assets.command()
