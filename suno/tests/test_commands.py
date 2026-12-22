@@ -84,8 +84,6 @@ class TestCustomModelCommands:
             "My Indie Model",
             "--callback-url",
             "https://example.com/webhook",
-            "--idempotency-key",
-            "create-model-123",
             "--json",
         ]
         for index in range(6):
@@ -101,7 +99,7 @@ class TestCustomModelCommands:
             "audio_urls": [f"https://example.com/song-{index}.mp3" for index in range(6)],
             "callback_url": "https://example.com/webhook",
         }
-        assert route.calls[0].request.headers["Idempotency-Key"] == "create-model-123"
+        assert "Idempotency-Key" not in route.calls[0].request.headers
 
     @pytest.mark.parametrize("count", [5, 25])
     def test_custom_model_create_validates_audio_count(self, runner, count):

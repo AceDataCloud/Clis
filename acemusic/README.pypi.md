@@ -117,10 +117,10 @@ acemusic task ORIGINAL_TASK_ID
 acemusic wait ORIGINAL_TASK_ID --interval 10 --timeout 600
 acemusic download ORIGINAL_TASK_ID --output ./songs
 acemusic history --page 1 --page-size 20
-acemusic assets upload https://example.com/melody.mid --type midi --idempotency-key import-01
+acemusic assets upload https://example.com/melody.mid --type midi
 acemusic assets get PLATFORM_ASSET_ID
 acemusic assets list --type midi --page 1 --page-size 20
-acemusic generate "Acoustic folk using this melody" --asset-id PLATFORM_ASSET_ID --asset-type midi --idempotency-key song-01
+acemusic generate "Acoustic folk using this melody" --asset-id PLATFORM_ASSET_ID --asset-type midi
 ```
 
 Generation submits once with async enabled and prints the task ID. Save it immediately. `wait` polls that same task and exits with an error on terminal failure or partial failure while preserving returned audio URLs. A wait timeout can be resumed with the original ID. A submission timeout has unknown outcome; reconcile it before another paid generation. Task lookup is authenticated and free. Lyrics are a separate priced request. Check [current pricing](https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) for the applicable package.
@@ -132,10 +132,10 @@ Models: `acemusic-v1.1` (default), `acemusic-v1`. Generation, cover and mashup t
 Asset imports use the assets API permission and are priced separately. After a successful import, use the asset ID and type from the original task’s `response.data`. Asset details and history are free. MIDI, image and video references are for `acemusic-v1.1` idea generation. For an image, import a PNG, JPEG or WebP (up to 32 MiB), then query that import to completion before using its asset ID:
 
 ```bash
-acemusic assets upload https://example.com/owned-artwork.webp --type image --idempotency-key artwork-import-01
+acemusic assets upload https://example.com/owned-artwork.webp --type image
 acemusic wait "$IMPORT_TASK_ID"
 acemusic generate "Write a warm folk song inspired by this image" --model acemusic-v1.1 \
-  --asset-id "$IMAGE_ASSET_ID" --asset-type image --idempotency-key artwork-song-01
+  --asset-id "$IMAGE_ASSET_ID" --asset-type image
 ```
 
 Use the returned import `task_id` as `IMPORT_TASK_ID` and `response.data.id` as `IMAGE_ASSET_ID`. Reuse the asset ID for future songs without importing it again. See the [asset guide (English)](https://platform.acedata.cloud/documents/acemusic-assets-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).

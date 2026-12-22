@@ -153,14 +153,12 @@ class DiscordBotClient:
         channel_id: str,
         content: str,
         reply_to: str | None = None,
-        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """Send a message to a channel."""
         return self._request(
             "POST",
             "/api/messages",
             json={"channel_id": channel_id, "content": content, "reply_to": reply_to},
-            headers={"idempotency-key": idempotency_key} if idempotency_key else None,
         )
 
     def read_messages(self, channel_id: str, limit: int | None = None) -> dict[str, Any]:

@@ -12,11 +12,10 @@ from suno_cli.core.output import print_error, print_json, print_success
 def _request(
     ctx: click.Context,
     payload: dict[str, Any],
-    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     client = get_client(ctx.obj.get("token"))
     try:
-        return client.custom_models(idempotency_key=idempotency_key, **payload)
+        return client.custom_models(**payload)
     except SunoError as e:
         print_error(e.message)
         raise SystemExit(1) from e
@@ -32,11 +31,6 @@ def _request(
     help="Authorized training audio URL. Repeat 6 to 24 times.",
 )
 @click.option("--callback-url", default=None, help="Webhook callback URL.")
-@click.option(
-    "--idempotency-key",
-    default=None,
-    help="Unique key to reuse when retrying this creation request.",
-)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def custom_model_create(
@@ -44,7 +38,6 @@ def custom_model_create(
     name: str,
     audio_urls: tuple[str, ...],
     callback_url: str | None,
-    idempotency_key: str | None,
     output_json: bool,
 ) -> None:
     """Create a custom model from 6 to 24 audio files."""
@@ -62,7 +55,6 @@ def custom_model_create(
             "audio_urls": list(audio_urls),
             "callback_url": callback_url,
         },
-        idempotency_key,
     )
     if output_json:
         print_json(result)
