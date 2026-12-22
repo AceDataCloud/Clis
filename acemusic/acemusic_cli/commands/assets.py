@@ -17,11 +17,9 @@ def assets() -> None:
     """Import, inspect and list your MIDI, image and video references."""
 
 
-def _request(ctx: click.Context, payload: dict[str, Any], key: str | None = None) -> None:
+def _request(ctx: click.Context, payload: dict[str, Any]) -> None:
     try:
-        result = get_client(ctx.obj.get("token")).request(
-            "/acemusic/assets", payload, idempotency_key=key
-        )
+        result = get_client(ctx.obj.get("token")).request("/acemusic/assets", payload)
     except AceMusicError as error:
         raise click.ClickException(error.message) from error
     print_json(result)
@@ -32,7 +30,6 @@ def _request(ctx: click.Context, payload: dict[str, Any], key: str | None = None
 @click.option("--type", "asset_type", type=ASSET_TYPES, required=True)
 @click.option("--name", help="Optional display name.")
 @click.option("--callback-url", help="A real webhook you control.")
-@click.option("--idempotency-key", help="Stable key for this import.")
 @click.pass_context
 def upload(
     ctx: click.Context,
@@ -40,7 +37,6 @@ def upload(
     asset_type: str,
     name: str | None,
     callback_url: str | None,
-    idempotency_key: str | None,
 ) -> None:
     """Submit one paid asset import where the selected type is enabled."""
     parsed = urlsplit(url)
@@ -57,7 +53,7 @@ def upload(
         payload["name"] = name
     if callback_url is not None:
         payload["callback_url"] = callback_url
-    _request(ctx, payload, idempotency_key)
+    _request(ctx, payload)
 
 
 @assets.command()

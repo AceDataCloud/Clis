@@ -37,7 +37,6 @@ from acemusic_cli.core.output import print_json
     type=click.Choice(["midi", "image", "video"]),
     help="Type of the selected asset.",
 )
-@click.option("--idempotency-key", help="Stable key for this generation.")
 @click.option("--callback-url", help="A real webhook you control.")
 @click.option("--json", "output_json", is_flag=True, help="Print JSON (the default).")
 @click.pass_context
@@ -51,7 +50,6 @@ def generate(
     title: str,
     asset_id: str | None,
     asset_type: str | None,
-    idempotency_key: str | None,
     callback_url: str | None,
     output_json: bool,
 ) -> None:
@@ -92,8 +90,6 @@ def generate(
                 "Idea mode requires PROMPT; custom style/title require --lyric-file."
             )
         payload["prompt"] = prompt
-    if idempotency_key is not None:
-        payload["idempotency_key"] = idempotency_key
     if callback_url:
         payload["callback_url"] = callback_url
     try:

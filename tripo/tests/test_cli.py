@@ -23,13 +23,11 @@ def test_generation_and_same_key():
                 "generate",
                 "--json",
                 '{"prompt":"chair"}',
-                "--idempotency-key",
-                "retry",
             ],
         )
     assert result.exit_code == 0
     assert call.call_args.args[0].endswith("/tripo/generations")
-    assert call.call_args.kwargs["headers"]["Idempotency-Key"] == "retry"
+    assert "Idempotency-Key" not in call.call_args.kwargs["headers"]
     assert call.call_args.kwargs["json"] == {"prompt": "chair", "async": True}
 
 
@@ -50,7 +48,6 @@ def test_batch_and_operation_input():
         call.assert_called_with(
             "models",
             {"model_id": "x", "format": "FBX", "action": "convert", "async": True},
-            None,
         )
         assert (
             CliRunner()

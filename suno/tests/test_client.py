@@ -124,8 +124,8 @@ class TestSunoClient:
             assert call_args[1]["headers"]["accept"] == "application/x-ndjson"
             assert call_args[1]["json"] == {"prompt": "test"}
 
-    def test_custom_models_uses_idempotency_header(self, client):
-        """Test custom model creation sends its idempotency key as a header."""
+    def test_custom_models_omits_retry_header(self, client):
+        """Test custom model creation omits caller retry headers."""
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {"success": True}
@@ -139,11 +139,10 @@ class TestSunoClient:
                 action="create",
                 name="My Model",
                 audio_urls=["https://example.com/audio.mp3"],
-                idempotency_key="model-request-123",
             )
 
             call_args = mock_instance.post.call_args
-            assert call_args[1]["headers"]["Idempotency-Key"] == "model-request-123"
+            assert "Idempotency-Key" not in call_args[1]["headers"]
             assert "idempotency_key" not in call_args[1]["json"]
 
     def test_list_personas(self, client):

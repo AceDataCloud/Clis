@@ -240,7 +240,7 @@ def test_assets_and_reference_generation(asset_type, filename):
     )
     runner = CliRunner()
     for args in [
-        ["assets", "upload", url, "--type", asset_type, "--idempotency-key", "upload"],
+        ["assets", "upload", url, "--type", asset_type],
         ["assets", "get", "asset"],
         ["assets", "list", "--type", "image", "--page", "2"],
         [
@@ -250,8 +250,6 @@ def test_assets_and_reference_generation(asset_type, filename):
             "asset",
             "--asset-type",
             asset_type,
-            "--idempotency-key",
-            "song",
         ],
     ]:
         result = runner.invoke(cli, ["--token", "offline", *args])
@@ -261,8 +259,8 @@ def test_assets_and_reference_generation(asset_type, filename):
         {"action": "retrieve", "id": "asset"},
         {"action": "retrieve", "page": 2, "page_size": 20, "type": "image"},
     ]
-    assert route.calls[0].request.headers["Idempotency-Key"] == "upload"
-    assert song.calls[0].request.headers["Idempotency-Key"] == "song"
+    assert "Idempotency-Key" not in route.calls[0].request.headers
+    assert "Idempotency-Key" not in song.calls[0].request.headers
     assert json.loads(song.calls[0].request.content) == {
         "action": "generate",
         "model": "acemusic-v1.1",

@@ -3,7 +3,7 @@
 Generate 3D models from text or reference views, import or convert models, and check, rig or retarget an animation. Get an application token in [API Keys](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) for the application with Tripo access. Set `ACEDATACLOUD_API_TOKEN` to that token.
 
 ```bash
-tripo generate --json '{"prompt":"A wooden chair","texture":"none"}' --idempotency-key chair-example-01
+tripo generate --json '{"prompt":"A wooden chair","texture":"none"}'
 tripo tasks <task-id>
 tripo models convert --json '{"model_id":"<model-id>","format":"FBX"}'
 tripo animations rig_check --json '{"model_id":"<model-id>"}'
