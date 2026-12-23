@@ -10,7 +10,7 @@ import httpx
 
 from acemusic_cli.core.client import get_client
 from acemusic_cli.core.exceptions import AceMusicError
-from acemusic_cli.core.output import print_json
+from acemusic_cli.core.output import SUBMISSION_UNKNOWN_HELP, print_json
 
 TERMINAL = {
     "succeeded",
@@ -27,22 +27,18 @@ FAILURE = {"partial_failed", "failed", "error", "cancelled", "canceled"}
 
 def task_state(result: dict[str, Any]) -> str:
     state = str(result.get("state") or result.get("status") or "").lower()
-    if state == "submission_unknown":
-        return state
-    if state in TERMINAL:
+    if state:
         return state
     response = result.get("response") or {}
     if isinstance(response, dict):
         response_state = str(response.get("state") or response.get("status") or "").lower()
-        if response_state == "submission_unknown":
-            return response_state
-        if response_state in TERMINAL:
+        if response_state:
             return response_state
         if response.get("success") is False:
             return "failed"
         if response.get("success") is True and response.get("data"):
             return "succeeded"
-    return state or "pending"
+    return "pending"
 
 
 def query(ctx: click.Context, **payload: Any) -> dict[str, Any]:
@@ -102,7 +98,7 @@ def wait(
         state = task_state(result)
         if state == "submission_unknown":
             print_json(result)
-            raise click.ClickException("Keep the original task and trace IDs for reconciliation.")
+            raise click.ClickException(SUBMISSION_UNKNOWN_HELP)
         if state in TERMINAL:
             print_json(result)
             if state in FAILURE:
@@ -129,6 +125,9 @@ def download(ctx: click.Context, task_id: str, output: Path) -> None:
     """Download final successful MP3 candidates from your original task."""
     result = query(ctx, action="retrieve", id=task_id)
     state = task_state(result)
+    if state == "submission_unknown":
+        print_json(result)
+        raise click.ClickException(SUBMISSION_UNKNOWN_HELP)
     if state not in TERMINAL:
         raise click.ClickException("Task is still processing. Wait using the original task ID.")
     response = result.get("response") or result

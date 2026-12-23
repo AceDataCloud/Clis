@@ -8,7 +8,20 @@ import click
 
 from acemusic_cli.core.client import get_client
 from acemusic_cli.core.exceptions import AceMusicError
-from acemusic_cli.core.output import print_json
+from acemusic_cli.core.output import print_submission_result
+
+CALLBACK_HELP = "HTTPS webhook for final results and submission_unknown notices."
+
+
+def _validate_style(style: str) -> str:
+    style = style.strip()
+    if not style:
+        raise click.BadParameter("Style must not be blank.", param_hint="--style")
+    if len(style) > 1000:
+        raise click.BadParameter(
+            "Use at most 1000 Unicode code points after trimming whitespace.", param_hint="--style"
+        )
+    return style
 
 
 @click.command()
@@ -37,8 +50,7 @@ from acemusic_cli.core.output import print_json
     type=click.Choice(["midi", "image", "video"]),
     help="Type of the selected asset.",
 )
-@click.option("--idempotency-key", help="Stable key for this generation.")
-@click.option("--callback-url", help="A real webhook you control.")
+@click.option("--callback-url", help=CALLBACK_HELP)
 @click.option("--json", "output_json", is_flag=True, help="Print JSON (the default).")
 @click.pass_context
 def generate(
@@ -51,7 +63,6 @@ def generate(
     title: str,
     asset_id: str | None,
     asset_type: str | None,
-    idempotency_key: str | None,
     callback_url: str | None,
     output_json: bool,
 ) -> None:
@@ -85,23 +96,16 @@ def generate(
         lyric = lyric_file.read_text(encoding="utf-8")
         if not lyric.strip():
             raise click.UsageError("The lyrics file is empty.")
-        payload.update(lyric=lyric, style=style, title=title)
+        payload.update(lyric=lyric, style=_validate_style(style), title=title)
     else:
         if not prompt or style or title:
             raise click.UsageError(
                 "Idea mode requires PROMPT; custom style/title require --lyric-file."
             )
         payload["prompt"] = prompt
-    if idempotency_key is not None:
-        payload["idempotency_key"] = idempotency_key
     if callback_url:
         payload["callback_url"] = callback_url
-    try:
-        print_json(get_client(ctx.obj.get("token")).generate_audio(**payload))
-    except AceMusicError as error:
-        raise click.ClickException(
-            error.message + " Preserve the original request; do not automatically submit again."
-        ) from error
+    _submit_audio(ctx, payload)
 
 
 @click.command()
@@ -113,29 +117,31 @@ def lyrics(ctx: click.Context, prompt: str, style: str, output_json: bool) -> No
     """Generate lyrics and a title as a separately priced request."""
     del output_json
     try:
-        print_json(
-            get_client(ctx.obj.get("token")).generate_lyrics(
-                prompt=prompt, **({"style": style} if style else {})
-            )
+        result = get_client(ctx.obj.get("token")).generate_lyrics(
+            prompt=prompt, **({"style": style} if style else {})
         )
     except AceMusicError as error:
-        raise click.ClickException(error.message) from error
+        raise click.ClickException(
+            error.message + " Check the original task or task history before resubmitting."
+        ) from error
+    print_submission_result(result)
 
 
-def _submit_reference(ctx: click.Context, payload: dict[str, Any]) -> None:
+def _submit_audio(ctx: click.Context, payload: dict[str, Any]) -> None:
     try:
-        print_json(get_client(ctx.obj.get("token")).generate_audio(**payload))
+        result = get_client(ctx.obj.get("token")).generate_audio(**payload)
     except AceMusicError as error:
         raise click.ClickException(
-            error.message + " Preserve the original request; do not automatically submit again."
+            error.message + " Check the original task or task history before resubmitting."
         ) from error
+    print_submission_result(result)
 
 
 @click.command("upload")
 @click.argument("audio_url")
 @click.option("--name", help="Display name for this separate priced import.")
 @click.option("--audio-id", help="Optional caller-owned platform audio ID anchor.")
-@click.option("--callback-url", help="A real webhook you control.")
+@click.option("--callback-url", help=CALLBACK_HELP)
 @click.pass_context
 def upload_audio(
     ctx: click.Context,
@@ -154,7 +160,7 @@ def upload_audio(
     for key, value in (("name", name), ("audio_id", audio_id), ("callback_url", callback_url)):
         if value:
             payload[key] = value
-    _submit_reference(ctx, payload)
+    _submit_audio(ctx, payload)
 
 
 def _reference_options(function: Any) -> Any:
@@ -174,7 +180,7 @@ def _reference_options(function: Any) -> Any:
         click.option(
             "--audio-influence", type=click.FloatRange(1, 100), default=60, show_default=True
         ),
-        click.option("--callback-url", help="A real webhook you control."),
+        click.option("--callback-url", help=CALLBACK_HELP),
     ]
     for option in reversed(options):
         function = option(function)
@@ -193,13 +199,13 @@ def _reference_payload(
     if not isfinite(audio_influence) or not 1 <= audio_influence <= 100:
         raise click.UsageError("Audio influence must be a finite number from 1 to 100.")
     lyric = lyric_file.read_text(encoding="utf-8")
-    if not lyric.strip() or not style.strip():
-        raise click.UsageError("Nonempty lyrics and style are required.")
+    if not lyric.strip():
+        raise click.UsageError("Nonempty lyrics are required.")
     payload: dict[str, Any] = {
         "action": action,
         "model": "acemusic-v1.1",
         "lyric": lyric,
-        "style": style,
+        "style": _validate_style(style),
         "audio_influence": audio_influence,
         "async": True,
     }
@@ -231,7 +237,7 @@ def cover_audio(
         "cover", lyric_file, style, title, style_influence, audio_influence, callback_url
     )
     payload["audio_id"] = audio_id
-    _submit_reference(ctx, payload)
+    _submit_audio(ctx, payload)
 
 
 @click.command("mashup")
@@ -255,4 +261,4 @@ def mashup_audio(
         "mashup", lyric_file, style, title, style_influence, audio_influence, callback_url
     )
     payload["mashup_audio_ids"] = list(audio_ids)
-    _submit_reference(ctx, payload)
+    _submit_audio(ctx, payload)

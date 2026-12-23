@@ -56,9 +56,6 @@ discord-bot send 1234567890 "Hello!"
 # Reply to a message
 discord-bot send 1234567890 "Got it" --reply-to 9876543210
 
-# Send with idempotency key (safe retries)
-discord-bot send 1234567890 "Hello!" --idempotency-key msg-20260816-001
-
 # Read recent messages
 discord-bot messages 1234567890 --limit 20
 
@@ -84,7 +81,7 @@ discord-bot open-dm 111222333444555666
 discord-bot send-dm 111222333444555666 "Hello!"
 ```
 
-Use `--json` on any command for raw JSON output.
+Use `--json` on any command for raw JSON output. Each `send` is a separate delivery attempt. If the request times out or the result is uncertain, check channel history with `discord-bot messages CHANNEL_ID` before sending again.
 
 ## Commands
 

@@ -63,8 +63,9 @@ voices by author ID. With `--self`, `--sort-by` supports `created_at` and
 `task_count`. `--title-language` is only supported for public-library queries,
 not with `--self`.
 
-Voices created through the platform's model-creation API are saved publicly
-long-term and may be searched for and used by other users. Requesting `private`
+Use only recordings you have permission to process and publish when creating a
+voice through the [model-creation API](https://platform.acedata.cloud/documents/fish-model?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+Created voices are saved publicly long-term and may be searched for and used by other users. Requesting `private`
 or `unlist` visibility does not change that public scope. `--self` only filters
 the list; it does not make voices private.
 
