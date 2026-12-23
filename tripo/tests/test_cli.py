@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 import httpx
 from click.testing import CliRunner
+
 from tripo_cli.main import cli
 
 
