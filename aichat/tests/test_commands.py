@@ -63,6 +63,7 @@ class TestGlobalCommands:
 
     def test_deepseek_models_match_in_both_model_lists(self):
         expected = [
+            "deepseek-v4.1-flash-1214",
             "deepseek-v4.1-flash-1017",
             "deepseek-v4.1-flash",
             "deepseek-v4-flash",
@@ -81,7 +82,9 @@ class TestGlobalCommands:
         assert MODELS2.count("gemini-4-carbon") == 1
         assert MODELS2.count("gemini-4-neon") == 1
         assert MODELS2.count("gemini-4-hydrogen") == 1
+        assert MODELS2.count("gemini-helium") == 1
         assert "gemini-4-argon" not in MODELS
+        assert "gemini-helium" not in MODELS
         assert "gemini-3.7-flash" in MODELS2
         assert "gemini-3.5-flash-lite" in MODELS2
         assert "gemini-2.5-pro" in MODELS2
@@ -172,7 +175,14 @@ class TestChatCommands:
         assert "highly intelligent" in result.output
 
     @pytest.mark.parametrize(
-        "model", ["deepseek-v4-pro", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"]
+        "model",
+        [
+            "deepseek-v4-pro",
+            "deepseek-v4.1-flash-1214",
+            "gpt-6.2-astra",
+            "gpt-6.2-sol",
+            "gpt-6.3-astra",
+        ],
     )
     @respx.mock
     def test_chat_with_model(self, runner, mock_chat_response, model):
@@ -334,7 +344,9 @@ class TestChat2Commands:
         "model",
         [
             "deepseek-v4-pro",
+            "deepseek-v4.1-flash-1214",
             "gemini-4-argon",
+            "gemini-helium",
             "claude-fable-5-2",
             "gpt-6.2-astra",
             "gpt-6.2-sol",

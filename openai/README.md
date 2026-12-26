@@ -128,9 +128,14 @@ uvx --from 'mcp-openai-pro>=2026.10.18.2' mcp-openai-pro --profile gpt-image
 
 Configure the raw application key in this server's environment. The free `gpt_image_list_models` is local reference information; generation still requires an explicit model, current permissions/balance/price and same-task retrieval.
 
-## Gemini Responses and public aliases
+## Responses compatibility IDs
 
-`response` accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`,
+Use `response` with `claude-opus-5-6`, `claude-sonnet-5-6`, `gemini-helium`,
+`deepseek-v4.1-flash-1214` or `MiniMax-M4` for text requests, including streaming.
+The platform may use another model to fulfill the request; the response `model`
+field preserves the requested ID.
+
+`response` also accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`,
 `gemini-4-hydrogen` and `gemini-4-neon`. Use `--no-store`, or omit storage;
 do not request stored continuation for these models. The CLI sends a single
 text input; multi-turn history, image inputs and function-tool continuations
@@ -138,7 +143,7 @@ require a client that can supply complete Responses input/output items.
 Function execution remains the caller's responsibility.
 
 ```bash
-openai-cli response "Only reply OK" --model gemini-4-neon --no-store --json
+openai-cli response "Only reply OK" --model gemini-helium --no-store --json
 ```
 
 The Responses endpoint does not support background jobs. Use `response --json`

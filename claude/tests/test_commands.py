@@ -40,6 +40,11 @@ class TestGlobalCommands:
         assert MESSAGES_MODELS.count("gpt-5.6-sol-fast") == 1
         assert set(MESSAGES_MODELS) - set(COUNT_TOKENS_MODELS) == {
             "claude-fable-5-2",
+            "claude-opus-5-6",
+            "claude-sonnet-5-6",
+            "gemini-helium",
+            "deepseek-v4.1-flash-1214",
+            "MiniMax-M4",
             "gemini-3.8-flash",
             "gemini-4-argon",
             "gemini-4-carbon",
@@ -74,20 +79,22 @@ class TestGlobalCommands:
         ("command", "endpoint"),
         [("chat", "/v1/chat/completions"), ("messages", "/v1/messages")],
     )
+    @pytest.mark.parametrize("model", ["gpt-5.6-sol-fast", "claude-opus-5-6", "claude-sonnet-5-6"])
     @respx.mock
-    def test_fast_sol_preserves_public_alias(
-        self, runner, mock_chat_response, mock_messages_response, command, endpoint
+    def test_chat_and_messages_preserve_public_alias(
+        self, runner, mock_chat_response, mock_messages_response, command, endpoint, model
     ):
         response = mock_chat_response if command == "chat" else mock_messages_response
         route = respx.post(f"https://api.acedata.cloud{endpoint}").mock(
-            return_value=Response(200, json=response)
+            return_value=Response(200, json={**response, "model": model})
         )
         result = runner.invoke(
             cli,
-            ["--token", "test-token", command, "Hello", "-m", "gpt-5.6-sol-fast", "--json"],
+            ["--token", "test-token", command, "Hello", "-m", model, "--json"],
         )
-        assert result.exit_code == 0
-        assert json.loads(route.calls.last.request.content)["model"] == "gpt-5.6-sol-fast"
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content)["model"] == model
+        assert json.loads(result.output)["model"] == model
 
     @pytest.mark.parametrize(
         "model",
@@ -129,6 +136,9 @@ class TestGlobalCommands:
             "gemini-4-carbon",
             "gemini-4-hydrogen",
             "gemini-4-neon",
+            "gemini-helium",
+            "deepseek-v4.1-flash-1214",
+            "MiniMax-M4",
             "grok-3",
             "grok-4",
             "grok-4.5",

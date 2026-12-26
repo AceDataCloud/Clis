@@ -16,7 +16,19 @@ def api_base(monkeypatch):
 
 
 @respx.mock
-@pytest.mark.parametrize("model", ["claude-sonnet-5-5", "claude-opus-5-5", "future-messages-model"])
+@pytest.mark.parametrize(
+    "model",
+    [
+        "claude-sonnet-5-5",
+        "claude-opus-5-5",
+        "claude-opus-5-6",
+        "claude-sonnet-5-6",
+        "gemini-helium",
+        "deepseek-v4.1-flash-1214",
+        "MiniMax-M4",
+        "future-messages-model",
+    ],
+)
 def test_native_messages_model_and_body(model):
     route = respx.post("https://api.acedata.cloud/v1/messages").respond(
         200,

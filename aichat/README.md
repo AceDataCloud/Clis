@@ -127,7 +127,7 @@ Install the existing published package with `pip install -U aichat-pro-cli`. `cl
 aichat completions "Hello" --model claude-sonnet-5-5 --json
 ```
 
-Native Messages examples:
+The Messages API also accepts `claude-opus-5-6`, `claude-sonnet-5-6`, `gemini-helium`, `deepseek-v4.1-flash-1214` and `MiniMax-M4` for text requests. The server may use another model to fulfill the request while preserving the requested ID in `model`.
 
 ```bash
 aichat messages "Hello" --model claude-sonnet-5-5 --max-tokens 128
@@ -169,9 +169,9 @@ See the [AiChat v2 guide (English)](https://platform.acedata.cloud/documents/aic
 aichat chat2 "Review this code and suggest a fix" -m kimi-k3.1-pro --max-turns 1
 ```
 
-## Gemini 4 Argon in Chat2
+## Gemini and DeepSeek conversation models
 
-`gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon` and `gemini-4-hydrogen` are available through `chat2`, not `chat`. The model defaults are unchanged; `aichat models2` lists the choices for this endpoint.
+`gemini-helium`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon` and `gemini-4-hydrogen` are available through `chat2`, not `chat`. `deepseek-v4.1-flash-1214` works in both `chat` and `chat2`; existing DeepSeek IDs still work. The model defaults are unchanged; run `aichat models` or `aichat models2` for the respective choices.
 
 ```bash
 aichat chat2 "Review this design and its tradeoffs" -m gemini-4-argon --max-turns 1

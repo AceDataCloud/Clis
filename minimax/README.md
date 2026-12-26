@@ -45,7 +45,7 @@ Use `--system` with a prompt, or replace both with `--messages` containing the c
 
 `--stream --include-usage` prints raw SSE lines, including deltas, returned usage events and `[DONE]`, not one JSON object. Read text from `choices[0].delta.content`. Non-streaming `usage.prompt_tokens` includes cache hits (`prompt_tokens_details.cached_tokens`); completion tokens already include reasoning. Chat is synchronous or streamed, not a video task: do not use `minimax task` to retrieve a chat completion.
 
-See the [MiniMax chat integration guide (English)](https://platform.acedata.cloud/documents/minimax-chat-completions-integration?lang=en) for protocol details. `/v1/chat/completions` is the compatible API alias with the same MiniMax service permissions; this CLI uses the dedicated route.
+See the [MiniMax chat integration guide (English)](https://platform.acedata.cloud/documents/minimax-chat-completions-integration?lang=en) for protocol details. `/v1/chat/completions` is the compatible API alias with the same MiniMax service permissions; `minimax chat` uses the dedicated route. For text requests, `MiniMax-M4` is also available through the [Messages API (English)](https://platform.acedata.cloud/documents/claude-messages?lang=en) and [Responses API (English)](https://platform.acedata.cloud/documents/openai-responses?lang=en), including streaming. The platform may use another model to fulfill the request while preserving `MiniMax-M4` in the response `model` field.
 
 ### Video Generation
 
