@@ -1057,12 +1057,17 @@ class TestResponseCommands:
             "gemini-4-carbon",
             "gemini-4-hydrogen",
             "gemini-4-neon",
+            "gemini-helium",
+            "claude-opus-5-6",
+            "claude-sonnet-5-6",
+            "deepseek-v4.1-flash-1214",
+            "MiniMax-M4",
         ],
     )
     @respx.mock
-    def test_response_gemini_model(self, runner, mock_response_api_response, model):
+    def test_response_compatibility_model(self, runner, mock_response_api_response, model):
         route = respx.post("https://api.acedata.cloud/openai/responses").mock(
-            return_value=Response(200, json=mock_response_api_response)
+            return_value=Response(200, json={**mock_response_api_response, "model": model})
         )
         result = runner.invoke(
             cli, ["--token", "test-token", "response", "Hello", "-m", model, "--no-store", "--json"]
@@ -1073,6 +1078,7 @@ class TestResponseCommands:
             "input": [{"role": "user", "content": "Hello"}],
             "store": False,
         }
+        assert json.loads(result.output)["model"] == model
 
     @pytest.mark.parametrize(
         ("status", "message"),

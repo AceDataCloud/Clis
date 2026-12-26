@@ -75,6 +75,7 @@ This is an excerpt of the Backend's documented response, omitting usage details;
 |-------|-------|
 | `gemini-4-carbon` | Advanced reasoning; Chat Completions available, native Generate Content temporarily unavailable |
 | `gemini-4-neon` | Reasoning for software engineering and research; Chat Completions and native Generate Content |
+| `gemini-helium` | Use `gemini chat`, not the native Generate Content commands |
 | `gemini-4-hydrogen` | Fast reasoning; Chat Completions available, native Generate Content temporarily unavailable |
 | `gemini-4-argon` | Deep reasoning; Chat Completions and native Generate Content |
 | `gemini-3.7-flash` | Gemini 3.7 Flash |
@@ -87,6 +88,8 @@ This is an excerpt of the Backend's documented response, omitting usage details;
 | `gemini-2.5-pro` | Gemini 2.5 Pro |
 | `gemini-2.5-flash` | Gemini 2.5 Flash (default) |
 | `gemini-2.5-flash-lite` | Gemini 2.5 Flash Lite |
+
+For `gemini-helium`, send text with `gemini chat "Explain rainbows in one sentence" --model gemini-helium --json` and read `choices[0].message.content`. The platform may use another model to fulfill the request; the response `model` field preserves `gemini-helium`. The [Chat Completions documentation (English)](https://platform.acedata.cloud/documents/gemini-chat-completions?lang=en) covers the request format.
 
 The native `generate-content` and `stream-generate-content` commands default to the stable
 `v1` API. Add `--api-version v1beta` to either command to use the beta endpoint.

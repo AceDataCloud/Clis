@@ -105,6 +105,8 @@ Open or save `response.data[].audio_url` to listen to the delivered MP3 candidat
 
 ## More examples
 
+If the console's **API Service Address** for ACE Music differs from the default, set `ACEDATACLOUD_API_BASE_URL` to that trusted Ace Data Cloud HTTPS base URL (without `/acemusic/audios` or `/acemusic/tasks`). Use the same setting for submission and task queries.
+
 For custom generation, cover, and mashup, `--style` accepts up to 1000 Unicode code points after trimming whitespace. This limit does not apply to `acemusic lyrics`.
 
 For audio and asset submissions, `--callback-url` accepts an HTTPS endpoint you control. Deduplicate callback deliveries by `(task_id, status)` so an earlier `submission_unknown` notice does not hide a later final result. Inspect `error.code` and `error.message` in direct responses or callbacks, and `response.error` in task queries. For HTTP 413 or 415, check the size limit and actual media format before trying different input.

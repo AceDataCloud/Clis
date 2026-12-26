@@ -16,6 +16,8 @@ CHAT_MODELS = [
     "claude-fable-5-2",
     "claude-fable-5-1",
     "claude-fable-5",
+    "claude-opus-5-6",
+    "claude-sonnet-5-6",
     "claude-opus-5-5",
     "claude-opus-5",
     "claude-opus-4-8",
@@ -52,8 +54,15 @@ MESSAGES_MODELS = [
     "claude-sonnet-5-5",
     *[model for model in CHAT_MODELS if model not in {"claude-opus-5-5", "claude-sonnet-5-5"}],
 ]
-COUNT_TOKENS_MODELS = [model for model in MESSAGES_MODELS if model != "claude-fable-5-2"]
+COUNT_TOKENS_MODELS = [
+    model
+    for model in MESSAGES_MODELS
+    if model not in {"claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6"}
+]
 MESSAGES_MODELS += [
+    "gemini-helium",
+    "deepseek-v4.1-flash-1214",
+    "MiniMax-M4",
     "gemini-3.8-flash",
     "gemini-4-argon",
     "gemini-4-carbon",

@@ -15,6 +15,7 @@ GEMINI_CHAT_MODELS = [
     "gemini-4-carbon",
     "gemini-4-argon",
     "gemini-4-neon",
+    "gemini-helium",
     "gemini-4-hydrogen",
     "gemini-3.8-flash",
     "gemini-3.7-flash",
@@ -198,6 +199,7 @@ def print_models() -> None:
     table.add_column("Model", style="bold cyan")
     table.add_column("Notes")
 
+    table.add_row("gemini-helium", "Chat Completions compatibility ID")
     table.add_row("gemini-3.7-flash", "Gemini 3.7 Flash")
     table.add_row("gemini-3.6-flash", "Gemini 3.6 Flash")
     table.add_row("gemini-3.5-flash", "Gemini 3.5 Flash")

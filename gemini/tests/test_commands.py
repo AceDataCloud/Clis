@@ -169,6 +169,26 @@ class TestChatCommand:
             )
             assert result.exit_code == 0, f"Model {model} failed: {result.output}"
 
+    @respx.mock
+    def test_helium_uses_chat_completions_not_generate_content(self, runner, mock_chat_response):
+        model = "gemini-helium"
+        route = respx.post("https://api.acedata.cloud/gemini/chat/completions").respond(
+            200, json={**mock_chat_response, "model": model}
+        )
+        result = runner.invoke(
+            cli, ["--token", "test-token", "chat", "Hello", "-m", model, "--json"]
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content)["model"] == model
+        assert json.loads(result.output)["model"] == model
+
+        for command in ("generate-content", "stream-generate-content"):
+            rejected = runner.invoke(
+                cli, [command, "-m", model, "--contents", '[{"parts":[{"text":"Hello"}]}]']
+            )
+            assert rejected.exit_code == 2
+        assert len(respx.calls) == 1
+
     @pytest.mark.parametrize("model", GEMINI_IMAGE_MODELS)
     @respx.mock
     def test_chat_rejects_image_models(self, runner, model):
@@ -898,6 +918,7 @@ class TestInfoCommands:
     def test_models(self, runner):
         result = runner.invoke(cli, ["models"])
         assert result.exit_code == 0
+        assert "gemini-helium" in result.output
         assert "gemini-2.5-flash" in result.output
         assert "gemini-2.5-pro" in result.output
 

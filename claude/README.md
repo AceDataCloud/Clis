@@ -79,6 +79,15 @@ claude chat "Hello" --model claude-haiku-4-5-20251001 --json | jq '.usage'
 claude messages "Hello" --model claude-haiku-4-5-20251001 --max-tokens 1024 --json | jq '.usage'
 ```
 
+### Opus 5.6 and Sonnet 5.6 compatibility IDs
+
+Use `claude-opus-5-6` or `claude-sonnet-5-6` with `chat` or `messages`, not `count-tokens`. These IDs also work on the [Responses API (English)](https://platform.acedata.cloud/documents/openai-responses?lang=en). The platform may use another model to fulfill the request; the response `model` field preserves the ID you sent.
+
+```bash
+claude chat "Summarize this topic in one sentence" --model claude-opus-5-6 --json
+claude messages "Summarize this topic in one sentence" --model claude-sonnet-5-6 --max-tokens 1024 --json
+```
+
 ### Fable 5.2
 
 Use the full model ID `claude-fable-5-2` with `chat` or `messages`; Fable 5.1 and Fable 5 remain separate choices. Fable 5.2 currently has no Responses or Count Tokens support. Inspect generation `usage` rather than substituting another model's token count.
@@ -136,9 +145,12 @@ do not change `chat` model choices or defaults, and MiMo is not a Messages model
 Check current account access and prices before switching models.
 
 `messages` additionally accepts `gemini-3.8-flash`, `gemini-4-argon`,
-`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`, `grok-3`, `grok-4`,
-`grok-4.5` and `grok-4.7`. These are **not** published for `count-tokens` or
-this CLI's `chat` endpoint; do not substitute another model's token count.
+`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`, `gemini-helium`,
+`deepseek-v4.1-flash-1214`, `MiniMax-M4`, `grok-3`, `grok-4`, `grok-4.5` and
+`grok-4.7`. These are not available in this CLI's `count-tokens` or `chat`
+commands. For the new Gemini, DeepSeek and MiniMax compatibility IDs, start
+with text and read `content` text blocks; the response `model` field preserves
+the requested ID, even when another model fulfills the request.
 See the [Messages guide (English)](https://platform.acedata.cloud/documents/claude-messages?lang=en).
 
 Requests and responses retain the Messages format. Supply tools with
