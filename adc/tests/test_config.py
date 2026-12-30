@@ -101,8 +101,8 @@ def test_once_mode_replaces_config_privately_and_rejects_non_keys(tmp_path, monk
     monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
     for invalid in (
         "ab****cd",
-        "ace-session-v1.demo",
-        "ace-mcp-v1.demo",
+        "header.payload.signature",
+        "eyJ0eXAiOiJhdCtqd3QifQ.e30.fixture",
         "platform-example",
         "a\nb",
     ):
@@ -114,3 +114,13 @@ def test_once_mode_replaces_config_privately_and_rejects_non_keys(tmp_path, monk
     if os.name == "posix":
         assert path.stat().st_mode & 0o077 == 0
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_disabled_mode_keeps_original_input_contract(tmp_path, monkeypatch):
+    from adc_cli.core import config
+
+    monkeypatch.setattr(config, "CONFIG_FILE", tmp_path / "config")
+    monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
+    monkeypatch.setenv("ACEDATACLOUD_API_KEY_ONCE", "false")
+    save_token_to_config("legacy.with.dots")
+    assert load_token_from_config() == "legacy.with.dots"

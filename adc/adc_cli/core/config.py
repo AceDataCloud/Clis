@@ -59,9 +59,9 @@ def save_token_to_config(token: str) -> None:
             not token
             or "*" in token
             or any(ch.isspace() for ch in token)
-            or token.startswith(
-                ("ace-session-v1.", "ace-management-v1.", "ace-mcp-v1.", "platform-")
-            )
+            # Browser and MCP session JWTs must never enter the saved-key store.
+            or token.count(".") == 2
+            or token.startswith("platform-")
         ):
             raise click.ClickException(
                 "Provide the original application API key saved at issuance."
