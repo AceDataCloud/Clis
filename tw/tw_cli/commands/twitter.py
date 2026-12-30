@@ -39,7 +39,9 @@ def posts(ctx: click.Context, user_id: str, cursor: str | None, output_json: boo
 @click.pass_context
 def users(ctx: click.Context, username: str, output_json: bool) -> None:
     """Get Twitter/X user details by username."""
-    _emit(get_client(ctx.obj.get("token")).users, {"username": username}, output_json, "Users Result")
+    _emit(
+        get_client(ctx.obj.get("token")).users, {"username": username}, output_json, "Users Result"
+    )
 
 
 @click.command()

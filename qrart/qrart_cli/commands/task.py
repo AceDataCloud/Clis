@@ -108,7 +108,15 @@ def wait(
             result = client.query_task(id=task_id, action="retrieve")
             state = result.get("state", "")
 
-            if state in ("succeed", "succeeded", "completed", "complete", "done", "failed", "error"):
+            if state in (
+                "succeed",
+                "succeeded",
+                "completed",
+                "complete",
+                "done",
+                "failed",
+                "error",
+            ):
                 if output_json:
                     print_json(result)
                 else:

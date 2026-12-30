@@ -47,11 +47,15 @@ def posts(
 
 @click.command()
 @click.argument("keywords")
-@click.option("--type", "search_type", type=click.Choice(SEARCH_TYPES), required=True, help="Search type.")
+@click.option(
+    "--type", "search_type", type=click.Choice(SEARCH_TYPES), required=True, help="Search type."
+)
 @click.option("--cursor", type=int, default=None, help="Pagination cursor.")
 @click.option("--region", type=click.Choice(REGIONS), default=None, help="Search region.")
 @click.option("--sort-type", type=click.Choice(SORT_TYPES), default=None, help="Sort type.")
-@click.option("--publish-time", type=click.Choice(PUBLISH_TIMES), default=None, help="Publish time filter.")
+@click.option(
+    "--publish-time", type=click.Choice(PUBLISH_TIMES), default=None, help="Publish time filter."
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON.")
 @click.pass_context
 def search(

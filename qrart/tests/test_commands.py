@@ -49,10 +49,12 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
                 "A beautiful sunset",
-                "--content", "https://example.com",
+                "--content",
+                "https://example.com",
                 "--json",
             ],
         )
@@ -72,10 +74,12 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
                 "A beautiful sunset",
-                "--type", "text",
+                "--type",
+                "text",
                 "--json",
             ],
         )
@@ -91,10 +95,12 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
                 "Futuristic city",
-                "--preset", "neon-mech",
+                "--preset",
+                "neon-mech",
                 "--json",
             ],
         )
@@ -110,10 +116,12 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
                 "Cherry blossoms",
-                "--pattern", "s1",
+                "--pattern",
+                "s1",
                 "--json",
             ],
         )
@@ -129,7 +137,8 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
                 "A beautiful sunset",
                 "--async",
@@ -148,7 +157,8 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
                 "A beautiful sunset",
             ],
@@ -160,7 +170,8 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "",
+                "--token",
+                "",
                 "generate",
                 "A beautiful sunset",
             ],
@@ -176,9 +187,7 @@ class TestTaskCommands:
         route = respx.post("https://api.acedata.cloud/qrart/tasks").mock(
             return_value=Response(200, json=mock_task_response)
         )
-        result = runner.invoke(
-            cli, ["--token", "test-token", "task", "abc123-def456", "--json"]
-        )
+        result = runner.invoke(cli, ["--token", "test-token", "task", "abc123-def456", "--json"])
         assert result.exit_code == 0
         data = json.loads(result.output)
         assert data["id"] == "abc123-def456"
@@ -190,9 +199,7 @@ class TestTaskCommands:
         respx.post("https://api.acedata.cloud/qrart/tasks").mock(
             return_value=Response(200, json=mock_task_response)
         )
-        result = runner.invoke(
-            cli, ["--token", "test-token", "task", "abc123-def456"]
-        )
+        result = runner.invoke(cli, ["--token", "test-token", "task", "abc123-def456"])
         assert result.exit_code == 0
 
     @respx.mock

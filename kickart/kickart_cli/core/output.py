@@ -52,7 +52,9 @@ def print_video_result(data: dict[str, Any]) -> None:
 
     items = data.get("data", [])
     if not items:
-        console.print("[yellow]No data available yet. Poll with the task_id to check status.[/yellow]")
+        console.print(
+            "[yellow]No data available yet. Poll with the task_id to check status.[/yellow]"
+        )
         return
 
     if isinstance(items, list):

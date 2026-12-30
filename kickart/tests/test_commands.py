@@ -156,9 +156,7 @@ class TestVideoCommand:
         assert result.exit_code != 0
 
     def test_video_invalid_duration(self, runner):
-        result = runner.invoke(
-            cli, ["--token", "test-token", "video", "--duration", "20"]
-        )
+        result = runner.invoke(cli, ["--token", "test-token", "video", "--duration", "20"])
         assert result.exit_code != 0
 
     def test_video_no_token(self, runner):

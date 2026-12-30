@@ -48,10 +48,13 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/portrait.jpg",
-                "--audio-url", "https://example.com/speech.mp3",
+                "--image-url",
+                "https://example.com/portrait.jpg",
+                "--audio-url",
+                "https://example.com/speech.mp3",
                 "--json",
             ],
         )
@@ -71,10 +74,13 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/portrait.jpg",
-                "--audio-url", "https://example.com/speech.mp3",
+                "--image-url",
+                "https://example.com/portrait.jpg",
+                "--audio-url",
+                "https://example.com/speech.mp3",
             ],
         )
         assert result.exit_code == 0
@@ -88,11 +94,15 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/portrait.jpg",
-                "--audio-url", "https://example.com/speech.mp3",
-                "-m", "omnihuman-1.5",
+                "--image-url",
+                "https://example.com/portrait.jpg",
+                "--audio-url",
+                "https://example.com/speech.mp3",
+                "-m",
+                "omnihuman-1.5",
                 "--json",
             ],
         )
@@ -106,11 +116,15 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/portrait.jpg",
-                "--audio-url", "https://example.com/speech.mp3",
-                "--prompt", "A smiling face",
+                "--image-url",
+                "https://example.com/portrait.jpg",
+                "--audio-url",
+                "https://example.com/speech.mp3",
+                "--prompt",
+                "A smiling face",
                 "--json",
             ],
         )
@@ -126,10 +140,13 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/portrait.jpg",
-                "--audio-url", "https://example.com/speech.mp3",
+                "--image-url",
+                "https://example.com/portrait.jpg",
+                "--audio-url",
+                "https://example.com/speech.mp3",
                 "--async",
                 "--json",
             ],
@@ -149,10 +166,13 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "",
+                "--token",
+                "",
                 "generate",
-                "--image-url", "https://example.com/portrait.jpg",
-                "--audio-url", "https://example.com/speech.mp3",
+                "--image-url",
+                "https://example.com/portrait.jpg",
+                "--audio-url",
+                "https://example.com/speech.mp3",
             ],
         )
         assert result.exit_code != 0

@@ -49,9 +49,11 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/face.jpg",
+                "--image-url",
+                "https://example.com/face.jpg",
                 "--json",
             ],
         )
@@ -70,10 +72,13 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/face.jpg",
-                "--template", "wedding",
+                "--image-url",
+                "https://example.com/face.jpg",
+                "--template",
+                "wedding",
                 "--json",
             ],
         )
@@ -89,10 +94,13 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/face.jpg",
-                "--mode", "relax",
+                "--image-url",
+                "https://example.com/face.jpg",
+                "--mode",
+                "relax",
                 "--json",
             ],
         )
@@ -108,9 +116,11 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/face.jpg",
+                "--image-url",
+                "https://example.com/face.jpg",
                 "--async",
                 "--json",
             ],
@@ -127,10 +137,13 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/face1.jpg",
-                "--image-url", "https://example.com/face2.jpg",
+                "--image-url",
+                "https://example.com/face1.jpg",
+                "--image-url",
+                "https://example.com/face2.jpg",
                 "--json",
             ],
         )
@@ -146,9 +159,11 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "test-token",
+                "--token",
+                "test-token",
                 "generate",
-                "--image-url", "https://example.com/face.jpg",
+                "--image-url",
+                "https://example.com/face.jpg",
             ],
         )
         assert result.exit_code == 0
@@ -165,9 +180,11 @@ class TestGenerateCommand:
         result = runner.invoke(
             cli,
             [
-                "--token", "",
+                "--token",
+                "",
                 "generate",
-                "--image-url", "https://example.com/face.jpg",
+                "--image-url",
+                "https://example.com/face.jpg",
             ],
         )
         assert result.exit_code != 0
@@ -181,9 +198,7 @@ class TestTaskCommands:
         route = respx.post("https://api.acedata.cloud/headshots/tasks").mock(
             return_value=Response(200, json=mock_task_response)
         )
-        result = runner.invoke(
-            cli, ["--token", "test-token", "task", "abc123-def456", "--json"]
-        )
+        result = runner.invoke(cli, ["--token", "test-token", "task", "abc123-def456", "--json"])
         assert result.exit_code == 0
         data = json.loads(result.output)
         assert data["id"] == "abc123-def456"
@@ -195,9 +210,7 @@ class TestTaskCommands:
         respx.post("https://api.acedata.cloud/headshots/tasks").mock(
             return_value=Response(200, json=mock_task_response)
         )
-        result = runner.invoke(
-            cli, ["--token", "test-token", "task", "abc123-def456"]
-        )
+        result = runner.invoke(cli, ["--token", "test-token", "task", "abc123-def456"])
         assert result.exit_code == 0
 
     @respx.mock

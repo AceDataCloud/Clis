@@ -43,9 +43,25 @@ PRESETS = [
 
 # Available patterns
 PATTERNS = [
-    "custom", "s1", "s2", "s3", "rd1", "rd2", "rd3",
-    "d1", "d2", "d3", "r1", "r2", "r3", "c1", "c2", "c3",
-    "sq1", "sq2", "sq3",
+    "custom",
+    "s1",
+    "s2",
+    "s3",
+    "rd1",
+    "rd2",
+    "rd3",
+    "d1",
+    "d2",
+    "d3",
+    "r1",
+    "r2",
+    "r3",
+    "c1",
+    "c2",
+    "c3",
+    "sq1",
+    "sq2",
+    "sq3",
 ]
 
 # Available pixel styles
@@ -59,8 +75,15 @@ SUB_MARKERS = ["square", "circle", "box", "random", "plus"]
 
 # Available positions
 POSITIONS = [
-    "center", "top", "right", "bottom", "left",
-    "top-left", "top-right", "bottom-left", "bottom-right",
+    "center",
+    "top",
+    "right",
+    "bottom",
+    "left",
+    "top-left",
+    "top-right",
+    "bottom-left",
+    "bottom-right",
 ]
 
 # Available aspect ratios

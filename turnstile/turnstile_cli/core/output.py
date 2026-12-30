@@ -43,9 +43,7 @@ def print_token_result(data: dict[str, Any]) -> None:
         )
         console.print("[dim]Poll POST /captcha/tasks with the task_id to retrieve the token.[/dim]")
     elif token:
-        table = Table(
-            title="Turnstile Token Result", show_header=False, box=None, padding=(0, 2)
-        )
+        table = Table(title="Turnstile Token Result", show_header=False, box=None, padding=(0, 2))
         table.add_column("Field", style="bold cyan", width=15)
         table.add_column("Value")
         table.add_row("Token", token)

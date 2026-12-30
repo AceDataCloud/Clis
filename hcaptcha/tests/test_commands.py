@@ -179,7 +179,13 @@ class TestRecognizeCommand:
     def test_recognize_queries_rejects_non_string_items(self, runner):
         result = runner.invoke(
             cli,
-            ["--token", "test-token", "recognize", "--queries", '["https://example.com/img.jpg", 1]'],
+            [
+                "--token",
+                "test-token",
+                "recognize",
+                "--queries",
+                '["https://example.com/img.jpg", 1]',
+            ],
         )
         assert result.exit_code != 0
         assert "--queries must be a JSON array of strings." in result.output
