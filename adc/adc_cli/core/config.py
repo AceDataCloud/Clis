@@ -1,6 +1,7 @@
 """Configuration management for AceDataCloud CLI."""
 
 import os
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -53,6 +54,27 @@ def load_token_from_config() -> str:
 
 def save_token_to_config(token: str) -> None:
     """Save API token to config file."""
+    if os.getenv("ACEDATACLOUD_API_KEY_ONCE", "").strip().lower() in {"true", "1"}:
+        if (
+            not token
+            or "*" in token
+            or any(ch.isspace() for ch in token)
+            or token.startswith(
+                ("ace-session-v1.", "ace-management-v1.", "ace-mcp-v1.", "platform-")
+            )
+        ):
+            raise click.ClickException(
+                "Provide the original application API key saved at issuance."
+            )
+        CONFIG_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", dir=CONFIG_DIR, delete=False) as private:
+            try:
+                private.write(f"token={token}\n")
+                private.close()
+                os.replace(private.name, CONFIG_FILE)
+            finally:
+                Path(private.name).unlink(missing_ok=True)
+        return
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     CONFIG_FILE.write_text(f"token={token}\n")
 

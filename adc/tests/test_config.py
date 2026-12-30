@@ -85,3 +85,32 @@ class TestConfigFile:
             save_token_to_config("token-abc")
             assert nested.exists()
             assert config_file.read_text() == "token=token-abc\n"
+
+
+def test_once_mode_replaces_config_privately_and_rejects_non_keys(tmp_path, monkeypatch):
+    import click
+    import pytest
+
+    from adc_cli.core import config
+
+    path = tmp_path / "config"
+    path.write_text("token=original\n")
+    path.chmod(0o644)
+    monkeypatch.setenv("ACEDATACLOUD_API_KEY_ONCE", "true")
+    monkeypatch.setattr(config, "CONFIG_FILE", path)
+    monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
+    for invalid in (
+        "ab****cd",
+        "ace-session-v1.demo",
+        "ace-mcp-v1.demo",
+        "platform-example",
+        "a\nb",
+    ):
+        with pytest.raises(click.ClickException):
+            save_token_to_config(invalid)
+        assert load_token_from_config() == "original"
+    save_token_to_config("replacement")
+    assert load_token_from_config() == "replacement"
+    if os.name == "posix":
+        assert path.stat().st_mode & 0o077 == 0
+    assert list(tmp_path.iterdir()) == [path]

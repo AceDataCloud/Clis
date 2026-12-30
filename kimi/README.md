@@ -10,7 +10,7 @@ pip install kimi-cli
 
 ## Get your API key
 
-Open [Applications](https://platform.acedata.cloud/console/applications), sign in and initialize **General application** if needed. Copy **API KEY** using button **1** below; use the raw value, not a `platform-...` management token. Check service access, balance and [current pricing](https://platform.acedata.cloud/models). See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+Open [Applications](https://platform.acedata.cloud/console/applications), sign in and initialize **General application** if needed. Use your saved application key or choose **Manage Keys → Create**. A protected key is shown only once, so save it privately when issued. A masked preview cannot authenticate requests. Use the raw value, not a `platform-...` management token. Check service access, balance and [current pricing](https://platform.acedata.cloud/models). See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
 
 ![Copy the General application API KEY](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 

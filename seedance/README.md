@@ -40,7 +40,7 @@ Generate AI videos directly from your terminal — no MCP client required.
 
 1. Open [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and sign in or register.
 2. Find **General application**, or choose **Initialize General Application** if needed. Check service/model access, balance and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-3. In **General application → API KEY**, click the copy button marked **1** below. Use only the raw token, without spaces, quotes or `Bearer `. A `platform-...` management token cannot replace it.
+3. Use your saved application key or choose **Manage Keys → Create**. A protected key is shown only once, so save it privately when issued. A masked preview cannot authenticate requests. Use only the raw token, without spaces, quotes or `Bearer `. A `platform-...` management token cannot replace it.
 
 ![Copy the General application API key](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 

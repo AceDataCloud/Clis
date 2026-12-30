@@ -1,5 +1,7 @@
 """Info and utility commands."""
 
+import os
+
 import click
 
 from seedance_cli.core.config import settings
@@ -68,9 +70,13 @@ def config() -> None:
     table.add_column("Value")
 
     table.add_row("API Base URL", settings.api_base_url)
-    table.add_row(
-        "API Token", f"{settings.api_token[:8]}..." if settings.api_token else "[red]Not set[/red]"
-    )
+    if os.getenv("ACEDATACLOUD_API_KEY_ONCE", "").strip().lower() in {"true", "1"}:
+        table.add_row("API Token", "Configured" if settings.api_token else "Not set")
+    else:
+        table.add_row(
+            "API Token",
+            f"{settings.api_token[:8]}..." if settings.api_token else "[red]Not set[/red]",
+        )
     table.add_row("Default Model", settings.default_model)
     table.add_row("Request Timeout", f"{settings.request_timeout}s")
 

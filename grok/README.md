@@ -12,9 +12,9 @@ python -m pip install "git+https://github.com/AceDataCloud/Clis.git#subdirectory
 
 1. Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 2. Open **General application**. If it does not exist yet, choose **Initialize General Application**.
-3. Under **API KEY**, click the copy button marked **1** below. Use the raw key, without a `Bearer ` prefix.
+3. Use your saved application key or choose **Manage Keys → Create**. A protected key is shown only once, so save it privately when issued. A masked preview cannot authenticate requests. Use the raw key, without a `Bearer ` prefix.
 
-![Copy the General application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Earlier console layout with the application key controls](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
 See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and [current Grok pricing](https://platform.acedata.cloud/services/grok?tab=pricing&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 

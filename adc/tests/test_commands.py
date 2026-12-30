@@ -447,3 +447,22 @@ class TestAuthCommands:
             assert result.exit_code == 0
             mock_save.assert_called_once_with("my-test-token")
             assert "Token saved" in result.output
+
+
+@pytest.mark.parametrize("args", [["auth", "status"], ["config"]])
+@pytest.mark.parametrize("setting", [None, "false", "true", "1"])
+def test_optional_private_status_output(runner, monkeypatch, args, setting):
+    from adc_cli.core.config import settings
+
+    monkeypatch.setattr(settings, "api_token", "fixture-preview")
+    if setting is None:
+        monkeypatch.delenv("ACEDATACLOUD_API_KEY_ONCE", raising=False)
+    else:
+        monkeypatch.setenv("ACEDATACLOUD_API_KEY_ONCE", setting)
+    result = runner.invoke(cli, args)
+    assert result.exit_code == 0
+    if setting in {"1", "true"}:
+        assert "Configured" in result.output
+        assert "fixture" not in result.output
+    else:
+        assert "fixture-" in result.output

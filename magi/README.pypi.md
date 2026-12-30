@@ -6,9 +6,9 @@ Generate a 1080p MAGI-2 video from text, frames or reference media. The CLI subm
 
 1. Sign in at [Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 2. Open **General application**, choosing **Initialize General Application** if needed.
-3. Click the **API KEY** copy button marked **1** below. Save the raw value in `ACEDATACLOUD_API_TOKEN` without `Bearer `.
+3. Use your saved application key or choose **Manage Keys → Create**. A protected key is shown only once, so save it privately when issued. A masked preview cannot authenticate requests. Save the raw value in `ACEDATACLOUD_API_TOKEN` without `Bearer `.
 
-![Copy the General application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Earlier console layout with the application key controls](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
 See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and [current MAGI pricing](https://platform.acedata.cloud/services/magi?tab=pricing&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 

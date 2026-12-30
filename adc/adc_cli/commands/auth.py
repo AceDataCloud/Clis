@@ -1,5 +1,7 @@
 """Auth commands for token management."""
 
+import os
+
 import click
 
 from adc_cli.core.config import save_token_to_config, settings
@@ -43,10 +45,13 @@ def status() -> None:
     table.add_column("Value")
 
     table.add_row("API Base URL", settings.api_base_url)
-    table.add_row(
-        "API Token",
-        f"{settings.api_token[:8]}..." if settings.api_token else "[red]Not configured[/red]",
-    )
+    if os.getenv("ACEDATACLOUD_API_KEY_ONCE", "").strip().lower() in {"true", "1"}:
+        table.add_row("API Token", "Configured" if settings.api_token else "Not set")
+    else:
+        table.add_row(
+            "API Token",
+            f"{settings.api_token[:8]}..." if settings.api_token else "[red]Not configured[/red]",
+        )
     table.add_row(
         "Status",
         "[green]Configured[/green]" if settings.is_configured else "[red]Not configured[/red]",

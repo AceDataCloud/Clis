@@ -5,7 +5,7 @@ Chat with MiniMax M4 or generate videos with MiniMax H3 through the AceDataCloud
 ## Get your API key
 
 1. Open [Applications](https://platform.acedata.cloud/console/applications), sign in and open **General application**. Choose **Initialize General Application** if needed.
-2. In **General application → API KEY**, click the copy button marked **1** below. Use the raw token without quotes, spaces or `Bearer `; a `platform-...` management token cannot replace it.
+2. Use your saved application key or choose **Manage Keys → Create**. A protected key is shown only once, so save it privately when issued. A masked preview cannot authenticate requests. Use the raw token without quotes, spaces or `Bearer `; a `platform-...` management token cannot replace it.
 
 ![Copy the General application API KEY using button 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 

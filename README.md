@@ -4,11 +4,13 @@ Monorepo for all AceDataCloud command-line interface tools.
 
 ## Get your Ace Data Cloud API key
 
+Set `ACEDATACLOUD_API_KEY_ONCE=true` to hide key fragments in CLI status and configuration output. The setting is local and does not change server policy. Existing saved API keys continue to work. If the original key is lost, issue a replacement, update and verify every caller, then revoke the old key. Keep account, browser and MCP session tokens out of `ACEDATACLOUD_API_TOKEN`.
+
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Open **General application**. If it has not been created, choose **Initialize General Application**.
-3. In **General application → API KEY**, click the copy button marked **1** below. Save the raw token in the service CLI's environment variable. Do not include quotes, spaces or `Bearer ` in the value; a `platform-...` account-management token cannot replace an application API key.
+3. Use your saved application key or choose **Manage Keys → Create**. A protected key is shown only once, so save it privately when issued. A masked preview cannot authenticate requests. Save the raw token in the service CLI's environment variable. Do not include quotes, spaces or `Bearer ` in the value; a `platform-...` account-management token cannot replace an application API key.
 
-![Copy the General application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Earlier console layout with the application key controls](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
 See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Continue with the service README below for setup and usage.
 

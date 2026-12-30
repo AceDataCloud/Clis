@@ -2,11 +2,15 @@
 
 Unified command-line interface for all AceDataCloud AI services — images, videos, music, and search.
 
+With the optional privacy setting below, `adc auth login` accepts the original application key via a hidden prompt and writes a private local configuration. This file contains the key. Prefer the process environment on shared machines.
+
 ## Get your Ace Data Cloud API key
+
+Set `ACEDATACLOUD_API_KEY_ONCE=true` to hide key fragments in CLI status and configuration output. The setting is local and does not change server policy. Existing saved API keys continue to work. If the original key is lost, issue a replacement, update and verify every caller, then revoke the old key. Keep account, browser and MCP session tokens out of `ACEDATACLOUD_API_TOKEN`.
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
-3. In **General application → API KEY**, click the copy button marked **1** below. Use the raw token value without quotes, spaces or `Bearer `. A `platform-...` account-management token cannot replace it.
+3. Use your saved application key or choose **Manage Keys → Create**. A protected key is shown only once, so save it privately when issued. A masked preview cannot authenticate requests. Use the raw token value without quotes, spaces or `Bearer `. A `platform-...` account-management token cannot replace it.
 
 Check the key's service access and balance before submitting; task lookup permission alone does not permit generation. See the [detailed key guide (English)](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 
