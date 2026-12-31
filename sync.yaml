@@ -9,11 +9,6 @@ mappings:
     exclude:
       - .github
       - .gitbooks
-  sora:
-    repo: AceDataCloud/SoraCli
-    exclude:
-      - .github
-      - .gitbooks
   veo:
     repo: AceDataCloud/VeoCli
     exclude:

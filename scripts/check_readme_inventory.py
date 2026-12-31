@@ -16,8 +16,6 @@ except ImportError:
     from service_packages import bundled, validate
 
 ROOT = Path(__file__).resolve().parents[1]
-# Retain the historical source/mirror mapping without advertising it as active.
-RETIRED = {"sora"}
 UTM_KEYS = {"utm_source", "utm_medium", "utm_campaign"}
 PLATFORM_URL = re.compile(r"https://(?:platform|studio|docs)\.acedata\.cloud[^\s)<\"']*")
 
@@ -142,22 +140,21 @@ def main() -> int:
             errors.append(f"{path.relative_to(ROOT)}: missing README")
             continue
         text = path.read_text()
-        if path.parent.name not in RETIRED:
-            errors.extend(f"{path.relative_to(ROOT)}: {error}" for error in attribution_errors(text))
+        errors.extend(f"{path.relative_to(ROOT)}: {error}" for error in attribution_errors(text))
         if path.parent != ROOT:
             package_path = path.with_name("README.pypi.md")
-            expected = pypi_readme(text, None if path.parent.name in RETIRED else path.parent)
+            expected = pypi_readme(text, path.parent)
             if args.write_pypi:
                 package_path.write_text(expected)
             if not package_path.exists() or package_path.read_text() != expected:
                 errors.append(f"{package_path.relative_to(ROOT)} is stale; use --write-pypi")
-            elif path.parent.name not in RETIRED:
+            else:
                 errors.extend(f"{package_path.relative_to(ROOT)}: {error}" for error in attribution_errors(expected, "pypi"))
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
     print(
-        f"README inventory matches {len(mappings)} mappings; attribution passes for catalog + {len(mappings - RETIRED)} active CLIs"
+        f"README inventory matches {len(mappings)} mappings; attribution passes for catalog + {len(mappings)} active CLIs"
     )
     return 0
 

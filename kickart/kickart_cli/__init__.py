@@ -1,1 +1,0 @@
-"""Kickart CLI package."""

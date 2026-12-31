@@ -2,6 +2,7 @@
 
 import copy
 import json
+import re
 import unittest
 
 from scripts.service_packages import ROOT, bundled, validate
@@ -16,6 +17,14 @@ class ServicePackageDirectoryTests(unittest.TestCase):
         self.assertEqual(
             (ROOT / "adc/adc_cli/service_packages.json").read_text(), bundled(self.data)
         )
+
+    def test_retired_clis_are_absent_from_source_mirrors_and_catalog(self):
+        listed = {entry["cli_directory"] for entry in self.data["services"]}
+        mapped = set(re.findall(r"^  ([a-z0-9_-]+):$", (ROOT / "sync.yaml").read_text(), re.MULTILINE))
+        for name in ("digitalhuman", "drawai", "kickart", "qrart", "sora", "tiktok", "tw"):
+            with self.subTest(cli=name):
+                self.assertNotIn(name, mapped | listed)
+                self.assertFalse((ROOT / name / "pyproject.toml").exists())
 
     def test_unpublished_happyhorse_requires_new_receipt(self):
         data = copy.deepcopy(self.data)

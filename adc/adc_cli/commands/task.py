@@ -15,7 +15,6 @@ TASK_SERVICES = (
     "flux",
     "suno",
     "luma",
-    "sora",
     "veo",
     "seedance",
     "seedream",

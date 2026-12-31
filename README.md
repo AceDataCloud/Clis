@@ -45,7 +45,6 @@ Search the installed directory with `adc packages suno` or `adc packages "gpt im
 | `acemusic/` | [AceMusicCli](https://github.com/AceDataCloud/AceMusicCli) | ACE Music songs, lyrics and authenticated task CLI |
 | `luma/` | [LumaCli](https://github.com/AceDataCloud/LumaCli) | Luma video generation CLI |
 | `suno/` | [SunoCli](https://github.com/AceDataCloud/SunoCli) | Suno music generation CLI |
-| `sora/` | [SoraCli](https://github.com/AceDataCloud/SoraCli) | Retired; historical source only |
 | `veo/` | [VeoCli](https://github.com/AceDataCloud/VeoCli) | Veo video generation CLI |
 | `nanobanana/` | [NanoBananaCli](https://github.com/AceDataCloud/NanoBananaCli) | NanoBanana image generation CLI |
 | `seedance/` | [SeedanceCli](https://github.com/AceDataCloud/SeedanceCli) | Seedance video generation CLI |

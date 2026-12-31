@@ -193,8 +193,9 @@ class TestVideoCommands:
         data = json.loads(result.output)
         assert data["task_id"] == "test-task-789"
 
-    def test_retired_sora_cannot_start_a_new_video(self, runner):
-        result = runner.invoke(cli, ["video", "A rocket", "--service", "sora"])
+    @pytest.mark.parametrize("command", ["video", "task", "wait"])
+    def test_retired_sora_is_rejected(self, runner, command):
+        result = runner.invoke(cli, [command, "example", "--service", "sora"])
         assert result.exit_code == 2
         assert "Invalid value" in result.output
 
