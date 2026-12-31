@@ -20,7 +20,7 @@ Save the key in the client's credential store or the environment variable shown 
 pip install acedatacloud-cli
 ```
 
-Use `adc services` to list the built-in routes. For Nano Banana, both `--service nano-banana` and `--service nanobanana` work for images and task lookups. Sora generation is retired. For new videos, select Seedance, Veo, Luma, Kling, HappyHorse, or Wan.
+Use `adc services` to list the built-in routes. For Nano Banana, both `--service nano-banana` and `--service nanobanana` work for images and task lookups. Sora generation and task lookup are retired. For new videos, select Seedance, Veo, Luma, Kling, HappyHorse, or Wan.
 
 ## Quick Start
 
