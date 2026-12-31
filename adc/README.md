@@ -20,7 +20,7 @@ Save the key in the client's credential store or the environment variable shown 
 pip install acedatacloud-cli
 ```
 
-Use `adc services` to list the built-in routes. For Nano Banana, both `--service nano-banana` and `--service nanobanana` work for images and task lookups. Sora generation is retired. For new videos, select Seedance, Veo, Luma, Kling, HappyHorse, or Wan.
+Use `adc services` to list the built-in routes. For Nano Banana, both `--service nano-banana` and `--service nanobanana` work for images and task lookups. Sora generation is retired. For new videos, select Seedance, Veo, Kling, HappyHorse, or Wan.
 
 ## Quick Start
 
@@ -164,7 +164,6 @@ Nano Banana 3 charges 0.28 Credits per successful image at 1K/2K, 0.44 Credits a
 ### Video Generation
 
 ```bash
-adc video "A cinematic sunset"                              # Luma (default)
 adc video "Clouds moving" --service veo                     # Veo
 adc video "Dance scene" --service seedance                  # Seedance
 adc video "Cat playing" --loop -a 16:9                      # Loop + aspect ratio
@@ -192,7 +191,7 @@ adc search "apple inc" --resolve-links --json
 
 ```bash
 adc task abc123 -s flux          # Check task status
-adc task def456 -s luma --json   # JSON output
+adc task def456 -s veo --json   # JSON output
 adc wait abc123 -s flux          # Wait for completion
 adc wait def456 -s suno --interval 10 --timeout 300
 ```
@@ -225,7 +224,6 @@ adc search "test query" --json | jq '.organic[].title'
 | Seedream     | Image  | `adc image --service seedream` |
 | NanoBanana   | Image  | `adc image --service nanobanana` |
 | Suno         | Music  | `adc music`                |
-| Luma         | Video  | `adc video --service luma` |
 | Veo          | Video  | `adc video --service veo`  |
 | Seedance     | Video  | `adc video --service seedance` |
 | SERP         | Search | `adc search`               |

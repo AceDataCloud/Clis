@@ -22,7 +22,6 @@
 | Seedance | [seedance-cli](https://pypi.org/project/seedance-cli/) | [mcp-seedance](https://pypi.org/project/mcp-seedance/) | `seedance models` |
 | Seedream | [seedream-cli](https://pypi.org/project/seedream-cli/) | [mcp-seedream-pro](https://pypi.org/project/mcp-seedream-pro/) | `seedream --help` |
 | Suno | [suno-cli](https://pypi.org/project/suno-cli/) | [mcp-suno](https://pypi.org/project/mcp-suno/) | `suno models` |
-| Tripo | [tripo-cli](https://pypi.org/project/tripo-cli/) | [mcp-tripo](https://pypi.org/project/mcp-tripo/) | `tripo --help` |
 | Veo | [veo-cli](https://pypi.org/project/veo-cli/) | [mcp-veo](https://pypi.org/project/mcp-veo/) | `veo --help` |
 | Wan | [wan-cli](https://pypi.org/project/wan-cli/) | [mcp-wan](https://pypi.org/project/mcp-wan/) | `wan --help` |
 

@@ -15,7 +15,6 @@ TASK_SERVICES = (
     "flux",
     "suno",
     "luma",
-    "sora",
     "veo",
     "seedance",
     "seedream",
@@ -28,6 +27,7 @@ TASK_SERVICES = (
     "-s",
     "--service",
     type=click.Choice(TASK_SERVICES),
+    metavar="SERVICE",
     default="flux",
     help="Service the task belongs to.",
 )
@@ -46,7 +46,7 @@ def task(
     \b
     Examples:
       adc task abc123 -s flux
-      adc task def456 -s luma
+      adc task def456 -s veo
       adc task ghi789 -s suno --json
       adc task TASK_ID -s happyhorse --json
     """
@@ -68,6 +68,7 @@ def task(
     "-s",
     "--service",
     type=click.Choice(TASK_SERVICES),
+    metavar="SERVICE",
     default="flux",
     help="Service the task belongs to.",
 )
@@ -90,7 +91,7 @@ def wait_task(
     \b
     Examples:
       adc wait abc123 -s flux
-      adc wait def456 -s luma --interval 10
+      adc wait def456 -s veo --interval 10
       adc wait TASK_ID -s wan --json
     """
     client = get_client(ctx.obj.get("token"))

@@ -41,11 +41,8 @@ Search the installed directory with `adc packages suno` or `adc packages "gpt im
 
 | Directory | Standalone Repo | Description |
 |---|---|---|
-| `tripo/` | [TripoCli](https://github.com/AceDataCloud/TripoCli) | 3D generation, model processing, animation and task retrieval |
 | `acemusic/` | [AceMusicCli](https://github.com/AceDataCloud/AceMusicCli) | ACE Music songs, lyrics and authenticated task CLI |
-| `luma/` | [LumaCli](https://github.com/AceDataCloud/LumaCli) | Luma video generation CLI |
 | `suno/` | [SunoCli](https://github.com/AceDataCloud/SunoCli) | Suno music generation CLI |
-| `sora/` | [SoraCli](https://github.com/AceDataCloud/SoraCli) | Retired; historical source only |
 | `veo/` | [VeoCli](https://github.com/AceDataCloud/VeoCli) | Veo video generation CLI |
 | `nanobanana/` | [NanoBananaCli](https://github.com/AceDataCloud/NanoBananaCli) | NanoBanana image generation CLI |
 | `seedance/` | [SeedanceCli](https://github.com/AceDataCloud/SeedanceCli) | Seedance video generation CLI |
@@ -56,12 +53,10 @@ Search the installed directory with `adc packages suno` or `adc packages "gpt im
 | `adc/` | [AceDataCloudCli](https://github.com/AceDataCloud/AceDataCloudCli) | Unified AceDataCloud CLI (all services) |
 | `aichat/` | [AiChatCli](https://github.com/AceDataCloud/AiChatCli) | AI Dialogue CLI |
 | `glm/` | [GLMCli](https://github.com/AceDataCloud/GLMCli) | GLM chat completions CLI |
-| `hailuo/` | [HailuoCli](https://github.com/AceDataCloud/HailuoCli) | Hailuo video generation CLI |
 | `kling/` | [KlingCli](https://github.com/AceDataCloud/KlingCli) | Kling video generation CLI |
 | `openai/` | [OpenAICli](https://github.com/AceDataCloud/OpenAICli) | OpenAI-compatible API CLI |
 | `magi/` | [MagiCli](https://github.com/AceDataCloud/MagiCli) | MAGI-2 video generation and same-task retrieval |
 | `happyhorse/` | [HappyHorseCli](https://github.com/AceDataCloud/HappyHorseCli) | HappyHorse video CLI; public PyPI package verified |
-| `producer/` | [ProducerCli](https://github.com/AceDataCloud/ProducerCli) | Producer music generation CLI |
 | `webextrator/` | [WebExtratorCli](https://github.com/AceDataCloud/WebExtratorCli) | Web extraction and rendering CLI |
 
 ## How It Works

@@ -104,10 +104,6 @@ class AdcClient:
         """Generate video using Luma."""
         return self.request("/luma/videos", self._with_async_callback(kwargs))
 
-    def sora_video(self, **kwargs: Any) -> dict[str, Any]:
-        """Generate video using Sora."""
-        return self.request("/sora/videos", self._with_async_callback(kwargs))
-
     def serp_search(self, **kwargs: Any) -> dict[str, Any]:
         """Search Google using SERP API."""
         return self.request("/serp/google", kwargs)

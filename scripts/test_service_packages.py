@@ -17,6 +17,17 @@ class ServicePackageDirectoryTests(unittest.TestCase):
             (ROOT / "adc/adc_cli/service_packages.json").read_text(), bundled(self.data)
         )
 
+    def test_hidden_clients_are_not_promoted_and_archive_cannot_be_mirrored(self):
+        import re
+
+        listed = {entry["cli_directory"] for entry in self.data["services"]}
+        mapped = set(re.findall(r"^  ([a-z0-9_-]+):$", (ROOT / "sync.yaml").read_text(), re.MULTILINE))
+        self.assertTrue({"luma", "hailuo", "producer", "tripo"}.issubset(mapped))
+        self.assertTrue({"luma", "hailuo", "producer", "tripo"}.isdisjoint(listed))
+        for name in ("digitalhuman", "qrart", "kickart", "drawai", "tw", "tiktok", "sora"):
+            self.assertNotIn(name, mapped | listed)
+            self.assertFalse((ROOT / name / "pyproject.toml").exists())
+
     def test_unpublished_happyhorse_requires_new_receipt(self):
         data = copy.deepcopy(self.data)
         entry = next(item for item in data["services"] if item["slug"] == "happyhorse")

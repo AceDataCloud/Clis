@@ -24,7 +24,6 @@ SERVICES = {
     "nanobanana": {"type": "Image", "description": "NanoBanana image generation & editing"},
     "suno": {"type": "Music", "description": "Suno AI music generation"},
     "acemusic": {"type": "Music", "description": "ACE Music generation"},
-    "luma": {"type": "Video", "description": "Luma Dream Machine video generation"},
     "veo": {"type": "Video", "description": "Google Veo video generation"},
     "seedance": {"type": "Video", "description": "Seedance video generation"},
     "serp": {"type": "Search", "description": "Google Search (SERP)"},

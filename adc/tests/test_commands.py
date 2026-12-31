@@ -412,7 +412,7 @@ class TestInfoCommands:
         assert result.exit_code == 0
         assert "flux" in result.output
         assert "suno" in result.output
-        assert "luma" in result.output
+        assert "luma" not in result.output
 
     def test_config(self, runner):
         result = runner.invoke(cli, ["config"])

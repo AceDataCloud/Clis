@@ -1,1 +1,0 @@
-"""QRArt CLI package."""

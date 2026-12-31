@@ -178,14 +178,8 @@ class TestConvenienceMethods:
         result = client.luma_video(prompt="ocean")
         assert result["task_id"] == "luma-1"
 
-    @respx.mock
-    def test_sora_video(self):
-        respx.post("https://api.acedata.cloud/sora/videos").mock(
-            return_value=Response(200, json={"task_id": "sora-1"})
-        )
-        client = AdcClient(api_token="test-token")
-        result = client.sora_video(prompt="rocket")
-        assert result["task_id"] == "sora-1"
+    def test_sora_submission_removed(self):
+        assert not hasattr(AdcClient, "sora_video")
 
     @respx.mock
     def test_serp_search(self):

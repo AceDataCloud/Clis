@@ -19,6 +19,7 @@ NATIVE_VIDEO_SERVICES = ("kling", *VIDEO_VARIANTS)
     "--service",
     type=click.Choice(["luma", "veo", "seedance", *NATIVE_VIDEO_SERVICES]),
     default="luma",
+    metavar="SERVICE",
     help="Video generation service to use.",
 )
 @click.option("-a", "--aspect-ratio", default=None, help="Aspect ratio (e.g. 16:9).")
@@ -56,7 +57,7 @@ def video(
     \b
     Examples:
       adc video "A cinematic sunset over the ocean"
-      adc video "Cat playing with yarn" --service luma --loop
+      adc video "Cat playing with yarn" --service veo
       adc video "A rocket launching" --service seedance
       adc video "A paper boat drifting" --service happyhorse --resolution 720P
       adc video "Pan left" --service wan --image-url https://example.com/frame.png

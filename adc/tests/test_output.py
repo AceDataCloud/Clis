@@ -18,12 +18,12 @@ class TestConstants:
     """Tests for output constants."""
 
     def test_services_catalog(self):
-        assert len(SERVICES) == 13
+        assert len(SERVICES) == 12
         assert SERVICES["happyhorse"]["type"] == SERVICES["wan"]["type"] == "Video"
         assert {"gpt-image", "kling"}.issubset(SERVICES)
         assert "flux" in SERVICES
         assert "suno" in SERVICES
-        assert "luma" in SERVICES
+        assert "luma" not in SERVICES
         assert "sora" not in SERVICES
         assert "acemusic" in SERVICES
         assert "serp" in SERVICES
@@ -102,4 +102,4 @@ class TestPrintFunctions:
         captured = capsys.readouterr()
         assert "flux" in captured.out
         assert "suno" in captured.out
-        assert "luma" in captured.out
+        assert "luma" not in captured.out
