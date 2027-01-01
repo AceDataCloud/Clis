@@ -1641,6 +1641,24 @@ class TestTasksCommands:
         assert "Found 1 task" in result.output
 
     @respx.mock
+    def test_history_uses_continuation_and_prints_only_page_size(
+        self, runner, mock_task_batch_response
+    ):
+        page = {**mock_task_batch_response, "count": 500, "has_more": True, "next_cursor": "after"}
+        route = respx.post("https://api.acedata.cloud/openai/tasks").mock(
+            return_value=Response(200, json=page)
+        )
+        result = runner.invoke(
+            cli, ["--token", "test-token", "tasks", "batch", "--cursor", "before"]
+        )
+        assert result.exit_code == 0, result.output
+        assert json.loads(route.calls.last.request.content) == {
+            "action": "retrieve_batch",
+            "cursor": "before",
+        }
+        assert "Found 1 task" in result.output and "next_cursor: after" in result.output
+
+    @respx.mock
     def test_tasks_batch_type_filter(self, runner, mock_task_batch_response):
         route = respx.post("https://api.acedata.cloud/openai/tasks").mock(
             return_value=Response(200, json=mock_task_batch_response)

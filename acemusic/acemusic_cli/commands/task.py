@@ -73,10 +73,18 @@ def tasks_batch(ctx: click.Context, task_ids: tuple[str, ...], output_json: bool
 @click.command()
 @click.option("--page", type=click.IntRange(min=1), default=1)
 @click.option("--page-size", type=click.IntRange(1, 50), default=20)
+@click.option("--cursor", help="Pass next_cursor from the previous history page.")
 @click.pass_context
-def history(ctx: click.Context, page: int, page_size: int) -> None:
-    """List your task history."""
-    print_json(query(ctx, action="list", limit=page_size, offset=(page - 1) * page_size))
+def history(ctx: click.Context, page: int, page_size: int, cursor: str | None) -> None:
+    """List your task history. Prefer --cursor to legacy page numbers."""
+    if cursor is not None and page != 1:
+        raise click.UsageError("Use --cursor or --page, not both.")
+    options: dict[str, Any] = {"action": "list", "limit": page_size}
+    if cursor is not None:
+        options["cursor"] = cursor
+    elif page > 1:
+        options["offset"] = (page - 1) * page_size
+    print_json(query(ctx, **options))
 
 
 @click.command()

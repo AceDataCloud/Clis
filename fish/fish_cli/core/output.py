@@ -185,7 +185,7 @@ def print_task_result(data: dict[str, Any]) -> None:
 def print_tasks_batch_result(data: dict[str, Any]) -> None:
     """Print batch task query result."""
     items = data.get("items", [])
-    count = data.get("count", len(items))
+    count = len(items)
     console.print(f"[bold]Batch task results: {count} tasks[/bold]")
 
     for item in items:

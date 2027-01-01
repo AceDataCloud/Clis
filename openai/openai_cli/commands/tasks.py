@@ -82,6 +82,9 @@ def retrieve(
     default=None,
     help="Filter by task type (images, images_generations, or images_edits).",
 )
+@click.option(
+    "--cursor", help="Pass next_cursor from the previous history page with the same filters."
+)
 @click.option("--offset", default=None, type=int, help="Pagination offset (default 0).")
 @click.option("--limit", default=None, type=int, help="Page size (default 12).")
 @click.option("--created-at-min", default=None, type=float, help="Start timestamp (Unix seconds).")
@@ -95,6 +98,7 @@ def batch(
     application_id: str | None,
     user_id: str | None,
     task_type: str | None,
+    cursor: str | None,
     offset: int | None,
     limit: int | None,
     created_at_min: float | None,
@@ -111,6 +115,8 @@ def batch(
       openai-cli tasks batch --application-id 9dec7b2a-1cad-41ff-8536-d4ddaf2525d4
       openai-cli tasks batch --ids id1 --ids id2 --limit 5
     """
+    if cursor is not None and (offset or ids or trace_ids):
+        raise click.UsageError("Use --cursor without task IDs or a nonzero offset.")
     client = get_client(ctx.obj.get("token"))
     payload: dict[str, object] = {
         "action": "retrieve_batch",
@@ -119,6 +125,7 @@ def batch(
         "application_id": application_id,
         "user_id": user_id,
         "type": task_type,
+        "cursor": cursor,
         "offset": offset,
         "limit": limit,
         "created_at_min": created_at_min,
@@ -131,6 +138,8 @@ def batch(
             print_json(result)
         else:
             print_task_batch_result(result)
+            if result.get("has_more") and result.get("next_cursor"):
+                click.echo(f"next_cursor: {result['next_cursor']}")
     except OpenAIError as e:
         print_error(e.message)
         raise SystemExit(1) from e

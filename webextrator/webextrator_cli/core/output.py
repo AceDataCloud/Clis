@@ -94,8 +94,8 @@ def print_task_result(data: dict[str, Any]) -> None:
     items = data.get("items")
     if items is not None:
         # Batch result
-        count = data.get("count", len(items))
-        console.print(f"[bold]Tasks found:[/bold] {count}")
+        count = len(items)
+        console.print(f"[bold]Tasks returned:[/bold] {count}")
         for item in items:
             _print_single_task(item)
     else:

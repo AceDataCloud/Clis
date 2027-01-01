@@ -396,13 +396,13 @@ def print_transcription_result(data: dict[str, Any] | str) -> None:
 def print_task_batch_result(data: dict[str, Any]) -> None:
     """Print a batch of task results."""
     items = data.get("items", [])
-    count = data.get("count", len(items))
+    count = len(items)
 
     if not items:
         console.print("[yellow]No tasks found.[/yellow]")
         return
 
-    console.print(f"[bold]Found {count} task(s):[/bold]")
+    console.print(f"[bold]Found {count} task(s) on this page:[/bold]")
     for i, item in enumerate(items, 1):
         task_id = item.get("id", "")
         trace_id = item.get("trace_id", "")

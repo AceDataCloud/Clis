@@ -46,6 +46,9 @@ def task(
 @click.command("tasks")
 @click.argument("task_ids", nargs=-1)
 @click.option("--limit", type=int, help="Maximum number of tasks to return.")
+@click.option(
+    "--cursor", help="Pass next_cursor from the previous history page with the same filters."
+)
 @click.option("--offset", type=int, help="Number of tasks to skip.")
 @click.option("--created-at-min", type=float, help="Minimum creation timestamp.")
 @click.option("--created-at-max", type=float, help="Maximum creation timestamp.")
@@ -55,6 +58,7 @@ def tasks_batch(
     ctx: click.Context,
     task_ids: tuple[str, ...],
     limit: int | None,
+    cursor: str | None,
     offset: int | None,
     created_at_min: float | None,
     created_at_max: float | None,
@@ -68,12 +72,15 @@ def tasks_batch(
     Examples:
       minimax tasks abc123 def456 ghi789
     """
+    if cursor is not None and (offset or task_ids):
+        raise click.UsageError("Use --cursor without task IDs or a nonzero offset.")
     client = get_client(ctx.obj.get("token"))
     try:
         result = client.query_task(
             ids=list(task_ids) or None,
             action="retrieve_batch",
             limit=limit,
+            cursor=cursor,
             offset=offset,
             created_at_min=created_at_min,
             created_at_max=created_at_max,
@@ -82,6 +89,8 @@ def tasks_batch(
             print_json(result)
         else:
             print_task_result(result)
+            if result.get("has_more") and result.get("next_cursor"):
+                click.echo(f"next_cursor: {result['next_cursor']}")
     except MiniMaxError as e:
         print_error(e.message)
         raise SystemExit(1) from e

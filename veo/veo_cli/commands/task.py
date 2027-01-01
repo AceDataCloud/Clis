@@ -47,6 +47,9 @@ def task(
 @click.command("tasks")
 @click.argument("task_ids", nargs=-1, required=False)
 @click.option("--trace-ids", multiple=True, help="Trace IDs to retrieve (repeatable).")
+@click.option(
+    "--cursor", help="Pass next_cursor from the previous history page with the same filters."
+)
 @click.option("--offset", default=None, type=int, help="Pagination offset (default 0).")
 @click.option("--limit", default=None, type=int, help="Page size (default 12).")
 @click.option("--type", "task_type", default=None, help="Optional task type filter.")
@@ -58,6 +61,7 @@ def tasks_batch(
     ctx: click.Context,
     task_ids: tuple[str, ...],
     trace_ids: tuple[str, ...],
+    cursor: str | None,
     offset: int | None,
     limit: int | None,
     task_type: str | None,
@@ -75,11 +79,14 @@ def tasks_batch(
       veo tasks --trace-ids trace-123 --trace-ids trace-456
       veo tasks --offset 0 --limit 20
     """
+    if cursor is not None and (offset or task_ids or trace_ids):
+        raise click.UsageError("Use --cursor without task IDs or a nonzero offset.")
     client = get_client(ctx.obj.get("token"))
     try:
         result = client.query_task(
             ids=list(task_ids) if task_ids else None,
             trace_ids=list(trace_ids) if trace_ids else None,
+            cursor=cursor,
             offset=offset,
             limit=limit,
             type=task_type,
@@ -91,6 +98,8 @@ def tasks_batch(
             print_json(result)
         else:
             print_task_result(result)
+            if result.get("has_more") and result.get("next_cursor"):
+                click.echo(f"next_cursor: {result['next_cursor']}")
     except VeoError as e:
         print_error(e.message)
         raise SystemExit(1) from e
